@@ -19,9 +19,15 @@ export function createPythonRunner({ onProgress = () => {} } = {}) {
 
   return {
     get ready() { return readyP; },
-    async run(code, stdin = []) {
-      await readyP;
-      return new Promise(resolve => { pending = { resolve }; worker.postMessage({ type: 'run', code, stdin }); });
+    // 준비 전에 불러도 기다리는 동안 중지할 수 있게 pending 을 먼저 잡는다.
+    run(code, stdin = []) {
+      return new Promise(resolve => {
+        const job = { resolve }; pending = job;
+        readyP.then(
+          () => { if (pending === job) worker.postMessage({ type: 'run', code, stdin }); },
+          () => { if (pending === job) { pending = null; resolve({ ok: false, stdout: '', error: '실행기를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침하세요.' }); } }
+        );
+      });
     },
     stop() {
       worker.terminate();

@@ -109,6 +109,47 @@ check('실행기: 준비 중에 실행을 눌러도 결과가 나옴', async () 
   await page.context().close();
 });
 
+// ---------- 최종 검토 수정 ----------
+check('검토#1: 불러오는 중 실행→중지→다시 실행', async () => {
+  const page = await open();
+  await page.fill('#editor', 'print(1)');
+  await page.click('#runBtn');
+  await page.click('#stopBtn');
+  await page.waitForFunction(() => document.getElementById('runState').textContent === '멈춤', null, { timeout: 2000 });
+  const r = await runCode(page, 'print(7)');
+  assert(r.out.trim() === '7', '다시 실행 출력: ' + JSON.stringify(r.out));
+  await page.context().close();
+});
+check('검토#2: 줄바꿈 없는 출력도 나오고 다음 실행에 붙지 않음', async () => {
+  const page = await open(); await ready(page);
+  const a = await runCode(page, 'print("a", end="")');
+  assert(a.out.trim() === 'a', '첫 출력: ' + JSON.stringify(a.out));
+  const b = await runCode(page, 'print("b")');
+  assert(b.out.trim() === 'b', '둘째 출력: ' + JSON.stringify(b.out));
+  await page.context().close();
+});
+check('검토#3: 조용한 채점 실행 중 중지하면 멈춤', async () => {
+  const page = await open(); await ready(page);
+  await page.fill('#editor', 'try:\n    input()\nexcept EOFError:\n    while True:\n        pass');
+  await page.fill('#stdin', 'x');
+  await page.click('#runBtn');
+  await page.waitForTimeout(1500);
+  await page.click('#stopBtn');
+  await page.waitForFunction(() => document.getElementById('runState').textContent === '멈춤', null, { timeout: 2000 });
+  assert(!(await page.textContent('#diff')), '비교표가 보임');
+  await page.context().close();
+});
+check('검토#3b: 조용한 채점 실행이 오류면 오류 풀이와 입력 안내', async () => {
+  const page = await open(); await ready(page);
+  await page.fill('#editor', 'try:\n    input()\nexcept EOFError:\n    print(1/0)');
+  await page.fill('#stdin', 'x');
+  await page.click('#runBtn');
+  await page.waitForFunction(() => document.getElementById('runState').textContent === '실행 오류', null, { timeout: 30000 });
+  const t = (await page.textContent('#errBox')) + (await page.textContent('#feedback'));
+  assert(t.includes('0으로 나눌 수 없어요') && t.includes('입력'), '안내: ' + t);
+  await page.context().close();
+});
+
 // ---------- Task 4: 과정 화면 ----------
 async function openLesson(page, id) {
   await page.click('#mapBtn');

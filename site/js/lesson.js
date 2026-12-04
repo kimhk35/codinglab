@@ -52,7 +52,8 @@ export async function gradeLesson(lesson, code, userStdin, execute, silent) {
   for (const c of lesson.cases) {
     const same = c.stdin.join('\n') === userStdin.join('\n');
     const r = same ? shown : await silent(code, c.stdin);
-    if (!r.ok) return { status: 'wrong', mismatch: { stdin: c.stdin, ...compareOutput(c.expected, r.stdout || '') } };
+    if (r.error === 'KeyboardInterrupt') return { status: 'stopped' };
+    if (!r.ok) return { status: 'error', caseStdin: c.stdin, error: r.error };
     const cmp = compareOutput(c.expected, r.stdout);
     if (!cmp.pass) return { status: 'wrong', mismatch: { stdin: c.stdin, ...cmp } };
   }

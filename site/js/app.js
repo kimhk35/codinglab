@@ -103,7 +103,12 @@ async function onRun() {
   }
   const fb = $('feedback');
   if (g.status === 'blank') { $('runState').textContent = '빈칸 남음'; fb.textContent = '빈칸(___)을 먼저 채워 주세요.'; }
-  else if (g.status === 'error') { $('runState').textContent = '실행 오류'; fb.textContent = '표시된 줄을 살펴본 뒤 다시 실행하세요.'; }
+  else if (g.status === 'stopped') { $('runState').textContent = '멈춤'; fb.textContent = '실행을 멈췄어요.'; }
+  else if (g.status === 'error') {
+    $('runState').textContent = '실행 오류';
+    if (g.caseStdin) { showError(g.error); fb.textContent = `검사용 입력 [${g.caseStdin.join(', ') || '없음'}]으로 실행했을 때 오류가 났어요. 다른 입력에도 맞게 동작하는지 살펴보세요.`; }
+    else fb.textContent = '표시된 줄을 살펴본 뒤 다시 실행하세요.';
+  }
   else if (g.status === 'wrong') { $('runState').textContent = '실행 완료'; renderDiff(g.mismatch); fb.textContent = '기대한 출력과 내 출력을 비교해 보세요. 다른 줄을 표시했어요.'; }
   else if (g.status === 'pass') {
     $('runState').textContent = '실행 완료'; fb.textContent = '✓ 도전 과제 완료!';

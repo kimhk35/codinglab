@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>코딩랩 — Python 과정 목록과 추가 고도화 후보 (확인용)</title>
+<style>
+body{margin:0;background:#f5f7f8;color:#1d3046;font:16px/1.6 'Malgun Gothic',system-ui,sans-serif;word-break:keep-all}
+main{width:min(1100px,calc(100% - 32px));margin:24px auto 60px}
+h1{font-size:30px;letter-spacing:-.04em;margin:0 0 4px}h2{font-size:23px;margin:34px 0 8px;letter-spacing:-.03em}
+.lead{color:#4a5d6e}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.unit{background:#fff;border:1px solid #d6dfe5;border-radius:12px;padding:14px 16px}
+.unit h3{margin:0 0 2px;font-size:18px}.unit .goal{font-size:13px;color:#5a6b7b;margin:0 0 8px}
+.unit.done{border-color:#7fb79c;background:#f3faf6}
+ol{margin:0;padding-left:0;list-style:none}
+li{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid #eef2f5;font-size:15px}
+.k{flex:0 0 auto;font-size:11px;font-weight:700;color:#fff;border-radius:4px;padding:1px 6px}
+.read{background:#5a7f9e}.follow{background:#3f8a6e}.change{background:#c27a2c}.blank{background:#8a5fb0}.write{background:#b5473b}.proj{background:#1c3c60}
+li small{color:#6a7b8b;display:block;font-size:12.5px}
+.badge{font-size:12px;color:#2f7a55;font-weight:700}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin:8px 0 14px}
+.cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(480px,1fr));gap:16px}
+.cand{background:#fff;border:1px solid #d6dfe5;border-radius:12px;padding:16px}
+.cand h3{margin:0 0 4px;font-size:19px}.cand p{margin:4px 0;color:#3f5466;font-size:15px}
+.rec{display:inline-block;background:#ffefd9;color:#864410;font-size:12px;font-weight:700;border-radius:5px;padding:1px 7px;margin-left:6px}
+.mock{margin-top:10px;background:#101f2d;color:#e0edf3;border-radius:9px;padding:12px;font:13.5px/1.55 Consolas,'Malgun Gothic',monospace}
+.mock table{border-collapse:collapse;width:100%}.mock td,.mock th{border-bottom:1px solid #2c3e50;padding:3px 8px;text-align:left}
+.mock th{color:#9fb2c4;font-weight:600}.mock .hl{background:#2f4f3f}
+.mock .q{background:#1c2e40;border-radius:6px;padding:8px;margin:6px 0}
+.mock button{background:#24384c;color:#e0edf3;border:1px solid #4a5f73;border-radius:6px;padding:4px 10px;margin:3px 4px 0 0;font:inherit}
+.mock .ok{background:#2f6a4a;border-color:#2f6a4a}
+.light{background:#fff;color:#1d3046;border:1px solid #d6dfe5}
+.chips span{display:inline-block;border-radius:20px;padding:3px 10px;margin:3px;font-size:13px;background:#eef3f8}
+.chips .on{background:#ffc07c;color:#1f3042;font-weight:700}
+.cost{font-size:13px;color:#6a7b8b}
+.ask{background:#fff4e5;border-left:4px solid #e89244;border-radius:8px;padding:14px 18px;margin-top:30px}
+</style></head><body><main>
+<h1>코딩랩 Python 과정 — 확인용</h1>
+<p class="lead">① 6단원 실습 목록(36개 + 프로젝트 3단계)과 ② 추가 고도화 후보 4가지를 한 번에 봐 주세요. 소재는 중고생부터 성인까지 통하는 생활 이야기로 골랐어요.</p>
+<div class="legend"><span class="k read">개념 읽기</span><span class="k follow">따라 하기</span><span class="k change">한 줄 바꾸기</span><span class="k blank">빈칸 채우기</span><span class="k write">처음부터 짜기</span><span class="k proj">프로젝트</span></div>
+
+<h2>① Python 과정 목록</h2>
+<div class="units" id="units"></div>
+
+<h2>② 추가 고도화 후보 (설계서에 없던 것)</h2>
+<div class="cands">
+ <div class="cand"><h3>A. 변수 상자 보기 <span class="rec">추천</span></h3>
+  <p>실행이 끝나면 변수마다 "이름표 붙은 상자"에 무슨 값이 들어 있는지 표로 보여 줘요. 초보가 가장 헷갈리는 "변수 안에 지금 뭐가 있지?"를 눈으로 확인할 수 있어요.</p>
+  <div class="mock">›_ 실행 결과<br>합계 7000<br><br><table><tr><th>상자(변수)</th><th>들어 있는 값</th><th>종류</th></tr>
+  <tr><td>gimbap</td><td>3000</td><td>수</td></tr><tr><td>ramen</td><td>4000</td><td>수</td></tr><tr class="hl"><td>total</td><td>7000</td><td>수</td></tr><tr><td>name</td><td>"코딩이"</td><td>글자</td></tr></table></div>
+  <p class="cost">드는 품: 작음 · 2단원(변수)부터 바로 쓰임</p></div>
+
+ <div class="cand"><h3>B. 한 줄씩 실행 보기 <span class="rec">추천</span></h3>
+  <p>"한 줄씩" 단추를 누를 때마다 지금 실행하는 줄을 밝게 표시하고, 상자 값이 어떻게 바뀌는지 보여 줘요. 반복문에서 total이 1, 3, 6, 10… 으로 쌓이는 모습을 볼 수 있어요.</p>
+  <div class="mock">1  total = 0<br><span style="background:#4a3b1c">2  for i in range(1, 5):</span><br>3      total = total + i<br>4  print(total)<br><br>
+  <table><tr><th>단계</th><th>i</th><th>total</th></tr><tr><td>3</td><td>2</td><td>1</td></tr><tr class="hl"><td>4</td><td>3</td><td>3</td></tr></table>
+  <button>◀ 이전</button><button class="ok">한 줄씩 ▶</button><button>끝까지</button></div>
+  <p class="cost">드는 품: 중간 · 4단원(반복)에서 효과 가장 큼</p></div>
+
+ <div class="cand"><h3>C. 단원 마무리 점검</h3>
+  <p>단원 끝에 "이 코드의 출력은?" 같은 짧은 문제 5개를 풀어요. 틀린 문제는 관련 실습으로 바로 돌아가게 이어 줘요. 수업에서 단원 정리용으로도 써요.</p>
+  <div class="mock light"><b>4단원 점검 2/5</b><div class="q" style="background:#f4f7fa">for i in range(3):<br>&nbsp;&nbsp;&nbsp;&nbsp;print(i)<br>출력의 마지막 줄은?</div>
+  <button style="background:#fff;color:#1d3046">1</button><button class="ok">2</button><button style="background:#fff;color:#1d3046">3</button>
+  <p style="margin:6px 0 0">✓ 맞아요! range(3)은 0, 1, 2까지예요.</p></div>
+  <p class="cost">드는 품: 중간 · 단원마다 문제 5개 작성</p></div>
+
+ <div class="cand"><h3>D. 배지와 연속 학습</h3>
+  <p>단원을 마치면 배지를 주고, 며칠 연속으로 공부했는지 보여 줘요. 혼자 공부하는 사람이 꾸준히 이어 가게 돕는 장치예요. 확인 화면에도 배지가 보여요.</p>
+  <div class="mock light chips"><span class="on">🏅 출력 입문</span><span class="on">🏅 변수 다루기</span><span>🔒 조건 판단</span><span>🔒 반복 장인</span><br><span class="on">🔥 3일 연속 공부 중</span></div>
+  <p class="cost">드는 품: 작음</p></div>
+</div>
+
+<div class="ask"><b>정해 주실 것</b><br>
+1. 과정 목록에서 빼거나 바꾸고 싶은 실습이 있나요? 없으면 이대로 확정할게요.<br>
+2. 추가 고도화 후보 중 무엇을 넣을까요? <b>추천: A(변수 상자 보기) + B(한 줄씩 실행 보기)</b> — 초보가 "코드가 실제로 어떻게 움직이는지" 보게 해 주는 것이 자습에 가장 큰 도움이 돼요. C·D도 함께 넣을 수 있어요.</div>
+</main>
+<script>
+const U=[
+ {t:'1단원 · 출력과 값',g:'화면에 글자와 수를 보여 줄 수 있어요',done:true,l:[
+  ['read','첫 인사 출력하기','print()'],['follow','자기소개 카드 만들기','여러 줄 출력'],['change','용돈 계산하기','수 계산 + - * /'],['blank','사과 값 계산하기','쉼표로 함께 출력'],['change','글자 "2"와 수 2는 달라요','글자와 수'],['write','분식집 영수증 만들기','지금까지 배운 것 모두']]},
+ {t:'2단원 · 변수와 계산',g:'값에 이름을 붙여 저장하고 다시 쓸 수 있어요',l:[
+  ['read','변수에 용돈 담기','변수 = 값'],['follow','장바구니 합계 구하기','변수끼리 계산'],['change','할인가 계산하기','변수 값 바꾸기'],['blank','사탕을 똑같이 나누기','몫 // 과 나머지 %'],['change','이름을 물어보고 인사하기','input()'],['write','두 과목 평균 구하기','int(input())·나누기']]},
+ {t:'3단원 · 조건',g:'상황에 따라 다른 일을 하게 만들 수 있어요',l:[
+  ['read','비 오면 우산 챙기기','if'],['follow','통과 / 재도전 알려 주기','if-else'],['change','놀이기구 키 제한','비교 >= <='],['blank','점수로 등급 매기기','elif'],['change','청소년 요금 할인','and · or'],['write','택배비 계산기','조건 종합']]},
+ {t:'4단원 · 반복',g:'같은 일을 여러 번 시킬 수 있어요',l:[
+  ['read','응원 문구 다섯 번','for · range'],['follow','구구단 한 단 출력','반복 안에서 계산'],['change','1부터 100까지 더하기','누적 합'],['blank','목표 금액까지 저금하기','while'],['change','3의 배수만 세기','반복 + 조건'],['write','걷기 기록 합계와 최고 기록','반복 종합']]},
+ {t:'5단원 · 묶음 자료(리스트)',g:'여러 값을 한 이름으로 묶어 다룰 수 있어요',l:[
+  ['read','오늘 할 일 목록','리스트 만들기'],['follow','첫째·마지막 할 일 꺼내기','자리 번호 0부터'],['change','할 일 추가하기','append'],['blank','장보기 목록 하나씩 출력','for로 리스트 돌기'],['change','일주일 기온 평균','sum · len · max'],['write','평균보다 높은 점수 세기','리스트 종합']]},
+ {t:'6단원 · 함수',g:'자주 쓰는 일을 묶어 이름을 붙일 수 있어요',l:[
+  ['read','인사 함수 만들기','def'],['follow','이름 넣어 인사하기','매개변수'],['change','넓이 돌려주기','return'],['blank','섭씨를 화씨로 바꾸는 함수','함수 + 계산'],['change','함수를 여러 번 부르기','재사용'],['write','점수 → 등급 함수','함수 종합']]},
+ {t:'마무리 프로젝트 · 우리 반 성적 처리기',g:'배운 것을 모두 모아 작은 프로그램을 완성해요',l:[
+  ['proj','① 이름과 점수 입력받기','input · 리스트'],['proj','② 평균·최고·최저 계산','반복 · 함수'],['proj','③ 등급표 보고서 출력','조건 · 출력 꾸미기']]}];
+const root=document.getElementById('units');
+for(const u of U){const d=document.createElement('div');d.className='unit'+(u.done?' done':'');
+ d.innerHTML=`<h3>${u.t} ${u.done?'<span class="badge">✓ 만들어 둠</span>':''}</h3><p class="goal">${u.g}</p><ol>`+u.l.map(([k,t,s])=>`<li><span class="k ${k}">${{read:'읽기',follow:'따라',change:'바꾸기',blank:'빈칸',write:'짜기',proj:'프로젝트'}[k]}</span><span>${t}<small>${s}</small></span></li>`).join('')+'</ol>';root.append(d)}
+</script></body></html>
