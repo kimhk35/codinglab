@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>코딩랩 시각화 시안</title>
+<style>
+:root{--ink:#142e59;--night:#101f2d;--panel:#182839;--apricot:#ffc07c;--mint:#8fd3b0;--paper:#f5f7f8;--line:#d6dfe5;--sub:#5a6b7b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:#1d3046;font:16px/1.6 'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;word-break:keep-all}
+main{width:min(1180px,calc(100% - 32px));margin:22px auto 60px}
+h1{font-size:28px;letter-spacing:-.04em;margin:0}
+.intro{color:var(--sub);margin:4px 0 18px;max-width:70ch}
+h2{font-size:21px;letter-spacing:-.03em;margin:34px 0 4px}
+.why{color:var(--sub);margin:0 0 12px;max-width:72ch;font-size:15px}
+code,.mono{font-family:Consolas,'D2Coding','Malgun Gothic',monospace}
+
+/* ---------- 1. 실행 시각화 ---------- */
+.lab{display:grid;grid-template-columns:1.05fr 1fr;background:var(--panel);border-radius:16px;overflow:hidden;color:#e0eaf1}
+.code{padding:16px 0;border-right:1px solid #2b3d4f}
+.code .ln{display:grid;grid-template-columns:46px 1fr;font:17px/2 Consolas,'D2Coding',monospace;position:relative;transition:background .25s}
+.code .ln b{color:#6f859a;text-align:right;padding-right:14px;font-weight:400}
+.code .ln.now{background:#3a3420}
+.code .ln.now b{color:var(--apricot)}
+.code .ln.now:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--apricot)}
+.code .ln.next{background:#1f3347}
+.kw{color:#8ec5ff}.num{color:#ffb98a}.fn{color:#c8a8ff}
+.say{margin:14px 20px 0;padding:10px 14px;background:#22364a;border-radius:9px;font-size:15px;line-height:1.6;min-height:52px}
+.say b{color:var(--apricot)}
+.ctrl{display:flex;align-items:center;gap:8px;padding:12px 20px}
+.ctrl button{background:#24384c;color:#e0edf3;border:1px solid #4a5f73;border-radius:8px;padding:7px 13px;font:inherit;font-size:14px;cursor:pointer}
+.ctrl button.go{background:var(--apricot);border-color:var(--apricot);color:#1f3042;font-weight:700}
+.ctrl input{flex:1;accent-color:var(--apricot)}
+.ctrl .count{font:13px Consolas,monospace;color:#9fb2c4;min-width:64px;text-align:right}
+.mem{padding:16px 20px;display:flex;flex-direction:column;gap:14px;background:var(--night)}
+.mem h3,.out h3{margin:0;font-size:13px;color:#9fb2c4;font-weight:600;letter-spacing:.02em}
+.boxes{display:flex;gap:16px;flex-wrap:wrap;min-height:150px}
+.box{width:150px}
+.box .tag{display:inline-block;background:#e8eef4;color:var(--ink);font:700 15px Consolas,monospace;padding:2px 10px;border-radius:6px 6px 0 0}
+.box .val{height:78px;border:2px solid #4a6177;border-radius:0 10px 10px 10px;display:grid;place-items:center;font:700 34px Consolas,monospace;color:#fff;background:#14283a;transition:border-color .3s,background .3s}
+.box.changed .val{border-color:var(--mint);background:#193a2f;animation:pop .45s}
+@keyframes pop{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:none}}
+.box .hist{margin-top:6px;font:15px Consolas,monospace;color:#b9c8d6;min-height:22px}
+.box .hist s{color:#8296a9}
+.box.new .tag:after{content:' 새 상자';font:600 11px 'Malgun Gothic';color:var(--mint);margin-left:4px}
+.empty{color:#6f859a;font-size:14px;align-self:center}
+.out{border-top:1px solid #2b3d4f;padding-top:12px}
+.out pre{margin:6px 0 0;font:17px/1.6 Consolas,monospace;min-height:28px;color:#fff}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* ---------- 2. 학습 지도 (길) ---------- */
+.route{background:#fff;border:1px solid var(--line);border-radius:16px;padding:40px 24px 14px;overflow-x:auto}
+.track{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:0;min-width:900px;position:relative}
+.stop{position:relative;padding-top:58px}
+.stop:before{content:'';position:absolute;top:21px;left:0;right:0;height:6px;background:#e3e9ee}
+.stop.done:before{background:var(--ink)}
+.stop.half:before{background:linear-gradient(90deg,var(--ink) 50%,#e3e9ee 50%)}
+.stop:first-child:before{left:50%}.stop:last-child:before{right:50%}
+.node{position:absolute;top:6px;left:50%;translate:-50% 0;width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid #c5d1db;display:grid;place-items:center;font:700 15px system-ui;color:#8a9aa8}
+.done .node{background:var(--ink);border-color:var(--ink);color:#fff}
+.half .node{border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 6px #ffc07c66}
+.stop.proj .node{border-radius:9px}
+.stop h4{margin:0;text-align:center;font-size:15px;letter-spacing:-.02em}
+.dots{display:flex;justify-content:center;gap:5px;margin:7px 0 2px}
+.dots span{width:11px;height:11px;border-radius:3px;background:#e3e9ee}
+.dots span.d{background:var(--ink)}.dots span.c{background:var(--apricot)}
+.stop p{margin:0;text-align:center;font-size:12.5px;color:var(--sub)}
+.here{position:absolute;top:-6px;left:50%;translate:-50% -100%;background:var(--apricot);color:#1f3042;font-size:12px;font-weight:700;padding:1px 8px;border-radius:5px;white-space:nowrap}
+
+/* ---------- 3. 결과 비교 다듬기 ---------- */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--night);color:#e0edf3;border-radius:14px;padding:16px}
+.card h3{margin:0 0 8px;font-size:14px;color:#9fb2c4}
+.rows{font:16px/1.9 Consolas,'Malgun Gothic',monospace}
+.rows div{display:grid;grid-template-columns:28px 1fr 1fr;border-radius:6px;padding:0 6px}
+.rows div span:first-child{color:#6f859a}
+.rows .bad{background:#4b2522}
+.rows .bad span:nth-child(3){color:#ffb4a8}
+.rows .ok span:nth-child(3):after{content:' ✓';color:var(--mint)}
+.verdict{display:flex;gap:12px;align-items:center;background:#193a2f;color:#e0edf3;border-radius:12px;padding:14px 16px}
+.verdict .big{font-size:40px;line-height:1}
+.verdict b{font-size:18px;display:block}
+.ask{background:#fff4e5;border-left:4px solid #e89244;border-radius:8px;padding:14px 18px;margin-top:30px}
+@media(max-width:820px){.lab,.cmp{grid-template-columns:1fr}.code{border-right:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button:focus-visible,input:focus-visible{outline:3px solid #f89134;outline-offset:2px}
+</style></head><body><main>
+<h1>코딩랩 시각화 시안</h1>
+<p class="intro">눌러 볼 수 있는 시안이에요. 실제 앱에 넣기 전에 방향을 정하려고 만들었어요. 세 가지를 바꾸려고 해요: 코드가 움직이는 모습, 학습 지도, 결과 비교 화면.</p>
+
+<h2>1. 코드가 움직이는 모습 보기</h2>
+<p class="why">"한 줄씩"을 누르면 지금 실행하는 줄이 살구색으로 밝아지고, 오른쪽 <b>변수 상자</b>의 값이 바뀌어요. 상자 아래에는 지나온 값이 남아서 total이 0 → 1 → 3 → 6 → 10으로 쌓이는 과정을 볼 수 있어요. 아래 말풍선이 그 줄이 하는 일을 쉬운 말로 알려 줘요.</p>
+<div class="lab">
+ <div>
+  <div class="code" id="code"></div>
+  <div class="say" id="say"></div>
+  <div class="ctrl"><button id="prev">◀ 이전</button><button class="go" id="next">한 줄씩 ▶</button><input type="range" id="slider" min="0" value="0" aria-label="실행 단계"><span class="count" id="count"></span><button id="restart">처음부터</button></div>
+ </div>
+ <div class="mem">
+  <h3>변수 상자</h3>
+  <div class="boxes" id="boxes"></div>
+  <div class="out"><h3>실행 결과</h3><pre id="out"></pre></div>
+ </div>
+</div>
+<div class="legend"><span><i style="background:#ffc07c"></i>지금 실행하는 줄</span><span><i style="background:#8fd3b0"></i>방금 값이 바뀐 상자</span><span><i style="background:#5f7488"></i>지나온 값</span></div>
+
+<h2>2. 학습 지도를 "길"로</h2>
+<p class="why">지금은 목록이에요. 이것을 출발에서 프로젝트까지 이어지는 길로 바꿔요. 단원마다 작은 칸이 실습 하나씩이고, 칠해진 칸이 완료한 실습이에요. "지금 여기" 표시로 어디까지 왔는지 바로 보여요. 단원 원을 누르면 그 단원의 실습 목록이 열려요.</p>
+<div class="route"><div class="track" id="track"></div></div>
+
+<h2>3. 결과 비교를 한눈에</h2>
+<p class="why">틀렸을 때 표만 보이던 것을, 줄마다 맞은 줄 ✓ / 다른 줄 빨강으로 바꿔요. 맞혔을 때는 크게 축하하고 다음 실습으로 가는 단추를 바로 보여 줘요.</p>
+<div class="cmp">
+ <div class="card"><h3>틀렸을 때</h3>
+  <div class="rows"><div style="color:#9fb2c4"><span></span><span>기대한 출력</span><span>내 출력</span></div>
+  <div class="ok"><span>1</span><span>김밥 3000</span><span>김밥 3000</span></div>
+  <div class="ok"><span>2</span><span>라면 4000</span><span>라면 4000</span></div>
+  <div class="bad"><span>3</span><span>합계 7000</span><span>합계 3000</span></div></div>
+  <p style="margin:10px 0 0;font-size:14px;color:#ffd19a">3번째 줄이 달라요. 합계를 Python이 계산하게 했는지 살펴보세요.</p></div>
+ <div class="verdict"><span class="big">🎉</span><div><b>분식집 영수증 완성!</b>1단원 6개 중 6개를 마쳤어요. 2단원 "변수와 계산"이 열렸어요.<br><button style="margin-top:8px;background:#ffc07c;border:0;border-radius:8px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer">다음 단원 시작하기</button></div></div>
+</div>
+
+<div class="ask"><b>정해 주실 것</b><br>
+1·2·3 세 가지를 모두 넣을까요? <b>추천: 모두 넣기.</b> 1번이 자습에 가장 큰 도움이 되고, 2·3번은 품이 적게 들어요.<br>
+색과 분위기는 지금 코딩랩(남색 + 살구색)을 그대로 이어 가요. 바꾸고 싶은 느낌이 있으면 말씀해 주세요.</div>
+</main>
+<script>
+// ----- 1. 실행 시각화(미리 기록한 단계) -----
+const L=['<span class="kw"></span>total = <span class="num">0</span>','<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">5</span>):','    total = total + i','<span class="fn">print</span>(total)'];
+const S=[
+ {ln:0,set:{total:0},say:'<b>total</b>이라는 상자를 만들고 0을 넣어요.'},
+ {ln:1,set:{i:1},say:'반복 시작! <b>i</b> 상자에 1을 넣어요. (range(1, 5)는 1, 2, 3, 4)'},
+ {ln:2,set:{total:1},say:'total + i = 0 + 1 = <b>1</b>. 이 값을 다시 total에 넣어요.'},
+ {ln:1,set:{i:2},say:'다음 차례. i는 <b>2</b>가 돼요.'},
+ {ln:2,set:{total:3},say:'total + i = 1 + 2 = <b>3</b>.'},
+ {ln:1,set:{i:3},say:'i는 <b>3</b>.'},
+ {ln:2,set:{total:6},say:'total + i = 3 + 3 = <b>6</b>.'},
+ {ln:1,set:{i:4},say:'i는 <b>4</b>. range(1, 5)의 마지막 수예요.'},
+ {ln:2,set:{total:10},say:'total + i = 6 + 4 = <b>10</b>.'},
+ {ln:3,out:'10',say:'반복이 끝났어요. total에 든 <b>10</b>을 화면에 보여 줘요.'}];
+const $=id=>document.getElementById(id);
+$('code').innerHTML=L.map((h,i)=>`<div class="ln" data-i="${i}"><b>${i+1}</b><span>${h}</span></div>`).join('');
+const slider=$('slider');slider.max=S.length;
+function show(k){
+  slider.value=k;$('count').textContent=k+' / '+S.length;
+  const vars={},hist={},born={};let out='';
+  for(let j=0;j<k;j++){const s=S[j];for(const[n,v]of Object.entries(s.set||{})){(hist[n]??=[]);if(n in vars)hist[n].push(vars[n]);else born[n]=j;vars[n]=v}if(s.out)out+=s.out+'\n'}
+  const cur=S[k-1],nxt=S[k];
+  document.querySelectorAll('.ln').forEach(e=>{e.className='ln'+(cur&&+e.dataset.i===cur.ln?' now':'')});
+  $('say').innerHTML=cur?cur.say:'「한 줄씩 ▶」을 눌러 실행을 시작해 보세요.';
+  const names=Object.keys(vars);
+  $('boxes').innerHTML=names.length?names.map(n=>{const ch=cur&&cur.set&&n in cur.set;const nw=ch&&born[n]===k-1;
+    return `<div class="box${ch?' changed':''}${nw?' new':''}"><span class="tag">${n}</span><div class="val">${vars[n]}</div><div class="hist">${hist[n].map(v=>'<s>'+v+'</s>').join(' → ')}${hist[n].length?' →':''}</div></div>`}).join(''):'<span class="empty">아직 만든 상자가 없어요.</span>';
+  $('out').textContent=out;
+  $('prev').disabled=k===0;$('next').disabled=k===S.length;
+}
+$('next').onclick=()=>show(+slider.value+1);$('prev').onclick=()=>show(+slider.value-1);$('restart').onclick=()=>show(0);slider.oninput=()=>show(+slider.value);
+show(0);
+// ----- 2. 학습 지도 -----
+const U=[['출력과 값',6,6],['변수와 계산',6,6],['조건',6,3],['반복',6,0],['묶음 자료',6,0],['함수',6,0],['성적 처리기',3,0]];
+$('track').innerHTML=U.map(([t,n,d],i)=>{const cls=d===n?'done':d>0?'half':'';const proj=i===6;
+ return `<div class="stop ${cls}${proj?' proj':''}">${cls==='half'?'<span class="here">지금 여기</span>':''}<div class="node">${proj?'★':i+1}</div><h4>${t}</h4><div class="dots">${Array.from({length:n},(_,j)=>`<span class="${j<d?'d':j===d&&cls==='half'?'c':''}"></span>`).join('')}</div><p>${d} / ${n}</p></div>`}).join('');
+</script></body></html>
