@@ -259,6 +259,33 @@ check('정리: 대화창 이름 연결', async () => {
   await page.context().close();
 });
 
+// ---------- 계획서2 최종 검토 ----------
+check('검토2#1: except 가 있는 무한 반복도 1000단계에서 멈춤', async () => {
+  const page = await open();
+  const r = await Promise.race([
+    traceIn(page, 'i = 0\nwhile True:\n    try:\n        i += 1\n    except:\n        pass'),
+    new Promise(res => setTimeout(() => res(null), 15000))
+  ]);
+  assert(r && r.truncated && r.steps.length === 1000, '멈추지 않음: ' + JSON.stringify(r && [r.truncated, r.steps.length]));
+  const again = await traceIn(page, 'print(1)');
+  assert(again.ok && again.stdout === '1\n', '다음 추적 실패: ' + JSON.stringify(again));
+  await page.context().close();
+});
+check('검토2#2: 한 줄씩 보기 중에는 기호 줄로 코드가 안 바뀜', async () => {
+  const page = await open(); await ready(page);
+  await startStep(page, 'print(1)');
+  await page.evaluate(() => document.querySelector('#symbolBar [data-sym="("]').click());
+  assert(await page.inputValue('#editor') === 'print(1)', '바뀜: ' + await page.inputValue('#editor'));
+  await page.context().close();
+});
+check('검토2#3: 추적 단계에 호출 깊이', async () => {
+  const page = await open();
+  const r = await traceIn(page, 'def f(a):\n    return a + 1\ndef g(x):\n    y = f(x)\n    return y\nprint(g(1))');
+  const ds = r.steps.map(s => s.depth).join('');
+  assert(ds.includes('0') && ds.includes('1') && ds.includes('2'), '깊이: ' + ds);
+  await page.context().close();
+});
+
 // ---------- 최종 검토 수정 ----------
 check('검토#1: 불러오는 중 실행→중지→다시 실행', async () => {
   const page = await open();

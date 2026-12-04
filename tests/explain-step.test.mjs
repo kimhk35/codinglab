@@ -16,3 +16,12 @@ test('def 줄', () => assert.match(strip(describeStep(null, st(3, { add: { v: 'a
 test('함수 진입', () => assert.match(strip(describeStep(st(3), st(2, {}, 'add', { a: n(2), b: n(3) }), 'def add(a, b):')), /함수 add 안으로 들어가요/));
 test('값의 < 는 이스케이프', () => assert.match(describeStep(null, st(2, { s: { v: "'<b>'", t: '글자' } }), "s = '<b>'"), /&lt;b&gt;/));
 test('아무 변화 없는 줄', () => assert.equal(typeof describeStep(st(1), st(2), 'pass'), 'string'));
+const sd = (line, depth, func = null, locals = null) => ({ ...st(line, {}, func, locals), depth });
+test('함수에서 돌아올 때는 돌아와요', () => {
+  const s = strip(describeStep(sd(2, 2, 'f', { a: n(1) }), sd(5, 1, 'g', { x: n(2) }), 'return a + 1'));
+  assert.doesNotMatch(s, /안으로 들어가요/); assert.match(s, /f.*돌아와요/);
+});
+test('재귀로 같은 함수를 다시 부르면 새로 들어가요', () => {
+  const s = strip(describeStep(sd(4, 1, 'fact', { n: n(3) }), sd(1, 2, 'fact', { n: n(2) }), 'return n * fact(n - 1)'));
+  assert.match(s, /fact 안으로 (새로 )?들어가요/);
+});

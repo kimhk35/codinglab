@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>코딩랩 대문 시안</title>
+<style>
+:root{--ink:#142e59;--night:#101f2d;--panel:#182839;--apricot:#ffc07c;--mint:#8fd3b0;--paper:#f5f7f8;--line:#d6dfe5;--sub:#5a6b7b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:#1d3046;font:16px/1.6 'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;word-break:keep-all}
+.note{background:#fff4e5;border-bottom:1px solid #f0d6b4;padding:10px 20px;font-size:14px;color:#6b4a22}
+.tabs{display:flex;gap:8px;padding:12px 20px 0;max-width:1240px;margin:auto}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:8px 8px 0 0;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.frame{max-width:1240px;margin:0 auto 40px;border:1px solid var(--line);border-radius:0 12px 12px 12px;background:var(--paper);overflow:hidden}
+header{background:#fff;border-bottom:1px solid #dce1e4}
+.bar{width:min(1192px,calc(100% - 48px));margin:auto;min-height:64px;display:flex;align-items:center;justify-content:space-between}
+.brand{font:800 19px system-ui;display:flex;align-items:center;gap:10px;letter-spacing:-1px}
+.brand i{width:32px;height:32px;border-radius:8px;background:#1c3c60;color:#fff;display:grid;place-items:center;font:700 15px monospace;font-style:normal}
+nav{display:flex;gap:22px;font-size:14px;font-weight:650;color:#526273}
+.wrap{width:min(1192px,calc(100% - 48px));margin:auto}
+
+/* ---------- 추천안 ---------- */
+.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:28px;align-items:center;margin:26px 0 22px;background:var(--ink);border-radius:20px;padding:34px 34px;color:#fff;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(32px,3.6vw,50px);line-height:1.22;letter-spacing:-.06em;margin:0 0 12px}
+.hero .lead{color:#d3deec;font-size:17px;margin:0 0 22px;max-width:30em}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.cta a{border-radius:10px;padding:11px 18px;font-weight:700;font-size:15px;text-decoration:none}
+.cta .main{background:var(--apricot);color:#1f3042}
+.cta .sub{border:1px solid #5d7a9b;color:#e6eef7}
+.resume{margin-top:18px;background:#1d3b66;border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;max-width:430px}
+.resume .ring{width:46px;height:46px;flex:0 0 auto}
+.resume b{display:block;font-size:15px}.resume small{color:#b9c8dc;font-size:13px}
+.resume a{margin-left:auto;background:var(--apricot);color:#1f3042;border-radius:8px;padding:6px 12px;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+/* 살아 있는 데모 */
+.demo{background:var(--panel);border-radius:14px;padding:14px;box-shadow:0 20px 60px #0007;font:15px/1.9 Consolas,'D2Coding',monospace;color:#e0eaf1}
+.demo .top{display:flex;justify-content:space-between;font:12px 'Malgun Gothic';color:#9fb2c4;margin-bottom:6px}
+.demo .ln{display:grid;grid-template-columns:24px 1fr auto;padding:0 8px;border-radius:5px;white-space:pre}
+.demo .ln b{color:#6f859a;font-weight:400}
+.demo .ln.now{background:#3a3420;box-shadow:inset 4px 0 #ffc07c}
+.demo .cnt{font:11px Consolas;color:#1f3042;background:#ffd7ad;border-radius:4px;padding:0 5px;align-self:center;opacity:0;transition:opacity .3s}
+.demo .cnt.on{opacity:1}
+.kw{color:#8ec5ff}.num{color:#ffb98a}.fn{color:#c8a8ff}
+.say{margin:10px 0;background:#22364a;border-radius:8px;padding:8px 12px;font:14px/1.5 'Malgun Gothic';min-height:40px}
+.say b{color:var(--apricot)}
+.boxes{display:flex;gap:12px}
+.box .tag{display:inline-block;background:#e8eef4;color:var(--ink);font:700 13px Consolas;padding:0 8px;border-radius:5px 5px 0 0}
+.box .val{width:96px;height:50px;border:2px solid #4a6177;border-radius:0 8px 8px 8px;display:grid;place-items:center;font:700 24px Consolas;background:#14283a;transition:all .3s}
+.box.ch .val{border-color:var(--mint);background:#193a2f}
+.box .hist{font:12px Consolas;color:#9fb2c4;height:18px}
+.demo .out{margin-top:8px;border-top:1px solid #2b3d4f;padding-top:6px;font-size:14px;color:#9fb2c4}
+.demo .out span{color:#fff;font-weight:700}
+.tagline{position:absolute;right:30px;bottom:12px;font:12px 'Malgun Gothic';color:#9fb2c4}
+/* 과정 길 미리보기 */
+h2{font-size:22px;letter-spacing:-.04em;margin:28px 0 4px}
+.h2sub{color:var(--sub);margin:0 0 12px;font-size:15px}
+.path{display:grid;grid-template-columns:repeat(7,1fr);gap:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 16px 16px}
+.st{text-align:center;position:relative;padding-top:44px}
+.st:before{content:'';position:absolute;top:16px;left:0;right:0;height:5px;background:#e3e9ee}
+.st:first-child:before{left:50%}.st:last-child:before{right:50%}
+.st .n{position:absolute;top:0;left:50%;translate:-50% 0;width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid #c5d1db;display:grid;place-items:center;font-weight:700;color:#7a8b9a}
+.st.p .n{border-radius:9px}
+.st h3{margin:0;font-size:15px}
+.st p{margin:2px 6px 0;font-size:12.5px;color:var(--sub);line-height:1.45}
+.st .ex{display:inline-block;margin-top:6px;font:12px Consolas;background:#f1f5f8;border-radius:5px;padding:1px 6px;color:#314c66}
+/* 언어 */
+.langs{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:12px}
+.lang{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:12px;align-items:flex-start}
+.lang .m{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font:800 20px monospace;flex:0 0 auto}
+.lang strong{font-size:19px;display:block;letter-spacing:-.03em}
+.lang small{color:var(--sub);font-size:13px;display:block}
+.lang.on{border:2px solid #315c87;background:#ebf2f8}
+.lang .soon{display:inline-block;margin-top:6px;font-size:12px;background:#eef2f5;color:#5a6b7b;border-radius:5px;padding:0 7px}
+.lang .go{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;color:#2d5a86}
+/* 세 가지 */
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.way{padding:18px 20px}
+.way+.way{border-left:1px solid var(--line)}
+.way h3{margin:0 0 4px;font-size:16px}
+.way p{margin:0;color:#4a5d6e;font-size:14.5px}
+.way .pic{height:58px;margin-bottom:10px;display:flex;align-items:center;gap:6px;font:13px Consolas}
+footer{margin-top:30px;border-top:1px solid #d8e0e5;padding:16px 0;color:#607284;font-size:13px}
+
+/* ---------- 가벼운 손질안 ---------- */
+.lite .hero2{border-radius:18px;margin:26px 0;min-height:250px;background:#152e52;color:#fff;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:30px}
+.lite .hero2 h1{font-size:44px;margin:0;letter-spacing:-.07em}
+.lite .mini{background:#182839;border-radius:12px;padding:12px;font:14px/1.8 Consolas;color:#dfe9f0}
+[hidden]{display:none!important}
+@media(max-width:860px){.hero{grid-template-columns:1fr;padding:24px}.path{grid-template-columns:repeat(4,1fr);row-gap:18px}.langs{grid-template-columns:1fr 1fr}.ways{grid-template-columns:1fr}.way+.way{border-left:0;border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="note">시안이에요. 위의 탭으로 <b>추천안(새 대문)</b>과 <b>가벼운 손질안</b>을 비교해 보세요. 추천안의 오른쪽 코드 창은 저절로 한 줄씩 움직여요.</div>
+<div class="tabs"><button aria-pressed="true" data-t="a">추천안 · 새 대문</button><button aria-pressed="false" data-t="b">가벼운 손질안</button></div>
+
+<div class="frame" id="a">
+<header><div class="bar"><span class="brand"><i>&gt;_</i>Coding Lab</span><nav><span>배우기</span><span>학습 지도</span><span>확인 화면</span></nav></div></header>
+<div class="wrap">
+ <section class="hero">
+  <div>
+   <h1>코드가 한 줄씩<br>움직이는 걸 보며 배워요</h1>
+   <p class="lead">처음 코딩을 배우는 사람을 위한 실습실이에요. 진짜 Python을 바로 실행하고, 변수 상자에 값이 쌓이는 모습을 눈으로 따라가요. 설치는 필요 없어요.</p>
+   <div class="cta"><a class="main" href="#">1단원부터 시작하기</a><a class="sub" href="#">과정 둘러보기</a></div>
+   <div class="resume">
+    <svg class="ring" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="#2f4f7a" stroke-width="5"/><circle cx="23" cy="23" r="19" fill="none" stroke="#ffc07c" stroke-width="5" stroke-dasharray="119.4" stroke-dashoffset="76" transform="rotate(-90 23 23)" stroke-linecap="round"/><text x="23" y="27" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">36%</text></svg>
+    <div><b>이어서 하기</b><small>3단원 조건 · 놀이기구 키 제한</small></div><a href="#">계속 ▶</a>
+   </div>
+  </div>
+  <div class="demo" aria-hidden="true">
+   <div class="top"><span>합계.py</span><span id="dStep">한 줄씩 보기</span></div>
+   <div id="dCode"></div>
+   <div class="say" id="dSay"></div>
+   <div class="boxes" id="dBoxes"></div>
+   <div class="out">실행 결과 <span id="dOut"></span></div>
+  </div>
+  <span class="tagline">처음 화면에서 실제 「한 줄씩 보기」가 저절로 돌아가요</span>
+ </section>
+
+ <h2>6단원으로 끝까지</h2><p class="h2sub">단원마다 읽기 → 따라 하기 → 고치기 → 빈칸 → 직접 짜기 순서로, 스스로 하는 몫이 점점 커져요.</p>
+ <div class="path">
+  <div class="st"><span class="n">1</span><h3>출력과 값</h3><p>화면에 글자와 수 보여 주기</p><span class="ex">print("안녕")</span></div>
+  <div class="st"><span class="n">2</span><h3>변수와 계산</h3><p>값에 이름 붙여 저장하기</p><span class="ex">total = a + b</span></div>
+  <div class="st"><span class="n">3</span><h3>조건</h3><p>상황에 따라 다르게</p><span class="ex">if score &gt;= 60:</span></div>
+  <div class="st"><span class="n">4</span><h3>반복</h3><p>같은 일을 여러 번</p><span class="ex">for i in range(5):</span></div>
+  <div class="st"><span class="n">5</span><h3>리스트</h3><p>여러 값을 한 묶음으로</p><span class="ex">cart.append(x)</span></div>
+  <div class="st"><span class="n">6</span><h3>함수</h3><p>자주 쓰는 일에 이름 붙이기</p><span class="ex">def area(w, h):</span></div>
+  <div class="st p"><span class="n">★</span><h3>성적 처리기</h3><p>배운 것을 모아 프로그램 완성</p><span class="ex">3단계 프로젝트</span></div>
+ </div>
+
+ <h2>막혔을 때 도와주는 것</h2><p class="h2sub">혼자 공부해도 멈추지 않도록 만들었어요.</p>
+ <div class="ways">
+  <div class="way"><div class="pic"><span style="background:#4b2522;color:#ffc9c0;border-radius:5px;padding:2px 8px">NameError</span>→<span style="background:#ebf2f8;border-radius:5px;padding:2px 8px;font-family:'Malgun Gothic'">모르는 이름이에요</span></div><h3>오류를 우리말로</h3><p>영어 오류 대신 몇 번째 줄에서 무엇이 잘못됐는지 쉬운 말로 알려 줘요.</p></div>
+  <div class="way"><div class="pic"><span style="background:#f1f5f8;border-radius:5px;padding:2px 8px">힌트 1</span><span style="background:#f1f5f8;border-radius:5px;padding:2px 8px">힌트 2</span><span style="background:#fff4e5;border-radius:5px;padding:2px 8px">정답 보기</span></div><h3>힌트는 세 단계</h3><p>방향 → 거의 답 → 정답 순서로, 필요한 만큼만 열어 봐요.</p></div>
+  <div class="way"><div class="pic"><span style="color:#2f7a55">✓ 김밥 3000</span><span style="background:#fbe3df;color:#a33;border-radius:5px;padding:2px 8px">✗ 합계 3000</span></div><h3>틀린 줄을 짚어 줘요</h3><p>기대한 출력과 내 출력을 줄마다 나란히 놓고 다른 줄을 표시해요.</p></div>
+ </div>
+
+ <h2>언어 고르기</h2><p class="h2sub">지금은 Python 과정이 열려 있어요. 다른 언어도 같은 6단원으로 준비하고 있어요.</p>
+ <div class="langs">
+  <div class="lang on"><span class="m" style="background:#2d71b31a;color:#2d71b3">Py</span><div><strong>Python</strong><small>처음 배우기에 가장 쉬운 언어 · 39개 실습</small><span class="go">지금 배우기 ▶</span></div></div>
+  <div class="lang"><span class="m" style="background:#387d671a;color:#387d67">R</span><div><strong>R</strong><small>데이터와 통계</small><span class="soon">준비 중</span></div></div>
+  <div class="lang"><span class="m" style="background:#845da61a;color:#845da6">C</span><div><strong>C</strong><small>컴퓨터와 가까운 언어</small><span class="soon">준비 중</span></div></div>
+  <div class="lang"><span class="m" style="background:#b85c231a;color:#b85c23">M</span><div><strong>MATLAB</strong><small>수치 계산 · 코드 보기</small><span class="soon">준비 중</span></div></div>
+ </div>
+ <footer>Coding Lab · 프로그래밍 실험실 &nbsp;|&nbsp; 진도는 이 기기에 저장돼요. 확인 화면에서 파일로 옮길 수 있어요.</footer>
+</div></div>
+
+<div class="frame lite" id="b" hidden>
+<header><div class="bar"><span class="brand"><i>&gt;_</i>Coding Lab</span><nav><span>실험실</span><span>학습 지도</span><span>확인 화면</span></nav></div></header>
+<div class="wrap">
+ <section class="hero2"><div><h1>Coding Lab</h1><p style="color:#d3deec">처음부터 차근차근, 진짜 코드를 실행하며 배워요.</p><p><a style="background:#ffc07c;color:#1f3042;border-radius:8px;padding:8px 14px;font-weight:700;text-decoration:none" href="#">▷ 실습 시작</a> &nbsp; <a style="color:#ffd7ad" href="#">이어서 하기: 3단원 ▶</a></p></div>
+ <div class="mini">total = 0<br>for i in range(1, 5):<br>&nbsp;&nbsp;&nbsp;&nbsp;total = total + i<br>print(total) &nbsp;<span style="color:#8fd3b0">→ 10</span></div></section>
+ <p style="color:#5a6b7b">지금 구조(대문 → 언어 카드 → 워크벤치)는 그대로 두고, 큐브 그림만 코드 그림으로 바꾸고 "이어서 하기" 글자 단추를 더하는 안이에요. 품은 적지만 대문이 하는 일은 크게 달라지지 않아요.</p>
+</div></div>
+
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.getElementById('a').hidden=b.dataset.t!=='a';document.getElementById('b').hidden=b.dataset.t!=='b'});
+const L=['total = <span class="num">0</span>','<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, <span class="num">5</span>):','    total = total + i','<span class="fn">print</span>(total)'];
+const S=[{l:0,v:{total:0},s:'<b>total</b> 상자를 만들고 0을 넣어요.'},{l:1,v:{total:0,i:1},s:'반복: <b>i</b>는 1'},{l:2,v:{total:1,i:1},s:'<b>total</b>에 0 + 1 = 1을 넣어요.'},{l:1,v:{total:1,i:2},s:'반복: <b>i</b>는 2'},{l:2,v:{total:3,i:2},s:'<b>total</b>에 1 + 2 = 3을 넣어요.'},{l:1,v:{total:3,i:3},s:'반복: <b>i</b>는 3'},{l:2,v:{total:6,i:3},s:'<b>total</b>에 3 + 3 = 6을 넣어요.'},{l:1,v:{total:6,i:4},s:'반복: <b>i</b>는 4'},{l:2,v:{total:10,i:4},s:'<b>total</b>에 6 + 4 = 10을 넣어요.'},{l:3,v:{total:10,i:4},s:'화면에 <b>10</b>을 보여 줘요.',o:'10'}];
+let k=0;const cnt=[0,0,0,0];const hist={};
+function draw(){const s=S[k];cnt[s.l]++;
+ document.getElementById('dCode').innerHTML=L.map((h,i)=>`<div class="ln ${i===s.l?'now':''}"><b>${i+1}</b><span>${h}</span><span class="cnt ${cnt[i]?'on':''}">×${cnt[i]}</span></div>`).join('');
+ document.getElementById('dSay').innerHTML=s.s;
+ const prev=k?S[k-1].v:{};
+ document.getElementById('dBoxes').innerHTML=Object.entries(s.v).map(([n,v])=>{(hist[n]??=[]);if(prev[n]!==undefined&&prev[n]!==v)hist[n].push(prev[n]);return `<div class="box ${prev[n]!==v?'ch':''}"><span class="tag">${n}</span><div class="val">${v}</div><div class="hist">${hist[n].slice(-3).join(' → ')}${hist[n].length?' →':''}</div></div>`}).join('');
+ document.getElementById('dOut').textContent=s.o||'';
+ document.getElementById('dStep').textContent=`한 줄씩 보기 ${k+1} / ${S.length}`;
+ k++;if(k===S.length){setTimeout(()=>{k=0;cnt.fill(0);for(const n in hist)delete hist[n];draw()},2600)}else setTimeout(draw,matchMedia('(prefers-reduced-motion: reduce)').matches?2400:1300)}
+draw();
+</script></body></html>

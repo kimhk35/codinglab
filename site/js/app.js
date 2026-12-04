@@ -44,6 +44,7 @@ editor.addEventListener('input', () => {
   if ($('runState').textContent !== '대기') { $('runState').textContent = '수정 후 실행 필요'; $('feedback').textContent = ''; }
 });
 function insertAtCursor(text) {
+  if (editor.readOnly) return; // 한 줄씩 보기 중(setRangeText 는 readOnly 를 무시한다)
   const s = editor.selectionStart, e = editor.selectionEnd;
   editor.setRangeText(text, s, e, 'end'); editor.focus();
   editor.dispatchEvent(new Event('input'));

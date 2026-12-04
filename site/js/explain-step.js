@@ -18,7 +18,11 @@ function changes(prev, step) {
 
 export function describeStep(prev, step, lineText) {
   const t = String(lineText || '').trim();
-  if (step.func && (!prev || prev.func !== step.func)) return `함수 ${b(step.func)} 안으로 들어가요. 받은 값을 이름표 상자에 넣어요.`;
+  if (prev && prev.depth != null && step.depth != null && step.depth !== prev.depth) {
+    if (step.depth > prev.depth) return `함수 ${b(step.func)} 안으로 ${prev.func === step.func ? '새로 ' : ''}들어가요. 받은 값을 이름표 상자에 넣어요.`;
+    return `함수 ${b(prev.func)}에서 값을 돌려받고 ${step.func ? `함수 ${b(step.func)}` : '바깥 코드'}로 돌아와요.`;
+  }
+  if (prev?.depth == null && step.func && (!prev || prev.func !== step.func)) return `함수 ${b(step.func)} 안으로 들어가요. 받은 값을 이름표 상자에 넣어요.`;
   const ch = changes(prev, step);
   if (/^for\b/.test(t) && ch.length) return `반복: ${b(ch[0].k)}는 ${esc(ch[0].v)}`;
   if (/^def\b/.test(t)) { const name = (t.match(/^def\s+(\w+)/) || [])[1] || ''; return `함수 ${b(name)}를 만들어요. 아직 실행하지는 않아요.`; }

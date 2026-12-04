@@ -34,7 +34,7 @@ function cleanTrace(msg) {
 // 한 줄씩 보기용 추적기. 학생 코드(<exec>)의 line 사건마다 상태를 rec 로 넘긴다.
 const TRACER = `
 import sys, types, json
-class _Stop(Exception): pass
+class _Stop(BaseException): pass
 def _val(o):
     if isinstance(o, types.FunctionType): return {'v': o.__name__, 't': '함수'}
     if isinstance(o, bool): t = '참거짓'
@@ -48,7 +48,13 @@ def _val(o):
     return {'v': r, 't': t}
 def _vars(d):
     return {k: _val(v) for k, v in list(d.items()) if not k.startswith('__') and not isinstance(v, (types.ModuleType, type))}
-def trace_run(src, rec, limit):
+def _depth(frame):
+    d = -1
+    while frame is not None:
+        if frame.f_code.co_filename == '<exec>': d += 1
+        frame = frame.f_back
+    return d
+def trace_run(src, rec, limit, on_limit):
     g = {'__name__': '__main__'}
     n = [0]
     def tr(frame, event, arg):
@@ -56,9 +62,11 @@ def trace_run(src, rec, limit):
         if event == 'line':
             name = frame.f_code.co_name
             f = None if name == '<module>' else name
-            rec(frame.f_lineno, f, json.dumps(_vars(g), ensure_ascii=False), json.dumps(_vars(frame.f_locals), ensure_ascii=False) if f else '')
+            rec(frame.f_lineno, f, json.dumps(_vars(g), ensure_ascii=False), json.dumps(_vars(frame.f_locals), ensure_ascii=False) if f else '', _depth(frame))
             n[0] += 1
-            if n[0] >= limit: raise _Stop()
+            if n[0] >= limit:
+                on_limit()
+                raise _Stop()
         return tr
     code = compile(src, '<exec>', 'exec')
     sys.settrace(tr)
@@ -68,7 +76,7 @@ def trace_run(src, rec, limit):
         return 'truncated'
     finally:
         sys.settrace(None)
-    rec(0, None, json.dumps(_vars(g), ensure_ascii=False), '')
+    rec(0, None, json.dumps(_vars(g), ensure_ascii=False), '', 0)
     return 'ok'
 trace_run
 `;
@@ -80,12 +88,14 @@ onmessage = async ({ data }) => {
   text = ''; lineCount = 0; cut = false;
   const queue = [...data.stdin];
   py.setStdin({ stdin: () => (queue.length ? queue.shift() : undefined), autoEOF: true });
-  let error = null, steps = null, truncated = false;
+  let error = null, steps = null, truncated = false, early = false;
   try {
     if (data.type === 'trace') {
       steps = [];
-      const rec = (line, func, g, l) => { steps.push({ line, func: func ?? null, globals: JSON.parse(g), locals: l ? JSON.parse(l) : null, out: text }); };
-      truncated = traceRun(data.code, rec, TRACE_LIMIT) === 'truncated';
+      const rec = (line, func, g, l, depth) => { steps.push({ line, func: func ?? null, globals: JSON.parse(g), locals: l ? JSON.parse(l) : null, out: text, depth }); };
+      // 한도에 닿으면 결과를 바로 보낸다. 학생 코드의 except 가 멈춤 신호를 삼켜 끝나지 않을 수 있어서다(화면 쪽이 일꾼을 새로 띄운다).
+      const onLimit = () => { early = true; postMessage({ type: 'done', ok: true, stdout: text, error: null, steps, truncated: true, early: true }); };
+      truncated = traceRun(data.code, rec, TRACE_LIMIT, onLimit) === 'truncated';
     } else {
       await py.runPythonAsync(data.code, { globals: py.globals.get('dict')(), filename: '<exec>' });
     }
@@ -95,5 +105,5 @@ onmessage = async ({ data }) => {
     try { py.runPython('import sys; sys.stdout.flush(); sys.stderr.flush()'); } catch { /* 무시 */ }
   }
   if (cut) text += '\n… (출력이 너무 많아 앞의 ' + MAX_LINES + '줄만 보여 줘요)';
-  postMessage({ type: 'done', ok: !error, stdout: text, error, steps, truncated });
+  if (!early) postMessage({ type: 'done', ok: !error, stdout: text, error, steps, truncated });
 };

@@ -9,7 +9,12 @@ export function createPythonRunner({ onProgress = () => {} } = {}) {
     readyP = new Promise((ok, fail) => {
       worker.onmessage = ({ data }) => {
         if (data.type === 'ready') { onProgress(''); ok(); }
-        else if (data.type === 'done' && pending) { const p = pending; pending = null; p.resolve(data); }
+        else if (data.type === 'done' && pending) {
+          const p = pending; pending = null;
+          // 단계 한도로 일찍 받은 결과: 일꾼이 아직 끝나지 않은 반복을 돌고 있을 수 있어 새로 띄운다.
+          if (data.early) { worker.terminate(); spawn(); }
+          p.resolve(data);
+        }
       };
       worker.onerror = e => { onProgress('실행기를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침하세요.'); fail(e); };
     });
