@@ -302,6 +302,10 @@ check('과정: 모든 실습의 정답이 모든 검사 사례를 통과', async
         const s = await runner.run(l.starter, c.stdin);
         if (!compareOutput(c.expected, s.stdout).pass) bad.push(l.id + ' starter 불일치');
       }
+      if (l.kind === 'change' && c === l.cases[0]) {
+        const s = await runner.run(l.starter, c.stdin);
+        if (s.ok && compareOutput(c.expected, s.stdout).pass) bad.push(l.id + ' 고치기 전 코드가 이미 정답');
+      }
     }
     return bad;
   });
