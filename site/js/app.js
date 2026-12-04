@@ -1,17 +1,24 @@
 import { drawArt } from './art.js';
 import { createPythonRunner } from './runtime/python.js';
 import { explainError } from './errors-ko.js';
+import { createProgress } from './progress.js';
+import { renderGuide, gradeLesson, renderDiff, renderMap, renderCheck } from './lesson.js';
+import py from './courses/py.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
 
-export const tracks = {
-  py: { name: 'Python', mark: 'Py', note: '간결한 문법으로 시작', color: '#2d71b3', ready: true },
-  r: { name: 'R', mark: 'R', note: '데이터와 기초 통계', color: '#387d67', ready: false },
-  c: { name: 'C', mark: 'C', note: '자료형과 연산의 기초', color: '#845da6', ready: false },
-  m: { name: 'MATLAB', mark: 'M', note: '수치 계산과 벡터 (코드 보기)', color: '#b85c23', ready: false }
+const tracks = {
+  py: { name: 'Python', mark: 'Py', note: '간결한 문법으로 시작', color: '#2d71b3', course: py },
+  r: { name: 'R', mark: 'R', note: '데이터와 기초 통계', color: '#387d67' },
+  c: { name: 'C', mark: 'C', note: '자료형과 연산의 기초', color: '#845da6' },
+  m: { name: 'MATLAB', mark: 'M', note: '수치 계산과 벡터 (코드 보기)', color: '#b85c23' }
 };
-let lang = 'py';
+const courses = Object.values(tracks).map(t => t.course).filter(Boolean);
+let storage = null; try { storage = window.localStorage; } catch { /* 막힌 저장소 */ }
+const progress = createProgress(storage);
+let lang = 'py', course = py, idx = 0;
+const lesson = () => course.lessons[idx];
 
 function paintTracks() {
   const root = $('trackList'); root.replaceChildren();
@@ -19,67 +26,147 @@ function paintTracks() {
     const b = node('button', 'track'); b.setAttribute('aria-pressed', String(id === lang));
     b.style.setProperty('--ink', t.color); b.style.setProperty('--tint', t.color + '19');
     const mk = node('span', 'lang-mark', t.mark); mk.setAttribute('aria-hidden', 'true');
-    const info = node('span'); info.append(node('strong', '', t.name), node('small', '', t.ready ? t.note : '준비 중'));
+    const info = node('span'); info.append(node('strong', '', t.name), node('small', '', t.course ? t.note : '준비 중'));
     b.append(mk, info); if (id === lang) b.append(node('i', 'sel'));
-    b.disabled = !t.ready;
+    b.disabled = !t.course;
     root.append(b);
   }
 }
 
 // ---------- 편집기 ----------
 const editor = $('editor');
-export function numbers() { $('gutter').textContent = editor.value.split('\n').map((_, i) => i + 1).join('\n') + '\n '; $('gutter').scrollTop = editor.scrollTop; }
+function numbers() { $('gutter').textContent = editor.value.split('\n').map((_, i) => i + 1).join('\n') + '\n '; $('gutter').scrollTop = editor.scrollTop; }
 editor.addEventListener('scroll', () => { $('gutter').scrollTop = editor.scrollTop; });
-editor.addEventListener('input', numbers);
+editor.addEventListener('input', () => {
+  numbers(); progress.setDraft(lang, lesson().id, editor.value);
+  if ($('runState').textContent !== '대기') { $('runState').textContent = '수정 후 실행 필요'; $('feedback').textContent = ''; }
+});
+function insertAtCursor(text) {
+  const s = editor.selectionStart, e = editor.selectionEnd;
+  editor.setRangeText(text, s, e, 'end'); editor.focus();
+  editor.dispatchEvent(new Event('input'));
+}
+const SYMS = [['tab', 'Tab', '    '], ...'()[]{}"\':=,#'.split('').map(c => [c, c, c])];
+for (const [key, label, text] of SYMS) {
+  const b = node('button', 'sym', label); b.dataset.sym = key; b.type = 'button';
+  b.addEventListener('mousedown', e => e.preventDefault());
+  b.onclick = () => insertAtCursor(text);
+  $('symbolBar').append(b);
+}
 
 // ---------- 실행 ----------
 const runner = createPythonRunner({ onProgress: msg => { if (msg) $('runLabel').textContent = '준비 중…'; } });
-runner.ready.then(() => { $('runBtn').dataset.ready = '1'; $('runLabel').textContent = '코드 실행'; }, () => { $('runLabel').textContent = '불러오기 실패'; });
+const markReady = () => runner.ready.then(() => { $('runBtn').dataset.ready = '1'; $('runLabel').textContent = '코드 실행'; }, () => { $('runLabel').textContent = '불러오기 실패'; });
+markReady();
 
 let running = false, slowTimer = 0;
-export function stdinLines() { const v = $('stdin').value.replace(/\r/g, ''); return v === '' ? [] : v.split('\n'); }
+const stdinLines = () => { const v = $('stdin').value.replace(/\r/g, ''); return v === '' ? [] : v.split('\n'); };
 
 function showError(raw) {
   const box = $('errBox'); box.replaceChildren();
-  if (!raw) return;
+  if (!raw || raw === 'KeyboardInterrupt') return;
   const ex = explainError(lang, raw);
-  if (ex) { box.append(node('strong', 'err-title', ex.title), node('p', 'err-body', ex.body)); }
+  if (ex) box.append(node('strong', 'err-title', ex.title), node('p', 'err-body', ex.body));
   const d = node('details', 'err-raw'); d.append(node('summary', '', '오류 원문 보기'), node('pre', '', raw));
   if (!ex) d.open = true;
   box.append(d);
 }
 
-// 코드를 한 번 실행한다. 결과 {ok, stdout, error} 를 돌려준다.
-export async function execute(code, stdin) {
-  running = true;
-  $('runState').textContent = '실행 중'; $('stopBtn').disabled = false; $('runBtn').disabled = true;
-  $('out').textContent = ''; $('feedback').textContent = ''; showError(null); $('diff').replaceChildren();
-  clearTimeout(slowTimer); slowTimer = setTimeout(() => $('stopBtn').classList.add('urgent'), 5000);
+function clearResult() {
+  $('runState').textContent = '대기'; $('out').textContent = '코드를 실행하면 결과가 여기에 나타납니다.';
+  $('feedback').textContent = ''; showError(null); renderDiff(null);
+}
+
+async function execute(code, stdin) {
+  $('runState').textContent = '실행 중';
+  $('out').textContent = ''; showError(null);
   const r = await runner.run(code, stdin);
-  clearTimeout(slowTimer); $('stopBtn').classList.remove('urgent');
-  running = false; $('stopBtn').disabled = true; $('runBtn').disabled = false;
   const stopped = r.error === 'KeyboardInterrupt';
-  $('runState').textContent = stopped ? '멈춤' : r.ok ? '실행 완료' : '실행 오류';
   $('out').textContent = r.stdout || (r.ok ? '출력된 값이 없습니다.' : '');
   showError(r.error);
+  if (stopped) { $('runState').textContent = '멈춤'; $('feedback').textContent = '실행을 멈췄어요.'; }
   return r;
 }
 
-export let onRun = async () => {
-  const r = await execute(editor.value, stdinLines());
-  if (!r.ok && r.error !== 'KeyboardInterrupt') $('feedback').textContent = '표시된 줄을 살펴본 뒤 다시 실행하세요.';
-};
-export function setOnRun(fn) { onRun = fn; }
+async function onRun() {
+  if (running) return;
+  running = true; $('stopBtn').disabled = false; $('runBtn').disabled = true;
+  $('feedback').textContent = ''; renderDiff(null);
+  clearTimeout(slowTimer); slowTimer = setTimeout(() => $('stopBtn').classList.add('urgent'), 5000);
+  const l = lesson();
+  let g;
+  try { g = await gradeLesson(l, editor.value, stdinLines(), execute, (c, s) => runner.run(c, s)); }
+  finally {
+    clearTimeout(slowTimer); $('stopBtn').classList.remove('urgent');
+    running = false; $('stopBtn').disabled = true; $('runBtn').disabled = false;
+    if (runner.ready) markReady();
+  }
+  const fb = $('feedback');
+  if (g.status === 'blank') { $('runState').textContent = '빈칸 남음'; fb.textContent = '빈칸(___)을 먼저 채워 주세요.'; }
+  else if (g.status === 'error') { $('runState').textContent = '실행 오류'; fb.textContent = '표시된 줄을 살펴본 뒤 다시 실행하세요.'; }
+  else if (g.status === 'wrong') { $('runState').textContent = '실행 완료'; renderDiff(g.mismatch); fb.textContent = '기대한 출력과 내 출력을 비교해 보세요. 다른 줄을 표시했어요.'; }
+  else if (g.status === 'pass') {
+    $('runState').textContent = '실행 완료'; fb.textContent = '✓ 도전 과제 완료!';
+    progress.markDone(lang, l.id); $('position').textContent = `${idx + 1} / ${course.lessons.length}  ✓`;
+  }
+}
 
-$('runBtn').onclick = () => { if (!running) onRun(); };
-$('stopBtn').onclick = () => { if (running) runner.stop(); };
-editor.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); if (!running) onRun(); } });
+$('runBtn').onclick = onRun;
+$('stopBtn').onclick = () => { if (running) { runner.stop(); $('runBtn').dataset.ready = '0'; $('runLabel').textContent = '준비 중…'; } };
+editor.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); onRun(); } });
 $('download').onclick = () => {
   const u = URL.createObjectURL(new Blob([editor.value + '\n'], { type: 'text/plain;charset=utf-8' }));
   const a = node('a'); a.href = u; a.download = $('filename').textContent; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000);
 };
 
+// ---------- 실습 고르기 ----------
+function select(i) {
+  idx = Math.max(0, Math.min(course.lessons.length - 1, i));
+  const l = lesson();
+  progress.setLast(lang, l.id);
+  renderGuide({
+    course, lesson: l, index: idx, done: progress.isDone(lang, l.id),
+    onPrev: () => select(idx - 1), onNext: () => select(idx + 1),
+    onShowSolution: () => {
+      if (document.getElementById('solutionBox')) return;
+      const box = node('div', 'solution'); box.id = 'solutionBox';
+      box.append(node('pre', '', l.solution));
+      const use = node('button', '', '편집기에 넣기'); use.onclick = () => { editor.value = l.solution; editor.dispatchEvent(new Event('input')); };
+      box.append(use); $('showSolution').after(box);
+    }
+  });
+  $('filename').textContent = l.id.replace(/^py-/, '') + '.' + course.ext;
+  editor.value = progress.getDraft(lang, l.id) ?? l.starter; editor.scrollTop = 0; numbers();
+  $('stdin').value = l.cases[0].stdin.join('\n');
+  clearResult();
+}
+$('reset').onclick = () => {
+  const l = lesson();
+  if (editor.value !== l.starter && !confirm('작성한 코드를 이 실습의 처음 코드로 되돌릴까요?')) return;
+  progress.clearDraft(lang, l.id); select(idx);
+};
+
+// ---------- 창 ----------
+const openMap = () => { renderMap(course, progress, lesson().id, i => { select(i); $('mapPanel').close(); $('work').scrollIntoView(); }); if (!$('mapPanel').open) $('mapPanel').showModal(); };
+$('mapBtn').onclick = $('lessonBtn').onclick = openMap;
+const openCheck = () => { $('checkName').value = progress.load().name; renderCheck(courses, progress); $('importMsg').textContent = ''; if (!$('checkScreen').open) $('checkScreen').showModal(); };
+$('checkBtn').onclick = openCheck;
+$('checkName').addEventListener('input', () => { progress.setName($('checkName').value.trim()); renderCheck(courses, progress); });
+$('exportBtn').onclick = () => {
+  const name = progress.load().name || '학생';
+  const u = URL.createObjectURL(new Blob([progress.exportJSON()], { type: 'application/json' }));
+  const a = node('a'); a.href = u; a.download = `코딩랩-진도-${name}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000);
+};
+$('importInput').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = progress.importJSON(await f.text());
+  $('importMsg').textContent = r.message; e.target.value = '';
+  if (r.ok) { openCheck(); $('importMsg').textContent = r.message; select(idx); }
+};
+document.querySelectorAll('dialog [data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
+
 paintTracks();
 drawArt($('art'));
-numbers();
+const last = course.lessons.findIndex(l => l.id === progress.getLast(lang));
+select(last >= 0 ? last : 0);
 $('startBtn').onclick = () => { $('work').scrollIntoView(); editor.focus({ preventScroll: true }); };

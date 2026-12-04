@@ -3,6 +3,7 @@
 import { chromium } from 'playwright-core';
 import { startServer } from '../tools/serve.mjs';
 import { mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 const opt = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null; };
@@ -105,6 +106,100 @@ check('실행기: 준비 중에 실행을 눌러도 결과가 나옴', async () 
   const r = await runCode(page, 'print(42)');
   assert(r.out.trim() === '42', '출력: ' + JSON.stringify(r.out));
   assert(page.errors.length === 0, '콘솔 오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
+// ---------- Task 4: 과정 화면 ----------
+async function openLesson(page, id) {
+  await page.click('#mapBtn');
+  await page.click(`#unitMap [data-lesson="${id}"]`);
+  await page.waitForFunction(i => document.getElementById('guide').dataset.lesson === i, id);
+}
+
+check('과정: 모든 실습의 정답이 모든 검사 사례를 통과', async () => {
+  const page = await open();
+  const bad = await page.evaluate(async () => {
+    const { createPythonRunner } = await import('./js/runtime/python.js');
+    const { compareOutput } = await import('./js/grade.js');
+    const py = (await import('./js/courses/py.js')).default;
+    const runner = createPythonRunner(); const bad = [];
+    for (const l of py.lessons) for (const c of l.cases) {
+      const r = await runner.run(l.solution, c.stdin);
+      if (!r.ok || !compareOutput(c.expected, r.stdout).pass) bad.push(l.id + ' → ' + JSON.stringify(r.stdout || r.error));
+      if (l.kind === 'read' || l.kind === 'follow') {
+        const s = await runner.run(l.starter, c.stdin);
+        if (!compareOutput(c.expected, s.stdout).pass) bad.push(l.id + ' starter 불일치');
+      }
+    }
+    return bad;
+  });
+  assert(bad.length === 0, bad.join(' / '));
+  await page.context().close();
+});
+check('과정: 빈칸을 남기고 실행하면 안내', async () => {
+  const page = await open(); await ready(page);
+  await openLesson(page, 'py-u1-04');
+  assert((await page.inputValue('#editor')).includes('___'), '빈칸 실습 starter 에 ___ 없음');
+  await page.click('#runBtn');
+  await page.waitForFunction(() => document.getElementById('feedback').textContent.includes('빈칸'), null, { timeout: 5000 });
+  assert(!(await page.textContent('#errBox')).includes('NameError'), 'Python 오류가 보임');
+  await page.context().close();
+});
+check('과정: 틀린 답은 기대/내 출력 비교, 맞은 답은 완료가 새로고침 뒤에도 남음', async () => {
+  const page = await open(); await ready(page);
+  await openLesson(page, 'py-u1-06');
+  await runCode(page, 'print("김밥 3000")');
+  const diff = await page.textContent('#diff');
+  assert(diff.includes('기대한 출력') && diff.includes('내 출력'), '비교 표 없음: ' + diff);
+  assert(await page.$('#diff .mismatch'), '다른 줄 강조 없음');
+  const sol = await page.evaluate(async () => (await import('./js/courses/py.js')).default.lessons.find(l => l.id === 'py-u1-06').solution);
+  const r = await runCode(page, sol);
+  assert(r.fb.includes('완료'), '완료 표시 없음: ' + r.fb);
+  await page.reload(); await page.click('#mapBtn');
+  const row = await page.textContent('#unitMap [data-lesson="py-u1-06"]');
+  assert(row.includes('✓'), '새로고침 뒤 ✓ 없음: ' + row);
+  await page.context().close();
+});
+check('과정: 힌트 3단계와 정답 보기', async () => {
+  const page = await open();
+  await openLesson(page, 'py-u1-03');
+  for (let i = 1; i <= 3; i++) {
+    await page.click('#hintNext');
+    const n = await page.$$eval('#hintList li', els => els.length);
+    assert(n === i, `힌트 ${i}번째 클릭 뒤 ${n}개`);
+  }
+  assert(await page.$('#showSolution'), '정답 보기 단추 없음');
+  await page.context().close();
+});
+check('과정: 태블릿 폭에서 기호 줄과 Tab 기호', async () => {
+  const page = await open({ viewport: { width: 768, height: 1024 } });
+  assert(await page.isVisible('#symbolBar'), '기호 줄이 안 보임');
+  await page.fill('#editor', 'if True:\n');
+  await page.focus('#editor');
+  await page.evaluate(() => { const e = document.getElementById('editor'); e.selectionStart = e.selectionEnd = e.value.length; });
+  await page.click('#symbolBar [data-sym="tab"]');
+  assert((await page.inputValue('#editor')) === 'if True:\n    ', 'Tab 결과: ' + JSON.stringify(await page.inputValue('#editor')));
+  const wide = await open();
+  assert(!(await wide.isVisible('#symbolBar')), 'PC 폭에서도 기호 줄이 보임');
+  await page.context().close(); await wide.context().close();
+});
+check('과정: 확인 화면과 진도 내보내기·불러오기', async () => {
+  const page = await open(); await ready(page);
+  await openLesson(page, 'py-u1-01');
+  await runCode(page, 'print("안녕하세요!")');
+  await page.click('#checkBtn');
+  await page.fill('#checkName', '김코딩');
+  const txt = await page.textContent('#checkScreen');
+  for (const w of ['김코딩', 'Python', '출력과 값', '1 / 6']) assert(txt.includes(w), `확인 화면에 "${w}" 없음`);
+  assert(/\d{1,2}:\d{2}/.test(txt), '마지막 완료 시각 없음');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#exportBtn')]);
+  const file = fileURLToPath(new URL('./out/progress.json', import.meta.url));
+  await dl.saveAs(file);
+  await page.evaluate(() => localStorage.clear()); await page.reload();
+  await page.click('#checkBtn');
+  assert((await page.textContent('#checkScreen')).includes('0 / 6'), '지운 뒤에도 진도가 남음');
+  await page.setInputFiles('#importInput', file);
+  await page.waitForFunction(() => document.getElementById('checkScreen').textContent.includes('1 / 6'), null, { timeout: 5000 });
   await page.context().close();
 });
 

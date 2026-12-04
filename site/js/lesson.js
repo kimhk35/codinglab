@@ -1,0 +1,119 @@
+// 실습 화면: 안내 칸 그리기, 채점, 학습 지도, 확인 화면
+import { compareOutput, checkBlanks } from './grade.js';
+
+const $ = id => document.getElementById(id);
+function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
+
+export const KIND = {
+  read: { label: '개념 읽기', guide: '실행해 보며 읽어요' },
+  follow: { label: '따라 하기', guide: '예제를 그대로 실행해요' },
+  change: { label: '한 줄 바꾸기', guide: '한 곳을 고쳐 결과를 바꿔요' },
+  blank: { label: '빈칸 채우기', guide: '빈칸 ___ 을 채워요' },
+  write: { label: '처음부터 짜기', guide: '과제를 보고 직접 짜요' }
+};
+
+// 안내 칸을 그린다. ctx: { course, lesson, index, done, onPrev, onNext, onShowSolution }
+export function renderGuide(ctx) {
+  const { course, lesson: l, index, done } = ctx, g = $('guide');
+  g.dataset.lesson = l.id; g.replaceChildren();
+  const unit = course.units.find(u => u.id === l.unit);
+  const meta = node('div', 'meta');
+  const kind = node('span', 'kind kind-' + l.kind, KIND[l.kind].label); kind.id = 'lessonKind';
+  meta.append(kind, node('span', '', unit.title), node('span', '', '약 ' + l.time + '분'));
+  const mission = node('div', 'mission');
+  mission.append(node('span', 'mission-label', '✧  ' + KIND[l.kind].guide), node('p', 'task', l.task));
+  const hints = node('div', 'hints');
+  const list = node('ol'); list.id = 'hintList';
+  const next = node('button', 'hint-next', '힌트 보기 (1/3)'); next.id = 'hintNext';
+  next.onclick = () => {
+    const n = list.children.length;
+    if (n >= 3) return;
+    list.append(node('li', '', l.hints[n]));
+    if (n + 1 < 3) next.textContent = `힌트 더 보기 (${n + 2}/3)`;
+    else { next.remove(); const s = node('button', 'show-solution', '정답 보기'); s.id = 'showSolution'; s.onclick = () => ctx.onShowSolution(); hints.append(s); }
+  };
+  hints.append(list, next);
+  const note = node('details', 'syntax'); note.append(node('summary', '', '이 실습의 문법'), node('p', '', l.note));
+  const nav = node('div', 'step-nav');
+  const prev = node('button', '', '이전 실습'); prev.disabled = index === 0; prev.onclick = ctx.onPrev;
+  const pos = node('span', '', `${index + 1} / ${course.lessons.length}` + (done ? '  ✓' : '')); pos.id = 'position';
+  const nx = node('button', '', '다음 실습'); nx.disabled = index === course.lessons.length - 1; nx.onclick = ctx.onNext;
+  nav.append(prev, pos, nx);
+  g.append(meta, node('h3', '', l.title), node('p', 'lead', l.lead), mission, hints, note, nav);
+}
+
+// 채점. execute(code, stdin) 는 화면에 결과를 보여 주는 실행, silent(code, stdin) 는 조용한 실행.
+// 돌려주는 값: { status: 'blank' | 'error' | 'stopped' | 'wrong' | 'pass', mismatch? }
+export async function gradeLesson(lesson, code, userStdin, execute, silent) {
+  if (!checkBlanks(code)) return { status: 'blank' };
+  const shown = await execute(code, userStdin);
+  if (shown.error === 'KeyboardInterrupt') return { status: 'stopped' };
+  if (!shown.ok) return { status: 'error' };
+  for (const c of lesson.cases) {
+    const same = c.stdin.join('\n') === userStdin.join('\n');
+    const r = same ? shown : await silent(code, c.stdin);
+    if (!r.ok) return { status: 'wrong', mismatch: { stdin: c.stdin, ...compareOutput(c.expected, r.stdout || '') } };
+    const cmp = compareOutput(c.expected, r.stdout);
+    if (!cmp.pass) return { status: 'wrong', mismatch: { stdin: c.stdin, ...cmp } };
+  }
+  return { status: 'pass' };
+}
+
+export function renderDiff(m) {
+  const box = $('diff'); box.replaceChildren();
+  if (!m) return;
+  if (m.stdin.length) box.append(node('p', 'diff-input', '입력: ' + m.stdin.join(' / ')));
+  const t = node('table', 'diff-table');
+  const head = node('tr'); head.append(node('th', '', '기대한 출력'), node('th', '', '내 출력')); t.append(head);
+  const n = Math.max(m.expectedLines.length, m.actualLines.length, 1);
+  for (let i = 0; i < n; i++) {
+    const tr = node('tr', i === m.firstMismatch ? 'mismatch' : '');
+    tr.append(node('td', '', m.expectedLines[i] ?? '(없음)'), node('td', '', m.actualLines[i] ?? '(없음)'));
+    t.append(tr);
+  }
+  box.append(t);
+}
+
+// 학습 지도. onPick(index)
+export function renderMap(course, progress, currentId, onPick) {
+  const root = $('unitMap'); root.replaceChildren();
+  $('mapTitle').textContent = course.name + ' 학습 지도';
+  course.units.forEach((u, ui) => {
+    const sec = node('section', 'unit');
+    const ls = course.lessons.filter(l => l.unit === u.id);
+    const cnt = ls.filter(l => progress.isDone(course.lang, l.id)).length;
+    const h = node('h3', '', `${ui + 1}단원 · ${u.title}`); h.append(node('small', '', `  ${cnt} / ${ls.length}`));
+    sec.append(h, node('p', 'unit-goal', u.goal));
+    for (const l of ls) {
+      const i = course.lessons.indexOf(l);
+      const b = node('button', 'map-row'); b.dataset.lesson = l.id;
+      const g = node('span'); g.append(node('small', '', KIND[l.kind].label), node('strong', '', l.title));
+      const done = progress.isDone(course.lang, l.id);
+      b.append(g, node('span', 'badge', done ? '✓ 완료' : l.id === currentId ? '현재 실습' : l.time + '분'));
+      b.onclick = () => onPick(i);
+      sec.append(b);
+    }
+    root.append(sec);
+  });
+}
+
+// 확인 화면 본문
+export function renderCheck(courses, progress) {
+  const body = $('checkBody'); body.replaceChildren();
+  const st = progress.load();
+  body.append(node('p', 'check-big', st.name || '(이름 없음)'));
+  let lastTime = 0;
+  for (const c of courses) {
+    const box = node('div', 'check-lang'); box.append(node('h3', '', c.name));
+    c.units.forEach((u, ui) => {
+      const ls = c.lessons.filter(l => l.unit === u.id);
+      const cnt = ls.filter(l => progress.isDone(c.lang, l.id)).length;
+      const row = node('p', 'check-row'); row.append(node('span', '', `${ui + 1}단원 ${u.title}`), node('b', '', `${cnt} / ${ls.length}`));
+      box.append(row);
+    });
+    for (const t of Object.values(st.done[c.lang] || {})) lastTime = Math.max(lastTime, t);
+    body.append(box);
+  }
+  const when = lastTime ? new Date(lastTime).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : '아직 없음';
+  body.append(node('p', 'check-last', '마지막 완료: ' + when));
+}

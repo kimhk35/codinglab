@@ -16,3 +16,10 @@ test('cases 가 비면 오류', () => assert.equal(checkCourse(course([lesson({ 
 test('unit 이 units 에 없으면 오류', () => assert.equal(checkCourse(course([lesson({ unit: 'u9' })])).length, 1));
 test('모르는 kind 면 오류', () => assert.equal(checkCourse(course([lesson({ kind: 'quiz' })])).length, 1));
 test('오류 문장에 실습 id 가 들어감', () => assert.match(checkCourse(course([lesson({ hints: [] })]))[0], /py-u1-01/));
+
+test('실제 Python 과정 데이터가 형식 검사를 통과', async () => {
+  const py = (await import('../site/js/courses/py.js')).default;
+  assert.deepEqual(checkCourse(py), []);
+  assert.ok(py.lessons.filter(l => l.unit === 'u1').length >= 6, '1단원 실습 6개 이상');
+  for (const k of ['read', 'follow', 'change', 'blank', 'write']) assert.ok(py.lessons.some(l => l.kind === k), k + ' 활동 없음');
+});
