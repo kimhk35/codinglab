@@ -4,7 +4,9 @@ export default {
   units: [
     { id: 'u1', title: '출력과 값', goal: '화면에 글자와 수를 보여 줄 수 있어요' },
     { id: 'u2', title: '변수와 계산', goal: '값에 이름을 붙여 저장하고 다시 쓸 수 있어요' },
-    { id: 'u3', title: '조건', goal: '상황에 따라 다른 일을 하게 만들 수 있어요' }
+    { id: 'u3', title: '조건', goal: '상황에 따라 다른 일을 하게 만들 수 있어요' },
+    { id: 'u4', title: '반복', goal: '같은 일을 여러 번 시킬 수 있어요' },
+    { id: 'u5', title: '묶음 자료(리스트)', goal: '여러 값을 한 이름으로 묶어 다룰 수 있어요' }
   ],
   lessons: [
     {
@@ -190,6 +192,130 @@ export default {
       solution: 'weight = int(input())\nif weight <= 5:\n    print("택배비", 3000)\nelif weight <= 10:\n    print("택배비", 5000)\nelse:\n    print("택배비", 8000)',
       cases: [{ stdin: ['7'], expected: '택배비 5000' }, { stdin: ['3'], expected: '택배비 3000' }, { stdin: ['5'], expected: '택배비 3000' }, { stdin: ['10'], expected: '택배비 5000' }, { stdin: ['12'], expected: '택배비 8000' }],
       note: '경계값(5, 10)을 넣어 직접 시험해 보세요.'
+    },
+
+    // ---------- 4단원 반복 ----------
+    {
+      id: 'py-u4-01', unit: 'u4', kind: 'read', title: '응원 문구 다섯 번', time: 4,
+      lead: 'for 반복문은 들여 쓴 줄을 정해진 횟수만큼 되풀이해요. range(5)는 0, 1, 2, 3, 4 다섯 개의 수를 차례로 만들어 i에 넣어 줘요.',
+      task: '실행해서 응원 문구가 다섯 번 나오는지 확인하세요. 「한 줄씩 보기」로 i가 0부터 4까지 바뀌는 것도 보세요.',
+      hints: ['range(5)는 5번 반복해요.', '들여 쓴 print가 반복될 때마다 한 번씩 실행돼요.', '그대로 실행하면 완료돼요.'],
+      starter: 'for i in range(5):\n    print("할 수 있어!")',
+      solution: 'for i in range(5):\n    print("할 수 있어!")',
+      cases: [{ stdin: [], expected: '할 수 있어!\n할 수 있어!\n할 수 있어!\n할 수 있어!\n할 수 있어!' }],
+      note: 'range(n) → 0부터 n-1까지, 모두 n개'
+    },
+    {
+      id: 'py-u4-02', unit: 'u4', kind: 'follow', title: '구구단 한 단 출력', time: 5,
+      lead: '반복할 때마다 i 값이 바뀌니까, i를 계산에 쓰면 매번 다른 결과가 나와요. range(1, 10)은 1부터 9까지예요(끝 수 10은 빠져요).',
+      task: '3단을 출력하는 예제를 실행하세요. 실행한 뒤 dan 값을 바꿔 다른 단도 출력해 보세요.',
+      hints: ['range(1, 10)은 1, 2, …, 9예요.', 'dan * i 가 곱셈 결과예요.', '처음 코드 그대로 실행하면 완료돼요.'],
+      starter: 'dan = 3\nfor i in range(1, 10):\n    print(dan, "x", i, "=", dan * i)',
+      solution: 'dan = 3\nfor i in range(1, 10):\n    print(dan, "x", i, "=", dan * i)',
+      cases: [{ stdin: [], expected: Array.from({ length: 9 }, (_, i) => `3 x ${i + 1} = ${3 * (i + 1)}`).join('\n') }],
+      note: 'range(시작, 끝) → 시작부터 끝-1까지'
+    },
+    {
+      id: 'py-u4-03', unit: 'u4', kind: 'change', title: '1부터 100까지 더하기', time: 5,
+      lead: '반복하면서 값을 계속 더해 쌓는 것을 "누적"이라고 해요. total을 0으로 시작하고, 반복할 때마다 total = total + i 로 i를 더해요.',
+      task: '1부터 100까지 더하면 5050이에요. 그런데 지금은 4950이 나와요. 한 곳을 고쳐 5050이 나오게 하세요.',
+      hints: ['range의 끝 수는 포함되지 않아요.', 'range(1, 100)은 99에서 멈춰요.', 'for i in range(1, 101):'],
+      starter: 'total = 0\nfor i in range(1, 100):\n    total = total + i\nprint(total)',
+      solution: 'total = 0\nfor i in range(1, 101):\n    total = total + i\nprint(total)',
+      cases: [{ stdin: [], expected: '5050' }],
+      note: '누적 합: 반복 전에 total = 0, 반복 안에서 total = total + 값'
+    },
+    {
+      id: 'py-u4-04', unit: 'u4', kind: 'blank', title: '목표 금액까지 저금하기', time: 6,
+      lead: 'while은 조건이 참인 동안 계속 반복해요. 몇 번 반복할지 미리 모를 때 써요. f"{week}주"처럼 글자 앞에 f를 붙이면 중괄호 안에 변수 값을 넣을 수 있어요.',
+      task: '매주 3000원씩 저금해요. 20000원을 모으려면 몇 주가 걸리는지 구하도록 빈칸을 채우세요.',
+      hints: ['빈칸은 목표 금액이에요.', 'saved < 20000 인 동안 계속 저금해요.', 'while saved < 20000:'],
+      starter: 'saved = 0\nweek = 0\nwhile saved < ___:\n    saved = saved + 3000\n    week = week + 1\nprint(f"{week}주 걸려요")',
+      solution: 'saved = 0\nweek = 0\nwhile saved < 20000:\n    saved = saved + 3000\n    week = week + 1\nprint(f"{week}주 걸려요")',
+      cases: [{ stdin: [], expected: '7주 걸려요' }],
+      note: 'while 조건: — 조건이 거짓이 될 때까지 반복. 언젠가 거짓이 되는지 꼭 확인!'
+    },
+    {
+      id: 'py-u4-05', unit: 'u4', kind: 'change', title: '3의 배수만 세기', time: 6,
+      lead: '반복 안에 조건문을 넣으면 원하는 것만 골라 셀 수 있어요. i % 3 == 0 은 "i를 3으로 나눈 나머지가 0인가?", 곧 "3의 배수인가?"예요.',
+      task: '1부터 30까지 중 3의 배수는 10개예요. 지금은 짝수를 세고 있어요. 고쳐서 10이 나오게 하세요.',
+      hints: ['if 줄의 나누는 수를 보세요.', '% 2 는 짝수 검사, % 3 은 3의 배수 검사예요.', 'if i % 3 == 0:'],
+      starter: 'count = 0\nfor i in range(1, 31):\n    if i % 2 == 0:\n        count = count + 1\nprint(count)',
+      solution: 'count = 0\nfor i in range(1, 31):\n    if i % 3 == 0:\n        count = count + 1\nprint(count)',
+      cases: [{ stdin: [], expected: '10' }],
+      note: '반복 안의 if는 들여쓰기가 두 번(공백 8칸)이에요.'
+    },
+    {
+      id: 'py-u4-06', unit: 'u4', kind: 'write', title: '걷기 기록 합계와 최고 기록', time: 9,
+      lead: '반복과 조건을 함께 써서 합계와 최고 기록을 구해 봐요. 최고 기록은 best = 0 으로 시작해, 더 큰 값이 나올 때마다 바꿔 넣으면 돼요.',
+      task: '첫 줄에 기록한 날 수, 그다음 줄부터 날마다 걸음 수를 입력받아요. 합계와 최고 기록을 출력하세요. 입력이 3, 5000, 8000, 6500이면 이렇게 나와요.\n합계 19500\n최고 8000',
+      hints: ['n = int(input()) 으로 날 수를 받고 for i in range(n): 으로 반복하세요.', '반복 안에서 걸음 수를 받아 total에 더하고, best보다 크면 best에 넣으세요.', 'n = int(input())\ntotal = 0\nbest = 0\nfor i in range(n):\n    steps = int(input())\n    total = total + steps\n    if steps > best:\n        best = steps\nprint("합계", total)\nprint("최고", best)'],
+      starter: '# 날 수와 걸음 수를 입력받아 합계와 최고 기록을 출력하세요\n',
+      solution: 'n = int(input())\ntotal = 0\nbest = 0\nfor i in range(n):\n    steps = int(input())\n    total = total + steps\n    if steps > best:\n        best = steps\nprint("합계", total)\nprint("최고", best)',
+      cases: [{ stdin: ['3', '5000', '8000', '6500'], expected: '합계 19500\n최고 8000' }, { stdin: ['2', '1000', '900'], expected: '합계 1900\n최고 1000' }, { stdin: ['1', '4200'], expected: '합계 4200\n최고 4200' }],
+      note: '최댓값 찾기: 처음엔 작은 값으로 시작하고, 더 큰 값을 만나면 바꿔요.'
+    },
+
+    // ---------- 5단원 묶음 자료(리스트) ----------
+    {
+      id: 'py-u5-01', unit: 'u5', kind: 'read', title: '오늘 할 일 목록', time: 4,
+      lead: '리스트는 여러 값을 대괄호 [ ] 안에 쉼표로 나열해 한 이름으로 묶은 것이에요. len()은 리스트에 든 값의 개수를 알려 줘요.',
+      task: '실행해서 리스트 전체와 개수 3이 출력되는지 확인하세요.',
+      hints: ['리스트를 print하면 대괄호째로 보여요.', 'len(todo)는 3이에요.', '그대로 실행하면 완료돼요.'],
+      starter: 'todo = ["숙제", "운동", "독서"]\nprint(todo)\nprint(len(todo))',
+      solution: 'todo = ["숙제", "운동", "독서"]\nprint(todo)\nprint(len(todo))',
+      cases: [{ stdin: [], expected: "['숙제', '운동', '독서']\n3" }],
+      note: '리스트 = [값1, 값2, 값3], len(리스트) → 개수'
+    },
+    {
+      id: 'py-u5-02', unit: 'u5', kind: 'follow', title: '첫째·마지막 할 일 꺼내기', time: 4,
+      lead: '리스트의 값마다 자리 번호(인덱스)가 있어요. 번호는 0부터 시작해서 첫째는 todo[0]이에요. -1은 맨 뒤를 뜻해서 todo[-1]은 마지막 값이에요.',
+      task: '예제를 실행해 첫째와 마지막 할 일이 나오는지 확인하세요.',
+      hints: ['첫째 값은 [0] 이에요. [1]이 아니에요!', '[-1]은 맨 마지막 값이에요.', '그대로 실행하면 완료돼요.'],
+      starter: 'todo = ["숙제", "운동", "독서"]\nprint(todo[0])\nprint(todo[-1])',
+      solution: 'todo = ["숙제", "운동", "독서"]\nprint(todo[0])\nprint(todo[-1])',
+      cases: [{ stdin: [], expected: '숙제\n독서' }],
+      note: '자리 번호: 0, 1, 2 … / 뒤에서부터: -1, -2 …'
+    },
+    {
+      id: 'py-u5-03', unit: 'u5', kind: 'change', title: '할 일 추가하기', time: 4,
+      lead: '리스트.append(값)은 리스트 맨 끝에 값을 하나 붙여요. 리스트는 만든 뒤에도 늘리거나 바꿀 수 있어요.',
+      task: '할 일 목록 끝에 "청소"를 추가해야 하는데, 실수로 "독서"를 한 번 더 넣었어요. 고쳐서 4개짜리 목록이 나오게 하세요.',
+      hints: ['고칠 곳은 append 괄호 안이에요.', '"독서"를 "청소"로 바꾸세요.', 'todo.append("청소")'],
+      starter: 'todo = ["숙제", "운동", "독서"]\ntodo.append("독서")\nprint(todo)',
+      solution: 'todo = ["숙제", "운동", "독서"]\ntodo.append("청소")\nprint(todo)',
+      cases: [{ stdin: [], expected: "['숙제', '운동', '독서', '청소']" }],
+      note: '리스트.append(값) → 맨 뒤에 추가'
+    },
+    {
+      id: 'py-u5-04', unit: 'u5', kind: 'blank', title: '장보기 목록 하나씩 출력', time: 5,
+      lead: 'for 변수 in 리스트: 라고 쓰면 리스트의 값을 앞에서부터 하나씩 꺼내 변수에 넣으며 반복해요. range 대신 리스트를 바로 쓸 수 있어요.',
+      task: '장보기 목록을 한 줄에 하나씩 "- 우유"처럼 출력하도록 빈칸을 채우세요.',
+      hints: ['빈칸에는 하나씩 꺼낼 리스트 이름이 들어가요.', '리스트 이름은 cart예요.', 'for item in cart:'],
+      starter: 'cart = ["우유", "달걀", "사과"]\nfor item in ___:\n    print("-", item)',
+      solution: 'cart = ["우유", "달걀", "사과"]\nfor item in cart:\n    print("-", item)',
+      cases: [{ stdin: [], expected: '- 우유\n- 달걀\n- 사과' }],
+      note: 'for 값 in 리스트: — 값을 하나씩 꺼내며 반복'
+    },
+    {
+      id: 'py-u5-05', unit: 'u5', kind: 'change', title: '일주일 기온 평균', time: 5,
+      lead: 'sum(리스트)는 합계, len(리스트)는 개수, max(리스트)는 가장 큰 값이에요. 평균은 sum(리스트) / len(리스트)로 구해요. 개수를 직접 세어 쓰는 것보다 len을 쓰는 게 안전해요.',
+      task: '7일 기온의 평균은 5.0이에요. 그런데 나누는 수가 잘못돼서 7.0이 나와요. 고쳐 보세요.',
+      hints: ['기온은 7개인데 5로 나누고 있어요.', '개수는 len(temps)로 구할 수 있어요.', 'print("평균", sum(temps) / len(temps))'],
+      starter: 'temps = [3, 5, 2, 6, 4, 7, 8]\nprint("평균", sum(temps) / 5)',
+      solution: 'temps = [3, 5, 2, 6, 4, 7, 8]\nprint("평균", sum(temps) / len(temps))',
+      cases: [{ stdin: [], expected: '평균 5.0' }],
+      note: 'sum · len · max · min — 리스트를 다루는 기본 함수'
+    },
+    {
+      id: 'py-u5-06', unit: 'u5', kind: 'write', title: '평균보다 높은 점수 세기', time: 9,
+      lead: '점수를 리스트에 모아 두면 평균을 구한 뒤 다시 하나씩 비교할 수 있어요. 빈 리스트 [ ]에서 시작해 append로 하나씩 넣어 보세요.',
+      task: '첫 줄에 학생 수, 그다음 줄부터 점수를 입력받아요. 평균보다 높은 점수가 몇 개인지 출력하세요. 입력이 4, 70, 80, 90, 60이면(평균 75) 이렇게 나와요.\n평균보다 높은 점수 2개',
+      hints: ['scores = [] 로 시작해 반복하며 scores.append(int(input()))을 하세요.', '평균을 구한 뒤 for s in scores: 로 다시 돌며 s > avg 인 것을 세세요.', 'n = int(input())\nscores = []\nfor i in range(n):\n    scores.append(int(input()))\navg = sum(scores) / len(scores)\ncount = 0\nfor s in scores:\n    if s > avg:\n        count = count + 1\nprint(f"평균보다 높은 점수 {count}개")'],
+      starter: '# 점수를 리스트에 모은 뒤 평균보다 높은 점수를 세어 보세요\n',
+      solution: 'n = int(input())\nscores = []\nfor i in range(n):\n    scores.append(int(input()))\navg = sum(scores) / len(scores)\ncount = 0\nfor s in scores:\n    if s > avg:\n        count = count + 1\nprint(f"평균보다 높은 점수 {count}개")',
+      cases: [{ stdin: ['4', '70', '80', '90', '60'], expected: '평균보다 높은 점수 2개' }, { stdin: ['3', '50', '50', '80'], expected: '평균보다 높은 점수 1개' }, { stdin: ['2', '70', '70'], expected: '평균보다 높은 점수 0개' }],
+      note: '빈 리스트 [ ] + append → 입력값 모으기'
     }
   ]
 };
