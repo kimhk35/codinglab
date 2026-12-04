@@ -32,3 +32,9 @@ test('엉터리 파일 불러오기는 ok:false 와 한국어 메시지', () => 
   assert.equal(r.ok, false); assert.match(r.message, /[가-힣]/);
 });
 test('다른 앱의 JSON 은 거절', () => assert.equal(createProgress(null).importJSON('{"a":1}').ok, false));
+test('done 이 객체가 아닌 진도 파일은 거절', () => {
+  const p = createProgress(null);
+  assert.equal(p.importJSON('{"app":"coding-lab","done":null}').ok, false);
+  assert.equal(p.importJSON('{"app":"coding-lab","done":{},"drafts":"x"}').ok, false);
+  assert.equal(p.importJSON('{"app":"coding-lab","done":{"py":{"a":1}},"drafts":{}}').ok, true);
+});

@@ -25,6 +25,8 @@ export function createProgress(storage) {
       let s;
       try { s = JSON.parse(text); } catch { return { ok: false, message: '진도 파일을 읽을 수 없어요. 코딩랩에서 내보낸 파일인지 확인하세요.' }; }
       if (s?.app !== 'coding-lab') return { ok: false, message: '코딩랩 진도 파일이 아니에요.' };
+      const isObj = v => v === undefined || (v !== null && typeof v === 'object' && !Array.isArray(v));
+      if (!isObj(s.done) || !isObj(s.drafts) || !isObj(s.last)) return { ok: false, message: '진도 파일 내용이 손상됐어요. 다시 내보낸 파일로 불러오세요.' };
       state = { ...empty(), ...s }; save();
       return { ok: true, message: '진도를 불러왔어요.' };
     }

@@ -240,6 +240,25 @@ check('결과: 축하 카드의 다음 실습·다음 단원 단추', async () =
   await page.context().close();
 });
 
+// ---------- 계획서2 Task 8 ----------
+check('정리: 실행 중에는 실습 이동이 막힘', async () => {
+  const page = await open(); await ready(page);
+  await openLesson(page, 'py-u1-02');
+  await page.fill('#editor', 'while True:\n    pass');
+  await page.click('#runBtn'); await page.waitForTimeout(500);
+  await page.click('#guide .step-nav button:last-child');
+  assert(await page.getAttribute('#guide', 'data-lesson') === 'py-u1-02', '실행 중에 이동함');
+  assert((await page.textContent('#feedback')).includes('실행이 끝난 뒤'), '안내 없음: ' + await page.textContent('#feedback'));
+  await page.click('#stopBtn');
+  await page.context().close();
+});
+check('정리: 대화창 이름 연결', async () => {
+  const page = await open();
+  const ok = await page.$$eval('dialog', ds => ds.every(d => { const id = d.getAttribute('aria-labelledby'); return id && document.getElementById(id); }));
+  assert(ok, 'aria-labelledby 없음');
+  await page.context().close();
+});
+
 // ---------- 최종 검토 수정 ----------
 check('검토#1: 불러오는 중 실행→중지→다시 실행', async () => {
   const page = await open();

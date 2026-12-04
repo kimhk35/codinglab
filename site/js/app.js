@@ -157,6 +157,7 @@ $('download').onclick = () => {
 
 // ---------- 실습 고르기 ----------
 function select(i) {
+  if (running) { $('feedback').textContent = '실행이 끝난 뒤 이동할 수 있어요. 멈추려면 ■ 중지를 누르세요.'; return; }
   exitStep();
   idx = Math.max(0, Math.min(course.lessons.length - 1, i));
   const l = lesson();
