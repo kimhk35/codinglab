@@ -6,7 +6,9 @@ export default {
     { id: 'u2', title: '변수와 계산', goal: '값에 이름을 붙여 저장하고 다시 쓸 수 있어요' },
     { id: 'u3', title: '조건', goal: '상황에 따라 다른 일을 하게 만들 수 있어요' },
     { id: 'u4', title: '반복', goal: '같은 일을 여러 번 시킬 수 있어요' },
-    { id: 'u5', title: '묶음 자료(리스트)', goal: '여러 값을 한 이름으로 묶어 다룰 수 있어요' }
+    { id: 'u5', title: '묶음 자료(리스트)', goal: '여러 값을 한 이름으로 묶어 다룰 수 있어요' },
+    { id: 'u6', title: '함수', goal: '자주 쓰는 일을 묶어 이름을 붙일 수 있어요' },
+    { id: 'p', title: '성적 처리기', goal: '배운 것을 모두 모아 작은 프로그램을 완성해요' }
   ],
   lessons: [
     {
@@ -316,6 +318,100 @@ export default {
       solution: 'n = int(input())\nscores = []\nfor i in range(n):\n    scores.append(int(input()))\navg = sum(scores) / len(scores)\ncount = 0\nfor s in scores:\n    if s > avg:\n        count = count + 1\nprint(f"평균보다 높은 점수 {count}개")',
       cases: [{ stdin: ['4', '70', '80', '90', '60'], expected: '평균보다 높은 점수 2개' }, { stdin: ['3', '50', '50', '80'], expected: '평균보다 높은 점수 1개' }, { stdin: ['2', '70', '70'], expected: '평균보다 높은 점수 0개' }],
       note: '빈 리스트 [ ] + append → 입력값 모으기'
+    },
+
+    // ---------- 6단원 함수 ----------
+    {
+      id: 'py-u6-01', unit: 'u6', kind: 'read', title: '인사 함수 만들기', time: 4,
+      lead: 'def 이름(): 으로 함수를 만들면, 들여 쓴 줄들이 그 이름 아래 하나로 묶여요. 만들기만 해서는 실행되지 않고, 이름() 으로 불러야 실행돼요. 두 번 부르면 두 번 실행돼요.',
+      task: '실행해서 인사가 두 번 나오는지 확인하세요. 「한 줄씩 보기」로 함수 안으로 들어갔다 나오는 모습도 보세요.',
+      hints: ['def 줄은 함수를 만들기만 해요.', 'hello() 한 번에 함수 안 두 줄이 실행돼요.', '그대로 실행하면 완료돼요.'],
+      starter: 'def hello():\n    print("안녕하세요!")\n    print("오늘도 화이팅!")\n\nhello()\nhello()',
+      solution: 'def hello():\n    print("안녕하세요!")\n    print("오늘도 화이팅!")\n\nhello()\nhello()',
+      cases: [{ stdin: [], expected: '안녕하세요!\n오늘도 화이팅!\n안녕하세요!\n오늘도 화이팅!' }],
+      note: 'def 이름(): 로 만들고, 이름() 으로 불러요.'
+    },
+    {
+      id: 'py-u6-02', unit: 'u6', kind: 'follow', title: '이름 넣어 인사하기', time: 5,
+      lead: '괄호 안에 매개변수를 두면, 부를 때 넣은 값이 그 상자에 들어가요. greet("지민")을 부르면 함수 안의 name 상자에 "지민"이 들어가요.',
+      task: '예제를 실행하세요. 「한 줄씩 보기」에서 greet 안의 상자에 이름이 들어가는 것을 확인해 보세요.',
+      hints: ['greet("지민") → name = "지민"', '글자 + 글자는 이어 붙이기예요.', '그대로 실행하면 완료돼요.'],
+      starter: 'def greet(name):\n    print(name + "님, 반가워요!")\n\ngreet("지민")\ngreet("민수")',
+      solution: 'def greet(name):\n    print(name + "님, 반가워요!")\n\ngreet("지민")\ngreet("민수")',
+      cases: [{ stdin: [], expected: '지민님, 반가워요!\n민수님, 반가워요!' }],
+      note: 'def 함수(매개변수): — 부를 때 넣은 값이 매개변수에 들어가요.'
+    },
+    {
+      id: 'py-u6-03', unit: 'u6', kind: 'change', title: '넓이 돌려주기', time: 6,
+      lead: 'print는 화면에 보여 줄 뿐이고, return은 계산한 값을 부른 곳으로 돌려줘요. return이 없는 함수를 변수에 담으면 "없음"이라는 뜻의 None이 들어가요.',
+      task: '지금은 "넓이는 None"이 나와요. 함수가 넓이를 돌려주도록 한 줄을 고쳐 "넓이는 20"만 나오게 하세요.',
+      hints: ['함수 안의 print 줄이 문제예요.', 'print(w * h) 대신 return w * h 를 쓰세요.', 'def area(w, h):\n    return w * h'],
+      starter: 'def area(w, h):\n    print(w * h)\n\nresult = area(4, 5)\nprint("넓이는", result)',
+      solution: 'def area(w, h):\n    return w * h\n\nresult = area(4, 5)\nprint("넓이는", result)',
+      cases: [{ stdin: [], expected: '넓이는 20' }],
+      note: 'return 값 — 값을 돌려주고 함수를 끝내요.'
+    },
+    {
+      id: 'py-u6-04', unit: 'u6', kind: 'blank', title: '섭씨를 화씨로 바꾸는 함수', time: 5,
+      lead: '공식을 함수로 만들어 두면 어떤 값이든 넣기만 하면 돼요. 화씨 = 섭씨 × 1.8 + 32 예요.',
+      task: '빈칸에 공식을 넣어 0도는 32.0, 30도는 86.0이 나오게 하세요.',
+      hints: ['빈칸에는 돌려줄 계산식이 들어가요.', '섭씨는 매개변수 c예요.', 'return c * 1.8 + 32'],
+      starter: 'def to_f(c):\n    return ___\n\nprint(to_f(0))\nprint(to_f(30))',
+      solution: 'def to_f(c):\n    return c * 1.8 + 32\n\nprint(to_f(0))\nprint(to_f(30))',
+      cases: [{ stdin: [], expected: '32.0\n86.0' }],
+      note: '공식 하나 = 함수 하나. 여러 번 다시 쓸 수 있어요.'
+    },
+    {
+      id: 'py-u6-05', unit: 'u6', kind: 'change', title: '함수를 여러 번 부르기', time: 5,
+      lead: '함수의 좋은 점은 다시 쓰기예요. 같은 함수에 다른 값을 넣어 부르면 다른 결과가 나와요.',
+      task: '두 번째 줄은 연필(500원) 4개의 값이어야 해요. 두 번째 부르는 줄만 고쳐 3600과 2000이 나오게 하세요.',
+      hints: ['고칠 곳은 마지막 줄 괄호 안의 값이에요.', '가격 500, 개수 4를 넣으세요.', 'print(total_price(500, 4))'],
+      starter: 'def total_price(price, count):\n    return price * count\n\nprint(total_price(1200, 3))\nprint(total_price(1200, 3))',
+      solution: 'def total_price(price, count):\n    return price * count\n\nprint(total_price(1200, 3))\nprint(total_price(500, 4))',
+      cases: [{ stdin: [], expected: '3600\n2000' }],
+      note: '같은 함수, 다른 값 → 다른 결과'
+    },
+    {
+      id: 'py-u6-06', unit: 'u6', kind: 'write', title: '점수 → 등급 함수', time: 8,
+      lead: '3단원에서 만든 등급 매기기를 함수로 묶어 봐요. 함수 안에서는 print 대신 return "A"처럼 등급을 돌려주세요.',
+      task: '점수를 받아 90 이상 "A", 80 이상 "B", 나머지 "C"를 돌려주는 함수 grade를 만드세요. 그리고 점수 하나를 입력받아 이렇게 출력하세요(입력이 85일 때).\n등급: B',
+      hints: ['def grade(score): 안에 if / elif / else 와 return을 쓰세요.', '입력받은 점수로 grade(점수)를 불러 print하세요.', 'def grade(score):\n    if score >= 90:\n        return "A"\n    elif score >= 80:\n        return "B"\n    else:\n        return "C"\n\ns = int(input())\nprint("등급:", grade(s))'],
+      starter: '# 함수 grade를 만들고 입력받은 점수의 등급을 출력하세요\n',
+      solution: 'def grade(score):\n    if score >= 90:\n        return "A"\n    elif score >= 80:\n        return "B"\n    else:\n        return "C"\n\ns = int(input())\nprint("등급:", grade(s))',
+      cases: [{ stdin: ['85'], expected: '등급: B' }, { stdin: ['95'], expected: '등급: A' }, { stdin: ['60'], expected: '등급: C' }],
+      note: '함수 안의 return은 값을 돌려주고 바로 함수를 끝내요.'
+    },
+
+    // ---------- 마무리 프로젝트: 성적 처리기 ----------
+    {
+      id: 'py-p-01', unit: 'p', kind: 'write', title: '이름과 점수 입력받기', time: 10,
+      lead: '이제 배운 것을 모아 작은 성적 처리기를 3단계로 만들어요. 1단계에서는 학생 수와 학생마다 이름·점수를 입력받아 두 리스트에 모아요.',
+      task: '첫 줄에 학생 수, 그다음에는 학생마다 이름 한 줄, 점수 한 줄을 입력받아요. 모두 받은 뒤 한 줄에 "이름 점수"씩 출력하세요. 입력이 3, 지민, 90, 민수, 75, 서연, 82이면 이렇게 나와요.\n지민 90\n민수 75\n서연 82',
+      hints: ['names = [], scores = [] 두 리스트를 만들고 반복하며 append 하세요.', '출력은 for i in range(n): print(names[i], scores[i]) 처럼 같은 자리 번호로 꺼내요.', 'n = int(input())\nnames = []\nscores = []\nfor i in range(n):\n    names.append(input())\n    scores.append(int(input()))\nfor i in range(n):\n    print(names[i], scores[i])'],
+      starter: '# 1단계: 이름과 점수를 입력받아 리스트에 모으세요\n',
+      solution: 'n = int(input())\nnames = []\nscores = []\nfor i in range(n):\n    names.append(input())\n    scores.append(int(input()))\nfor i in range(n):\n    print(names[i], scores[i])',
+      cases: [{ stdin: ['3', '지민', '90', '민수', '75', '서연', '82'], expected: '지민 90\n민수 75\n서연 82' }, { stdin: ['2', '하늘', '100', '바다', '58'], expected: '하늘 100\n바다 58' }],
+      note: '같은 학생의 이름과 점수는 두 리스트에서 같은 자리 번호에 있어요.'
+    },
+    {
+      id: 'py-p-02', unit: 'p', kind: 'write', title: '평균·최고·최저 계산', time: 10,
+      lead: '2단계에서는 1단계 코드에 이어서 평균·최고·최저를 구해요. 평균은 함수 average로 만들고, round(값, 1)로 소수 첫째 자리까지 반올림해요.',
+      task: '1단계 출력 뒤에 평균(소수 첫째 자리), 최고 점수, 최저 점수를 출력하세요. 같은 입력이면 이렇게 나와요.\n지민 90\n민수 75\n서연 82\n평균 82.3\n최고 90\n최저 75',
+      hints: ['def average(lst): 안에서 round(sum(lst) / len(lst), 1)을 돌려주세요.', '최고·최저는 max(scores), min(scores)예요.', 'def average(lst):\n    return round(sum(lst) / len(lst), 1)\n…(1단계 코드)…\nprint("평균", average(scores))\nprint("최고", max(scores))\nprint("최저", min(scores))'],
+      starter: 'n = int(input())\nnames = []\nscores = []\nfor i in range(n):\n    names.append(input())\n    scores.append(int(input()))\nfor i in range(n):\n    print(names[i], scores[i])\n\n# 2단계: 평균·최고·최저를 출력하세요\n',
+      solution: 'def average(lst):\n    return round(sum(lst) / len(lst), 1)\n\nn = int(input())\nnames = []\nscores = []\nfor i in range(n):\n    names.append(input())\n    scores.append(int(input()))\nfor i in range(n):\n    print(names[i], scores[i])\n\nprint("평균", average(scores))\nprint("최고", max(scores))\nprint("최저", min(scores))',
+      cases: [{ stdin: ['3', '지민', '90', '민수', '75', '서연', '82'], expected: '지민 90\n민수 75\n서연 82\n평균 82.3\n최고 90\n최저 75' }, { stdin: ['2', '하늘', '100', '바다', '58'], expected: '하늘 100\n바다 58\n평균 79.0\n최고 100\n최저 58' }],
+      note: 'round(3.14159, 2) → 3.14'
+    },
+    {
+      id: 'py-p-03', unit: 'p', kind: 'write', title: '등급표 보고서 출력', time: 12,
+      lead: '마지막 3단계예요. 등급 함수를 더해 보기 좋은 성적표를 출력해요. 90 이상 A, 80 이상 B, 70 이상 C, 나머지는 D예요.',
+      task: '아래 모양 그대로 출력하세요(같은 입력일 때).\n=== 성적표 ===\n지민 90 A\n민수 75 C\n서연 82 B\n---\n평균 82.3\n최고 90\n최저 75',
+      hints: ['def grade(score): 를 만들어 A·B·C·D를 돌려주세요.', '학생 줄은 print(names[i], scores[i], grade(scores[i])) 처럼 써요. 맨 위와 가운데에 "=== 성적표 ===", "---" 줄을 넣으세요.', 'def grade(score):\n    if score >= 90:\n        return "A"\n    elif score >= 80:\n        return "B"\n    elif score >= 70:\n        return "C"\n    else:\n        return "D"\n…\nprint("=== 성적표 ===")\nfor i in range(n):\n    print(names[i], scores[i], grade(scores[i]))\nprint("---")\n…'],
+      starter: 'def average(lst):\n    return round(sum(lst) / len(lst), 1)\n\nn = int(input())\nnames = []\nscores = []\nfor i in range(n):\n    names.append(input())\n    scores.append(int(input()))\nfor i in range(n):\n    print(names[i], scores[i])\n\nprint("평균", average(scores))\nprint("최고", max(scores))\nprint("최저", min(scores))\n\n# 3단계: 등급 함수를 만들고 성적표 모양으로 바꿔 보세요\n',
+      solution: 'def average(lst):\n    return round(sum(lst) / len(lst), 1)\n\ndef grade(score):\n    if score >= 90:\n        return "A"\n    elif score >= 80:\n        return "B"\n    elif score >= 70:\n        return "C"\n    else:\n        return "D"\n\nn = int(input())\nnames = []\nscores = []\nfor i in range(n):\n    names.append(input())\n    scores.append(int(input()))\n\nprint("=== 성적표 ===")\nfor i in range(n):\n    print(names[i], scores[i], grade(scores[i]))\nprint("---")\nprint("평균", average(scores))\nprint("최고", max(scores))\nprint("최저", min(scores))',
+      cases: [{ stdin: ['3', '지민', '90', '민수', '75', '서연', '82'], expected: '=== 성적표 ===\n지민 90 A\n민수 75 C\n서연 82 B\n---\n평균 82.3\n최고 90\n최저 75' }, { stdin: ['2', '하늘', '100', '바다', '58'], expected: '=== 성적표 ===\n하늘 100 A\n바다 58 D\n---\n평균 79.0\n최고 100\n최저 58' }],
+      note: '축하해요! 출력·변수·조건·반복·리스트·함수를 모두 써서 프로그램 하나를 완성했어요.'
     }
   ]
 };
