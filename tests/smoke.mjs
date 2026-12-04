@@ -193,6 +193,27 @@ check('한 줄씩: 함수 안 상자 묶음, 태블릿 폭에서 넘치지 않�
   await page.context().close();
 });
 
+// ---------- 계획서2 Task 3: 길 모양 학습 지도 ----------
+check('길 지도: 정류장 수·지금 여기·완료 칸·단원 열기', async () => {
+  const page = await open(); await ready(page);
+  const units = await page.evaluate(async () => (await import('./js/courses/py.js')).default.units.map(u => u.id));
+  const stops = await page.$$eval('#route .stop', els => els.map(e => e.dataset.unit));
+  assert(JSON.stringify(stops) === JSON.stringify(units), '정류장: ' + stops);
+  const here = await page.$$eval('#route .stop .here', els => els.map(e => e.closest('.stop').dataset.unit));
+  assert(here.length === 1 && here[0] === 'u1', '지금 여기: ' + here);
+  const before = await page.$$eval('#route .stop[data-unit="u1"] .dots .d', e => e.length);
+  await openLesson(page, 'py-u1-01');
+  await runCode(page, 'print("안녕하세요!")');
+  const after = await page.$$eval('#route .stop[data-unit="u1"] .dots .d', e => e.length);
+  assert(after === before + 1, `완료 칸 ${before} → ${after}`);
+  const last = units[units.length - 1];
+  await page.click(`#route .stop[data-unit="${last}"] .node`);
+  await page.waitForFunction(() => document.getElementById('mapPanel').open);
+  const inView = await page.$eval(`#unitMap section[data-unit="${last}"] h3`, el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
+  assert(inView, '누른 단원 제목이 화면 밖');
+  await page.context().close();
+});
+
 // ---------- 최종 검토 수정 ----------
 check('검토#1: 불러오는 중 실행→중지→다시 실행', async () => {
   const page = await open();

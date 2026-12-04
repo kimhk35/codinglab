@@ -80,7 +80,7 @@ export function renderMap(course, progress, currentId, onPick) {
   const root = $('unitMap'); root.replaceChildren();
   $('mapTitle').textContent = course.name + ' 학습 지도';
   course.units.forEach((u, ui) => {
-    const sec = node('section', 'unit');
+    const sec = node('section', 'unit'); sec.dataset.unit = u.id;
     const ls = course.lessons.filter(l => l.unit === u.id);
     const cnt = ls.filter(l => progress.isDone(course.lang, l.id)).length;
     const h = node('h3', '', `${ui + 1}단원 · ${u.title}`); h.append(node('small', '', `  ${cnt} / ${ls.length}`));
@@ -117,4 +117,29 @@ export function renderCheck(courses, progress) {
   }
   const when = lastTime ? new Date(lastTime).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }) : '아직 없음';
   body.append(node('p', 'check-last', '마지막 완료: ' + when));
+}
+
+// 길 모양 학습 지도. onUnit(unitId)
+export function renderRoute(course, progress, currentId, onUnit) {
+  const root = $('route'); root.replaceChildren();
+  const cur = course.lessons.find(l => l.id === currentId);
+  const track = node('div', 'route-track');
+  track.style.setProperty('--n', course.units.length);
+  course.units.forEach((u, ui) => {
+    const ls = course.lessons.filter(l => l.unit === u.id);
+    const done = ls.filter(l => progress.isDone(course.lang, l.id)).length;
+    const isProj = u.id === 'p';
+    const isHere = cur && cur.unit === u.id;
+    const stop = node('div', 'stop' + (done === ls.length && ls.length ? ' done' : done ? ' half' : '') + (isProj ? ' proj' : '') + (isHere ? ' current' : ''));
+    stop.dataset.unit = u.id;
+    if (isHere) stop.append(node('span', 'here', '지금 여기'));
+    const btn = node('button', 'node', isProj ? '★' : String(ui + 1));
+    btn.setAttribute('aria-label', `${isProj ? '프로젝트' : ui + 1 + '단원'} ${u.title} 실습 목록 열기`);
+    btn.onclick = () => onUnit(u.id);
+    const dots = node('div', 'dots');
+    ls.forEach(l => { const d = node('span', progress.isDone(course.lang, l.id) ? 'd' : l.id === currentId ? 'c' : ''); d.title = l.title; dots.append(d); });
+    stop.append(btn, node('h4', '', u.title), dots, node('p', '', `${done} / ${ls.length}`));
+    track.append(stop);
+  });
+  root.append(track);
 }

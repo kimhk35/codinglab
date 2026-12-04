@@ -2,7 +2,7 @@ import { drawArt } from './art.js';
 import { createPythonRunner } from './runtime/python.js';
 import { explainError } from './errors-ko.js';
 import { createProgress } from './progress.js';
-import { renderGuide, gradeLesson, renderDiff, renderMap, renderCheck } from './lesson.js';
+import { renderGuide, gradeLesson, renderDiff, renderMap, renderCheck, renderRoute } from './lesson.js';
 import py from './courses/py.js';
 import { openStepper, closeStepper } from './stepper.js';
 import { checkBlanks } from './grade.js';
@@ -114,7 +114,7 @@ async function onRun() {
   else if (g.status === 'wrong') { $('runState').textContent = '실행 완료'; renderDiff(g.mismatch); fb.textContent = '기대한 출력과 내 출력을 비교해 보세요. 다른 줄을 표시했어요.'; }
   else if (g.status === 'pass') {
     $('runState').textContent = '실행 완료'; fb.textContent = '✓ 도전 과제 완료!';
-    progress.markDone(lang, l.id); $('position').textContent = `${idx + 1} / ${course.lessons.length}  ✓`;
+    progress.markDone(lang, l.id); paintRoute(); $('position').textContent = `${idx + 1} / ${course.lessons.length}  ✓`;
   }
 }
 
@@ -175,6 +175,13 @@ function select(i) {
   editor.value = progress.getDraft(lang, l.id) ?? l.starter; editor.scrollTop = 0; numbers();
   $('stdin').value = l.cases[0].stdin.join('\n');
   clearResult();
+  paintRoute();
+}
+function paintRoute() {
+  renderRoute(course, progress, lesson().id, unitId => {
+    openMap();
+    document.querySelector(`#unitMap section[data-unit="${unitId}"]`)?.scrollIntoView({ block: 'start' });
+  });
 }
 $('reset').onclick = () => {
   const l = lesson();

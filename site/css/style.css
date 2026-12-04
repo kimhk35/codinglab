@@ -222,3 +222,22 @@ h2{font-size:21px}
 #stepNote{font-size:13px;color:#ffd19a}
 @media(prefers-reduced-motion:reduce){#lineMark,.box .val{transition:none}.box.changed .val{animation:none}}
 [hidden]{display:none!important}
+/* ---- 길 모양 학습 지도 (계획서2 Task 3) ---- */
+.route{background:#fff;border:1px solid #d4dee5;border-radius:15px;padding:34px 18px 10px;margin-bottom:12px;overflow-x:auto}
+.route-track{display:grid;grid-template-columns:repeat(var(--n),minmax(104px,1fr));min-width:calc(var(--n) * 104px)}
+.route .stop{position:relative;padding-top:50px}
+.route .stop:before{content:'';position:absolute;top:19px;left:0;right:0;height:6px;background:#e3e9ee}
+.route .stop.done:before{background:#142e59}
+.route .stop.half:before{background:linear-gradient(90deg,#142e59 50%,#e3e9ee 50%)}
+.route .stop:first-child:before{left:50%}.route .stop:last-child:before{right:50%}
+.route .node{position:absolute;top:4px;left:50%;translate:-50% 0;width:36px;height:36px;border-radius:50%;background:#fff;border:3px solid #c5d1db;display:grid;place-items:center;font:700 15px system-ui;color:#8a9aa8;padding:0}
+.route .done .node{background:#142e59;border-color:#142e59;color:#fff}
+.route .current .node{border-color:#142e59;color:#142e59;box-shadow:0 0 0 6px #ffc07c66}
+.route .done.current .node{color:#fff}
+.route .proj .node{border-radius:9px}
+.route h4{margin:0;text-align:center;font-size:14px;letter-spacing:-.02em;color:#1d3046}
+.route .dots{display:flex;justify-content:center;gap:4px;margin:6px 0 1px;flex-wrap:wrap}
+.route .dots span{width:10px;height:10px;border-radius:3px;background:#e3e9ee}
+.route .dots span.d{background:#142e59}.route .dots span.c{background:#ffc07c}
+.route p{margin:0;text-align:center;font-size:12px;color:#5a6b7b}
+.route .here{position:absolute;top:-24px;left:50%;translate:-50% 0;background:#ffc07c;color:#1f3042;font-size:12px;font-weight:700;padding:0 8px;border-radius:5px;white-space:nowrap}
