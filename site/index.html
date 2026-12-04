@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142e59">
+<title>Coding Lab | 프로그래밍 실험실</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="#top"><span class="brand-icon" aria-hidden="true">⌁</span>Coding Lab</a>
+<nav aria-label="주 메뉴"><a href="#work" class="current">실험실</a><button id="mapBtn">학습 지도</button><button id="checkBtn">확인 화면</button></nav></div></header>
+<main id="top">
+<section class="hero"><div class="hero-copy"><span class="eyebrow"><i></i> PROGRAMMING LAB</span><h1>Coding Lab</h1>
+<p>처음부터 차근차근, 진짜 코드를 실행하며 배워요.<br>단원을 따라가면 작은 프로그램을 스스로 만들 수 있어요.</p>
+<button class="hero-btn" id="startBtn"><span aria-hidden="true">▷</span> 실습 시작</button></div>
+<canvas id="art" width="720" height="420" aria-hidden="true"></canvas></section>
+<section class="tracks" aria-labelledby="choose"><div class="section-title"><h2 id="choose">언어 선택</h2><span class="minor">언어마다 6단원 과정</span></div><div id="trackList" class="track-list"></div></section>
+<section id="work"></section>
+</main>
+<footer><div><strong>Coding Lab</strong><span>프로그래밍 실험실</span></div></footer>
+</body>
+</html>
