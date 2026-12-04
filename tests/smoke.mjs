@@ -146,6 +146,53 @@ check('추적: 함수 안 변수와 값 줄임·종류', async () => {
   await page.context().close();
 });
 
+// ---------- 계획서2 Task 2: 한 줄씩 보기 ----------
+const SUM = 'total = 0\nfor i in range(1, 5):\n    total = total + i\nprint(total)';
+async function startStep(page, code, stdin = '') {
+  await page.fill('#editor', code); await page.fill('#stdin', stdin);
+  await page.click('#stepBtn');
+  await page.waitForFunction(() => !document.getElementById('stepPanel').hidden && document.getElementById('stepCount').textContent.includes('/'), null, { timeout: 90000 });
+}
+check('한 줄씩: 세 번 넘기면 3번째 줄과 total 상자 1', async () => {
+  const page = await open();
+  await startStep(page, SUM);
+  for (let i = 0; i < 3; i++) await page.click('#stepNext');
+  assert(await page.getAttribute('#lineMark', 'data-line') === '3', '지금 줄: ' + await page.getAttribute('#lineMark', 'data-line'));
+  const box = await page.$('#varBoxes .box[data-name="total"].changed');
+  assert(box, 'total 상자가 바뀜 표시 없음');
+  assert((await box.$eval('.val', e => e.textContent)) === '1', 'total 값');
+  assert((await box.$eval('.hist', e => e.textContent)).includes('0'), '지나온 값 0 없음');
+  assert((await page.textContent('#stepSay')).includes('total'), '말풍선: ' + await page.textContent('#stepSay'));
+  await page.$eval('#stepSlider', e => { e.value = e.max; e.dispatchEvent(new Event('input')); });
+  assert((await page.textContent('#stepOut')).trim() === '10', '끝 출력: ' + await page.textContent('#stepOut'));
+  await page.context().close();
+});
+check('한 줄씩: 보는 동안 편집 잠금, 돌아가기', async () => {
+  const page = await open();
+  await startStep(page, SUM);
+  assert(await page.$eval('#editor', e => e.readOnly), '편집기가 잠기지 않음');
+  await page.click('#stepExit');
+  assert(!(await page.$eval('#editor', e => e.readOnly)), '편집기가 풀리지 않음');
+  assert(await page.isVisible('#out') && !(await page.isVisible('#stepPanel')), '콘솔로 돌아오지 않음');
+  await page.context().close();
+});
+check('한 줄씩: 입력이 모자라면 오류 풀이', async () => {
+  const page = await open();
+  await startStep(page, 'n = int(input())\nprint(n)', '');
+  assert((await page.textContent('#errBox')).includes('입력값이 모자라요'), '오류 풀이 없음');
+  await page.context().close();
+});
+check('한 줄씩: 함수 안 상자 묶음, 태블릿 폭에서 넘치지 않음', async () => {
+  const page = await open({ viewport: { width: 768, height: 1024 } });
+  await startStep(page, 'def add(a, b):\n    return a + b\nprint(add(2, 3))');
+  let found = false;
+  for (let i = 0; i < 6 && !found; i++) { await page.click('#stepNext'); found = (await page.textContent('#varBoxes')).includes('add 안의 상자'); }
+  assert(found, '함수 상자 묶음 제목 없음');
+  const over = await page.$eval('#stepPanel', e => e.scrollWidth - e.clientWidth);
+  assert(over <= 1, '가로 넘침: ' + over);
+  await page.context().close();
+});
+
 // ---------- 최종 검토 수정 ----------
 check('검토#1: 불러오는 중 실행→중지→다시 실행', async () => {
   const page = await open();

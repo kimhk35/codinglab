@@ -4,6 +4,8 @@ import { explainError } from './errors-ko.js';
 import { createProgress } from './progress.js';
 import { renderGuide, gradeLesson, renderDiff, renderMap, renderCheck } from './lesson.js';
 import py from './courses/py.js';
+import { openStepper, closeStepper } from './stepper.js';
+import { checkBlanks } from './grade.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -116,9 +118,37 @@ async function onRun() {
   }
 }
 
-$('runBtn').onclick = onRun;
+// ---------- 한 줄씩 보기 ----------
+let stepping = false;
+function exitStep() {
+  if (!stepping) return;
+  stepping = false; closeStepper();
+  $('out').after($('errBox'));
+}
+async function onStep() {
+  if (running) return;
+  if (!checkBlanks(editor.value)) { exitStep(); $('runState').textContent = '빈칸 남음'; $('feedback').textContent = '빈칸(___)을 먼저 채워 주세요.'; return; }
+  running = true; $('stopBtn').disabled = false; $('runBtn').disabled = true; $('stepBtn').disabled = true;
+  $('stepBtn').textContent = '기록하는 중…';
+  const code = editor.value;
+  let t;
+  try { t = await runner.trace(code, stdinLines()); }
+  finally {
+    running = false; $('stopBtn').disabled = true; $('runBtn').disabled = false; $('stepBtn').disabled = false;
+    $('stepBtn').textContent = '한 줄씩 보기'; markReady();
+  }
+  if (t.error === 'KeyboardInterrupt') { $('runState').textContent = '멈춤'; return; }
+  stepping = true;
+  openStepper(t, code);
+  $('stepPanel').querySelector('.step-foot').before($('errBox'));
+  showError(t.error);
+}
+$('stepBtn').onclick = onStep;
+$('stepExit').onclick = () => { exitStep(); editor.focus(); };
+
+$('runBtn').onclick = () => { exitStep(); onRun(); };
 $('stopBtn').onclick = () => { if (running) { runner.stop(); $('runBtn').dataset.ready = '0'; $('runLabel').textContent = '준비 중…'; } };
-editor.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); onRun(); } });
+editor.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); exitStep(); onRun(); } });
 $('download').onclick = () => {
   const u = URL.createObjectURL(new Blob([editor.value + '\n'], { type: 'text/plain;charset=utf-8' }));
   const a = node('a'); a.href = u; a.download = $('filename').textContent; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000);
@@ -126,6 +156,7 @@ $('download').onclick = () => {
 
 // ---------- 실습 고르기 ----------
 function select(i) {
+  exitStep();
   idx = Math.max(0, Math.min(course.lessons.length - 1, i));
   const l = lesson();
   progress.setLast(lang, l.id);
