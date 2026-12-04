@@ -1,0 +1,32 @@
+// 한 줄씩 보기의 말풍선 문장을 만든다 (순수 함수). 결과는 <b> 만 들어간 안전한 HTML.
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const b = s => `<b>${esc(s)}</b>`;
+// 받침에 따라 을/를
+const eul = v => { const c = String(v).trim().slice(-1); const code = c.charCodeAt(0);
+  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 ? '을' : '를';
+  if (/[013678]/.test(c)) return '을'; if (/[2459]/.test(c)) return '를'; return '을(를)'; };
+
+function changes(prev, step) {
+  const scope = step.locals || step.globals, before = prev ? (prev.func === step.func ? (prev.locals || prev.globals) : (step.locals ? {} : prev.globals)) : {};
+  const out = [];
+  for (const [k, val] of Object.entries(scope)) {
+    if (!(k in before)) out.push({ k, v: val.v, t: val.t, born: true });
+    else if (before[k].v !== val.v) out.push({ k, v: val.v, t: val.t, born: false });
+  }
+  return out;
+}
+
+export function describeStep(prev, step, lineText) {
+  const t = String(lineText || '').trim();
+  if (step.func && (!prev || prev.func !== step.func)) return `함수 ${b(step.func)} 안으로 들어가요. 받은 값을 이름표 상자에 넣어요.`;
+  const ch = changes(prev, step);
+  if (/^for\b/.test(t) && ch.length) return `반복: ${b(ch[0].k)}는 ${esc(ch[0].v)}`;
+  if (/^def\b/.test(t)) { const name = (t.match(/^def\s+(\w+)/) || [])[1] || ''; return `함수 ${b(name)}를 만들어요. 아직 실행하지는 않아요.`; }
+  const parts = ch.map(c => c.t === '함수' ? `함수 ${b(c.k)}를 만들었어요` : c.born ? `${b(c.k)} 상자를 만들고 ${esc(c.v)}${eul(c.v)} 넣어요` : `${b(c.k)}에 ${esc(c.v)}${eul(c.v)} 넣어요`);
+  const sentence = parts.length ? parts.join(', ') + '.' : '';
+  const tail = /^(if|elif)\b/.test(t) ? '조건을 확인해요.' : /^else\b/.test(t) ? '조건이 맞지 않아 else 쪽으로 가요.'
+    : /^while\b/.test(t) ? '반복 조건을 확인해요.' : /^return\b/.test(t) ? '값을 돌려주고 함수를 나가요.'
+    : /\bprint\s*\(/.test(t) ? '화면에 보여 줘요.' : /\binput\s*\(/.test(t) ? '입력값을 읽어요.' : '';
+  if (sentence && tail) return sentence + ' ' + tail;
+  return sentence || tail || '이 줄을 실행해요.';
+}

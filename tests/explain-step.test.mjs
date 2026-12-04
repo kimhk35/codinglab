@@ -1,0 +1,18 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { describeStep } from '../site/js/explain-step.js';
+
+const st = (line, globals = {}, func = null, locals = null) => ({ line, func, globals, locals, out: '' });
+const n = v => ({ v: String(v), t: '수' });
+const strip = s => s.replace(/<\/?b>/g, '');
+
+test('처음 생긴 변수', () => assert.equal(strip(describeStep(null, st(2, { total: n(0) }), 'total = 0')), 'total 상자를 만들고 0을 넣어요.'));
+test('값 변경', () => assert.equal(strip(describeStep(st(3, { total: n(1) }), st(2, { total: n(3) }), 'total = total + i')), 'total에 3을 넣어요.'));
+test('바뀐 이름은 굵게', () => assert.match(describeStep(st(3, { total: n(1) }), st(2, { total: n(3) }), 'total = total + i'), /<b>total<\/b>/));
+test('for 줄에서 반복 변수 변경', () => assert.equal(strip(describeStep(st(3, { i: n(1) }), st(3, { i: n(2) }), 'for i in range(1, 5):')), '반복: i는 2'));
+test('if 줄', () => assert.match(describeStep(st(1, { a: n(1) }), st(2, { a: n(1) }), 'if a > 0:'), /조건을 확인해요/));
+test('print 줄', () => assert.match(describeStep(null, st(2), 'print(total)'), /화면에 보여 줘요/));
+test('def 줄', () => assert.match(strip(describeStep(null, st(3, { add: { v: 'add', t: '함수' } }), 'def add(a, b):')), /함수 add를 만들어요/));
+test('함수 진입', () => assert.match(strip(describeStep(st(3), st(2, {}, 'add', { a: n(2), b: n(3) }), 'def add(a, b):')), /함수 add 안으로 들어가요/));
+test('값의 < 는 이스케이프', () => assert.match(describeStep(null, st(2, { s: { v: "'<b>'", t: '글자' } }), "s = '<b>'"), /&lt;b&gt;/));
+test('아무 변화 없는 줄', () => assert.equal(typeof describeStep(st(1), st(2), 'pass'), 'string'));

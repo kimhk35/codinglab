@@ -109,6 +109,43 @@ check('실행기: 준비 중에 실행을 눌러도 결과가 나옴', async () 
   await page.context().close();
 });
 
+// ---------- 계획서2 Task 1: 실행 추적 ----------
+async function traceIn(page, code, stdin = []) {
+  return page.evaluate(async ([code, stdin]) => {
+    window.__tr ??= (await import('./js/runtime/python.js')).createPythonRunner();
+    const t0 = performance.now(); const r = await window.__tr.trace(code, stdin); r.ms = performance.now() - t0; return r;
+  }, [code, stdin]);
+}
+check('추적: 합계 반복의 줄 순서와 최종 값', async () => {
+  const page = await open();
+  const r = await traceIn(page, 'total = 0\nfor i in range(1, 5):\n    total = total + i\nprint(total)');
+  const lines = r.steps.map(s => s.line);
+  assert(JSON.stringify(lines.slice(0, 11)) === JSON.stringify([1, 2, 3, 2, 3, 2, 3, 2, 3, 2, 4]), '줄 순서: ' + lines);
+  const last = r.steps[r.steps.length - 1];
+  assert(last.globals.total.v === '10' && last.out === '10\n', '마지막: ' + JSON.stringify(last));
+  assert(r.ok && !r.truncated, '상태: ' + JSON.stringify([r.ok, r.truncated, r.error]));
+  await page.context().close();
+});
+check('추적: 무한 반복은 1000단계에서 멈춤', async () => {
+  const page = await open();
+  await traceIn(page, 'print(0)');
+  const r = await traceIn(page, 'while True:\n    pass');
+  assert(r.truncated && r.steps.length === 1000, '단계: ' + r.steps.length + ' ' + r.truncated);
+  assert(r.ms < 3000, '시간: ' + r.ms);
+  await page.context().close();
+});
+check('추적: 함수 안 변수와 값 줄임·종류', async () => {
+  const page = await open();
+  const r = await traceIn(page, 'def add(a, b):\n    return a + b\nprint(add(2, 3))');
+  const inF = r.steps.find(s => s.func === 'add');
+  assert(inF && inF.locals.a.v === '2' && inF.locals.b.v === '3', '함수 단계: ' + JSON.stringify(inF));
+  assert(r.steps.some(s => s.globals.add?.t === '함수'), '함수 상자 없음');
+  const x = await traceIn(page, "x = 'a' * 100\ny = [1, 2]");
+  const lx = x.steps[x.steps.length - 1];
+  assert(lx.globals.x.v.length <= 40 && lx.globals.y.t === '리스트', '값: ' + JSON.stringify(lx.globals));
+  await page.context().close();
+});
+
 // ---------- 최종 검토 수정 ----------
 check('검토#1: 불러오는 중 실행→중지→다시 실행', async () => {
   const page = await open();

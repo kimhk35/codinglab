@@ -1,5 +1,5 @@
 // 화면 쪽 Python 실행기 손잡이.
-// createPythonRunner({onProgress}) → { ready, run(code, stdin), stop() }
+// createPythonRunner({onProgress}) → { ready, run(code, stdin), trace(code, stdin), stop() }
 export function createPythonRunner({ onProgress = () => {} } = {}) {
   let worker, readyP, pending = null;
 
@@ -9,7 +9,7 @@ export function createPythonRunner({ onProgress = () => {} } = {}) {
     readyP = new Promise((ok, fail) => {
       worker.onmessage = ({ data }) => {
         if (data.type === 'ready') { onProgress(''); ok(); }
-        else if (data.type === 'done' && pending) { const p = pending; pending = null; p.resolve({ ok: data.ok, stdout: data.stdout, error: data.error }); }
+        else if (data.type === 'done' && pending) { const p = pending; pending = null; p.resolve(data); }
       };
       worker.onerror = e => { onProgress('실행기를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침하세요.'); fail(e); };
     });
@@ -17,21 +17,24 @@ export function createPythonRunner({ onProgress = () => {} } = {}) {
   }
   spawn();
 
+  // 준비 전에 불러도 기다리는 동안 중지할 수 있게 pending 을 먼저 잡는다.
+  function send(type, code, stdin) {
+    return new Promise(resolve => {
+      const job = { resolve }; pending = job;
+      readyP.then(
+        () => { if (pending === job) worker.postMessage({ type, code, stdin }); },
+        () => { if (pending === job) { pending = null; resolve({ ok: false, stdout: '', error: '실행기를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침하세요.', steps: [], truncated: false }); } }
+      );
+    });
+  }
+
   return {
     get ready() { return readyP; },
-    // 준비 전에 불러도 기다리는 동안 중지할 수 있게 pending 을 먼저 잡는다.
-    run(code, stdin = []) {
-      return new Promise(resolve => {
-        const job = { resolve }; pending = job;
-        readyP.then(
-          () => { if (pending === job) worker.postMessage({ type: 'run', code, stdin }); },
-          () => { if (pending === job) { pending = null; resolve({ ok: false, stdout: '', error: '실행기를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침하세요.' }); } }
-        );
-      });
-    },
+    run: (code, stdin = []) => send('run', code, stdin).then(d => ({ ok: d.ok, stdout: d.stdout, error: d.error })),
+    trace: (code, stdin = []) => send('trace', code, stdin).then(d => ({ ok: d.ok, stdout: d.stdout, error: d.error, steps: d.steps || [], truncated: Boolean(d.truncated) })),
     stop() {
       worker.terminate();
-      if (pending) { const p = pending; pending = null; p.resolve({ ok: false, stdout: '', error: 'KeyboardInterrupt' }); }
+      if (pending) { const p = pending; pending = null; p.resolve({ ok: false, stdout: '', error: 'KeyboardInterrupt', steps: [], truncated: false }); }
       spawn();
     }
   };
