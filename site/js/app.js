@@ -2,7 +2,7 @@ import { drawArt } from './art.js';
 import { createPythonRunner } from './runtime/python.js';
 import { explainError } from './errors-ko.js';
 import { createProgress } from './progress.js';
-import { renderGuide, gradeLesson, renderDiff, renderMap, renderCheck, renderRoute } from './lesson.js';
+import { renderGuide, gradeLesson, renderDiff, renderMap, renderCheck, renderRoute, renderPass, mismatchMessage } from './lesson.js';
 import py from './courses/py.js';
 import { openStepper, closeStepper } from './stepper.js';
 import { checkBlanks } from './grade.js';
@@ -111,10 +111,11 @@ async function onRun() {
     if (g.caseStdin) { showError(g.error); fb.textContent = `검사용 입력 [${g.caseStdin.join(', ') || '없음'}]으로 실행했을 때 오류가 났어요. 다른 입력에도 맞게 동작하는지 살펴보세요.`; }
     else fb.textContent = '표시된 줄을 살펴본 뒤 다시 실행하세요.';
   }
-  else if (g.status === 'wrong') { $('runState').textContent = '실행 완료'; renderDiff(g.mismatch); fb.textContent = '기대한 출력과 내 출력을 비교해 보세요. 다른 줄을 표시했어요.'; }
+  else if (g.status === 'wrong') { $('runState').textContent = '실행 완료'; renderDiff(g.mismatch); fb.textContent = mismatchMessage(g.mismatch); }
   else if (g.status === 'pass') {
     $('runState').textContent = '실행 완료'; fb.textContent = '✓ 도전 과제 완료!';
     progress.markDone(lang, l.id); paintRoute(); $('position').textContent = `${idx + 1} / ${course.lessons.length}  ✓`;
+    renderPass(course, progress, l, () => { select(idx + 1); $('guide').scrollIntoView({ block: 'nearest' }); });
   }
 }
 

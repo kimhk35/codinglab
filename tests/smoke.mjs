@@ -214,6 +214,32 @@ check('길 지도: 정류장 수·지금 여기·완료 칸·단원 열기', asy
   await page.context().close();
 });
 
+// ---------- 계획서2 Task 4: 결과 비교·축하 카드 ----------
+check('결과: 맞은 줄 ✓·다른 줄 빨강·줄 번호 안내', async () => {
+  const page = await open(); await ready(page);
+  await openLesson(page, 'py-u1-06');
+  const r = await runCode(page, 'print("김밥", 3000)\nprint("라면", 4000)\nprint("합계", 3000)');
+  const ok = await page.$$eval('#diff tr.ok', e => e.length), bad = await page.$$eval('#diff tr.bad', e => e.length);
+  assert(ok === 2 && bad === 1, `ok ${ok} bad ${bad}`);
+  assert(r.fb.includes('3번째 줄'), '안내: ' + r.fb);
+  await page.context().close();
+});
+check('결과: 축하 카드의 다음 실습·다음 단원 단추', async () => {
+  const page = await open(); await ready(page);
+  const py = await page.evaluate(async () => { const c = (await import('./js/courses/py.js')).default; return { units: c.units.map(u => u.id), sol: Object.fromEntries(c.lessons.map(l => [l.id, l.solution])) }; });
+  await openLesson(page, 'py-u1-03');
+  await runCode(page, py.sol['py-u1-03']);
+  assert((await page.textContent('#passNext')).includes('다음 실습'), '단추: ' + await page.textContent('#passNext'));
+  assert((await page.textContent('#diff')).includes('완성'), '축하 문구 없음');
+  await page.click('#passNext');
+  assert(await page.getAttribute('#guide', 'data-lesson') === 'py-u1-04', '다음 실습으로 안 감');
+  await openLesson(page, 'py-u1-06');
+  await runCode(page, py.sol['py-u1-06']);
+  const want = py.units.length > 1 ? '다음 단원 시작하기' : '과정을 모두 마쳤어요';
+  assert((await page.textContent('#diff')).includes(want), `"${want}" 없음: ` + await page.textContent('#diff'));
+  await page.context().close();
+});
+
 // ---------- 최종 검토 수정 ----------
 check('검토#1: 불러오는 중 실행→중지→다시 실행', async () => {
   const page = await open();

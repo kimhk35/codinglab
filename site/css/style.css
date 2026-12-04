@@ -241,3 +241,15 @@ h2{font-size:21px}
 .route .dots span.d{background:#142e59}.route .dots span.c{background:#ffc07c}
 .route p{margin:0;text-align:center;font-size:12px;color:#5a6b7b}
 .route .here{position:absolute;top:-24px;left:50%;translate:-50% 0;background:#ffc07c;color:#1f3042;font-size:12px;font-weight:700;padding:0 8px;border-radius:5px;white-space:nowrap}
+/* ---- 결과 비교·축하 카드 (계획서2 Task 4) ---- */
+.diff-table td.no{width:28px;color:#6f859a;text-align:right;padding-right:6px}
+.diff-table td{width:auto}
+.diff-table tr.ok td.mine:after{content:' ✓';color:#8fd3b0}
+.diff-table tr.bad td{background:#4b2522}
+.diff-table tr.bad td.mine{color:#ffb4a8}
+.pass-card{display:flex;gap:12px;align-items:center;background:#193a2f;color:#e0edf3;border-radius:12px;padding:12px 16px;margin-top:6px}
+.pass-card .big{font-size:34px;line-height:1;color:#8fd3b0}
+.pass-card b{font-size:17px;display:block}
+.pass-card p{margin:2px 0;font-size:14px}
+.pass-card .finish{color:#ffd7ad;font-weight:700}
+.pass-next{margin-top:6px;background:#ffc07c;color:#1f3042;border-radius:8px;padding:6px 14px;font-weight:700;font-size:14px}

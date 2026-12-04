@@ -65,14 +65,48 @@ export function renderDiff(m) {
   if (!m) return;
   if (m.stdin.length) box.append(node('p', 'diff-input', '입력: ' + m.stdin.join(' / ')));
   const t = node('table', 'diff-table');
-  const head = node('tr'); head.append(node('th', '', '기대한 출력'), node('th', '', '내 출력')); t.append(head);
+  const head = node('tr'); head.append(node('th', '', ''), node('th', '', '기대한 출력'), node('th', '', '내 출력')); t.append(head);
   const n = Math.max(m.expectedLines.length, m.actualLines.length, 1);
   for (let i = 0; i < n; i++) {
-    const tr = node('tr', i === m.firstMismatch ? 'mismatch' : '');
-    tr.append(node('td', '', m.expectedLines[i] ?? '(없음)'), node('td', '', m.actualLines[i] ?? '(없음)'));
+    const same = m.expectedLines[i] === m.actualLines[i];
+    const tr = node('tr', same ? 'ok' : 'bad' + (i === m.firstMismatch ? ' mismatch' : ''));
+    tr.append(node('td', 'no', String(i + 1)), node('td', '', m.expectedLines[i] ?? '(없음)'), node('td', 'mine', m.actualLines[i] ?? '(없음)'));
     t.append(tr);
   }
   box.append(t);
+}
+
+// 다른 줄 안내 문장
+export function mismatchMessage(m) {
+  const i = m.firstMismatch;
+  if (m.actualLines.length < m.expectedLines.length && i === m.actualLines.length) return `${i + 1}번째 줄이 빠졌어요. 출력할 줄이 ${m.expectedLines.length}줄인지 확인하세요.`;
+  if (i >= m.expectedLines.length) return `${i + 1}번째 줄은 기대한 출력에 없는 줄이에요. 출력을 ${m.expectedLines.length}줄로 맞춰 보세요.`;
+  return `${i + 1}번째 줄이 달라요. 빨간 줄의 기대한 출력과 내 출력을 글자 하나씩 비교해 보세요.`;
+}
+
+// 맞혔을 때 축하 카드. onNext() 는 다음 실습 열기
+export function renderPass(course, progress, lesson, onNext) {
+  const box = $('diff'); box.replaceChildren();
+  const ui = course.units.findIndex(u => u.id === lesson.unit), unit = course.units[ui];
+  const ls = course.lessons.filter(l => l.unit === unit.id);
+  const done = ls.filter(l => progress.isDone(course.lang, l.id)).length;
+  const lastInUnit = ls[ls.length - 1].id === lesson.id;
+  const nextUnit = course.units[ui + 1];
+  const card = node('div', 'pass-card');
+  const txt = node('div');
+  txt.append(node('b', '', `${lesson.title} 완성!`));
+  const label = unit.id === 'p' ? '프로젝트' : `${ui + 1}단원`;
+  let msg = `${label} ${ls.length}개 중 ${done}개를 마쳤어요.`;
+  if (lastInUnit && nextUnit) msg += ` 다음은 "${nextUnit.title}"이에요.`;
+  txt.append(node('p', '', msg));
+  const last = course.lessons[course.lessons.length - 1].id === lesson.id;
+  if (last) txt.append(node('p', 'finish', '과정을 모두 마쳤어요. 정말 잘했어요!'));
+  else {
+    const b = node('button', 'pass-next', lastInUnit ? '다음 단원 시작하기' : '다음 실습'); b.id = 'passNext'; b.onclick = onNext;
+    txt.append(b);
+  }
+  card.append(node('span', 'big', lastInUnit ? '🎉' : '✓'), txt);
+  box.append(card);
 }
 
 // 학습 지도. onPick(index)
