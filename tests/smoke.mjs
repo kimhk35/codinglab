@@ -419,6 +419,23 @@ check('값 그래프: 가장 많이 바뀐 변수의 꺾은선', async () => {
   await page.context().close();
 });
 
+check('오류 위치: 그 줄에 물결과 말풍선, 고치면 사라짐', async () => {
+  const page = await open(); await ready(page);
+  await runCode(page, 'score = 1\nif score >= 60\n    print(1)');
+  assert(await page.isVisible('#errMark') && await page.getAttribute('#errMark', 'data-line') === '2', '문법 줄: ' + await page.getAttribute('#errMark', 'data-line'));
+  const tip = await page.textContent('#errTip');
+  assert(tip.includes('2번째 줄 · 문법') && !tip.includes('2번째 줄 · 2번째') && tip.length < 120 && await page.isVisible('#errCaret'), '말풍선: ' + tip);
+  await runCode(page, 'x = 2\nprint(x / 0)');
+  assert(await page.getAttribute('#errMark', 'data-line') === '2' && await page.isHidden('#errCaret'), '실행 오류 줄');
+  await page.click('#editor'); await page.keyboard.press('End'); await page.keyboard.type(' ');
+  assert(await page.isHidden('#errMark') && await page.isHidden('#errTip'), '고쳐도 남음');
+  await startStep(page, 'x = 1\nprint(y)');
+  assert(await page.isVisible('#errMark') && await page.getAttribute('#errMark', 'data-line') === '2', '한 줄씩 보기 오류');
+  await page.click('#stepExit');
+  assert(await page.isHidden('#errMark'), '편집으로 돌아가도 남음');
+  await page.context().close();
+});
+
 // ---------- 대문 ----------
 check('대문: 처음 온 사람은 1단원부터 시작', async () => {
   const page = await open();

@@ -349,3 +349,10 @@ h2{font-size:21px}
 #valueGraph .gv{font:12px Consolas,monospace;fill:#cfe0ec}
 #graphName{color:#ffd7ad}
 .box .tag{cursor:pointer}
+#errMark{position:absolute;left:0;right:0;background:#ff9e8f1f;border-bottom:2px wavy #ff9e8f;pointer-events:none;z-index:2}
+#errCaret{position:absolute;top:100%;color:#ff9e8f;font-size:12px;line-height:1;transform:translateX(-50%)}
+.err-tip{position:absolute;right:12px;max-width:min(360px,80%);background:#4b2522;color:#ffe3dd;border:1px solid #ff9e8f88;border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.45;z-index:3;box-shadow:0 6px 18px #0006;pointer-events:none}
+.err-tip b{display:block;color:#ffc9c0}
+#errMark{border-bottom:0;font:15px/1.65 'IBM Plex Mono','SFMono-Regular',Consolas,'Malgun Gothic',monospace;background:#ff9e8f1f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4'%3E%3Cpath d='M0 3 Q2 0 4 3 T8 3' fill='none' stroke='%23ff9e8f' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x left bottom}
+#errCaret{top:auto;bottom:-7px;font-size:10px}
+#errCaret{font-size:13px;bottom:-9px}

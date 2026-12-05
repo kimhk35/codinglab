@@ -1,6 +1,7 @@
 import { mountHero } from './hero.js';
 import { createPythonRunner } from './runtime/python.js';
 import { explainError } from './errors-ko.js';
+import { errorLocation } from './viz.js';
 import { createProgress } from './progress.js';
 import { renderGuide, gradeLesson, renderDiff, renderMap, renderCheck, renderRoute, renderPass, mismatchMessage } from './lesson.js';
 import py from './courses/py.js';
@@ -39,9 +40,9 @@ function paintTracks() {
 // ---------- 편집기 ----------
 const editor = $('editor');
 function numbers() { $('gutter').textContent = editor.value.split('\n').map((_, i) => i + 1).join('\n') + '\n '; $('gutter').scrollTop = editor.scrollTop; }
-editor.addEventListener('scroll', () => { $('gutter').scrollTop = editor.scrollTop; });
+editor.addEventListener('scroll', () => { $('gutter').scrollTop = editor.scrollTop; positionErr(); });
 editor.addEventListener('input', () => {
-  numbers(); progress.setDraft(lang, lesson().id, editor.value);
+  numbers(); progress.setDraft(lang, lesson().id, editor.value); if (lastErr) placeErrMark(null);
   if ($('runState').textContent !== '대기') { $('runState').textContent = '수정 후 실행 필요'; $('feedback').textContent = ''; }
 });
 function insertAtCursor(text) {
@@ -68,12 +69,40 @@ const stdinLines = () => { const v = $('stdin').value.replace(/\r/g, ''); return
 
 function showError(raw) {
   const box = $('errBox'); box.replaceChildren();
-  if (!raw || raw === 'KeyboardInterrupt') return;
+  if (!raw || raw === 'KeyboardInterrupt') { placeErrMark(null); return; }
   const ex = explainError(lang, raw);
   if (ex) box.append(node('strong', 'err-title', ex.title), node('p', 'err-body', ex.body));
   const d = node('details', 'err-raw'); d.append(node('summary', '', '오류 원문 보기'), node('pre', '', raw));
   if (!ex) d.open = true;
   box.append(d);
+  placeErrMark(raw, ex);
+}
+
+// G. 오류 위치 짚어 주기: 편집기의 그 줄에 물결, 문법 오류면 ▲, 옆에 짧은 말풍선.
+let lastErr = null;
+function placeErrMark(raw, ex) {
+  const loc = raw && raw !== 'KeyboardInterrupt' ? errorLocation(raw) : null;
+  lastErr = loc && loc.line <= editor.value.split('\n').length ? { loc, ex } : null;
+  positionErr();
+}
+function positionErr() {
+  const mark = $('errMark'), tip = $('errTip'), caret = $('errCaret');
+  if (!lastErr) { mark.hidden = true; tip.hidden = true; return; }
+  const { loc, ex } = lastErr, lh = parseFloat(getComputedStyle(editor).lineHeight);
+  const top = editor.offsetTop + (loc.line - 1) * lh - editor.scrollTop;
+  mark.style.top = top + 'px'; mark.style.height = lh + 'px'; mark.dataset.line = String(loc.line); mark.hidden = false;
+  if (loc.col !== null) {
+    const text = editor.value.split('\n')[loc.line - 1] || '', indent = text.length - text.trimStart().length;
+    const ctx = (positionErr.c ??= document.createElement('canvas').getContext('2d'));
+    ctx.font = getComputedStyle(editor).font;
+    const cw = ctx.measureText(text.slice(0, indent + loc.col).replace(/\t/g, '    ')).width;
+    caret.style.left = (editor.offsetLeft - editor.scrollLeft + cw) + 'px'; caret.hidden = false;
+  } else caret.hidden = true;
+  tip.replaceChildren();
+  const title = ex ? ex.title.replace(/^\d+번째 줄 · /, '') : '오류가 났어요';
+  tip.append(node('b', '', `${loc.line}번째 줄 · ${title}`));
+  if (ex) tip.append(node('span', '', ex.body.split(/(?<=요\.)\s/)[0]));
+  tip.style.top = (top + lh + 4) + 'px'; tip.hidden = false;
 }
 
 function clearResult() {
@@ -125,7 +154,7 @@ async function onRun() {
 let stepping = false;
 function exitStep() {
   if (!stepping) return;
-  stepping = false; closeStepper();
+  stepping = false; closeStepper(); placeErrMark(null);
   $('out').after($('errBox'));
 }
 async function onStep() {
