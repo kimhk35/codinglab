@@ -100,9 +100,26 @@ function show(n) {
     : !state ? '' : describeStep(cur, state, lines[cur.line - 1] || '');
   const boxes = $('varBoxes'); boxes.replaceChildren();
   if (state && k > 0) {
-    boxes.append(boxGroup(state.locals ? '바깥 상자' : '', state.globals, cur.globals, null, Math.min(k, steps.length - 1)));
-    if (state.locals) boxes.append(boxGroup(`${state.func} 안의 상자`, state.locals, cur.func === state.func ? cur.locals : {}, state.func, Math.min(k, steps.length - 1)));
+    // C. 함수 호출 카드: 바깥(모듈) 카드 위로 부른 함수의 카드가 쌓인다. 맨 위 카드가 지금 실행 중인 함수.
+    const upto = Math.min(k, steps.length - 1);
+    const stack = state.stack || [{ func: '<module>', vars: state.globals }, ...(state.locals ? [{ func: state.func, vars: state.locals }] : [])];
+    const prevStack = cur.stack || [];
+    stack.forEach((fr, i) => {
+      const isTop = i === stack.length - 1, mod = fr.func === '<module>';
+      const prev = prevStack[i] && prevStack[i].func === fr.func ? prevStack[i].vars : (mod ? cur.globals : {});
+      const title = mod ? (stack.length > 1 ? '바깥 상자' : '') : `${fr.func} 안의 상자`;
+      const g = boxGroup(title, fr.vars, prev, mod ? null : fr.func, isTop || mod ? upto : -1);
+      g.dataset.func = fr.func;
+      if (isTop && stack.length > 1) g.classList.add('top');
+      boxes.append(g);
+    });
   } else boxes.append(node('span', 'empty', '아직 만든 상자가 없어요.'));
+  const ret = $('retArrow'), rets = k > 0 && k < steps.length ? state.rets : null;
+  ret.replaceChildren();
+  if (rets && rets.length) {
+    for (const r of rets) ret.append(node('div', 'ret-row', `${r.func} 함수가 돌려준 값 ${r.v} → 부른 곳으로 돌아가요`));
+    ret.hidden = false;
+  } else ret.hidden = true;
   $('stepOut').textContent = state && k > 0 ? state.out : '';
   renderCond(cur);
   renderMarks();

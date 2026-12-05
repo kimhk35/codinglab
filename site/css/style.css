@@ -329,3 +329,9 @@ h2{font-size:21px}
 .cell.new .cv{border-color:#8fd3b0;background:#193a2f;animation:pop .45s}
 .cells .more,.cells .empty-list{align-self:center;color:#9fb2c4;font-size:13px;width:auto;padding:0 6px}
 @media(prefers-reduced-motion:reduce){.cell.new .cv{animation:none}}
+#varBoxes{display:flex;flex-direction:column-reverse;gap:8px}
+#varBoxes .frame[data-func]:not([data-func="<module>"]){border:2px solid #4a6177;border-radius:10px;padding:8px 10px;background:#13263a}
+#varBoxes .frame.top{border-color:#ffc07c!important;box-shadow:0 0 0 3px #ffc07c22}
+.ret-arrow{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.ret-row{display:flex;align-items:center;gap:8px;color:#8fd3b0;font-weight:700;font-size:14px}
+.ret-row:before{content:'';flex:0 0 46px;height:2px;background:#8fd3b0;clip-path:none;box-shadow:-4px 0 0 -1px #8fd3b0}

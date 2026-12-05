@@ -352,6 +352,28 @@ check('리스트 칸: 같은 값이어도 ▼는 자리를 따라감', async () 
   await page.context().close();
 });
 
+check('호출 카드: 함수 카드가 위에 쌓이고 돌려준 값 화살표', async () => {
+  const page = await open(); await ready(page);
+  await startStep(page, 'def area(w, h):\n    return w * h\n\nresult = area(4, 5)\nprint(result)');
+  await stepTo(page, 2);
+  const cards = await page.$$eval('#varBoxes .frame', els => els.map(e => ({ f: e.dataset.func, top: e.classList.contains('top'), names: [...e.querySelectorAll('.box')].map(b => b.dataset.name) })));
+  assert(cards.length === 2 && cards[1].f === 'area' && cards[1].top && !cards[0].top && cards[1].names.join() === 'w,h', '카드: ' + JSON.stringify(cards));
+  assert(await page.isHidden('#retArrow'), '돌려주기 전에 화살표');
+  await stepTo(page, 3);
+  assert(await page.isVisible('#retArrow') && (await page.textContent('#retArrow')).includes('20'), '화살표: ' + await page.textContent('#retArrow'));
+  assert((await page.$$('#varBoxes .frame')).length === 1, '카드가 안 사라짐');
+  await page.context().close();
+});
+check('호출 카드: 재귀는 카드 4장까지 쌓임', async () => {
+  const page = await open(); await ready(page);
+  await startStep(page, 'def f(n):\n    if n == 0:\n        return 0\n    return f(n - 1)\nf(2)');
+  let most = 0;
+  const total = Number((await page.textContent('#stepCount')).split('/')[1]);
+  for (let i = 1; i <= total; i++) { await stepTo(page, i); most = Math.max(most, (await page.$$('#varBoxes .frame')).length); }
+  assert(most === 4, '최대 카드: ' + most);
+  await page.context().close();
+});
+
 // ---------- 대문 ----------
 check('대문: 처음 온 사람은 1단원부터 시작', async () => {
   const page = await open();
