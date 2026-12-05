@@ -291,8 +291,8 @@ check('추적2: 재귀의 호출 쌓임과 돌려준 값', async () => {
   assert(r.steps.some(s => s.stack?.length === 4), '쌓임: ' + r.steps.map(s => s.stack?.length).join(','));
   const top = r.steps.find(s => s.stack?.length === 4).stack;
   assert(top[0].func === '<module>' && top[3].func === 'f' && top[3].vars.n.v === '0', 'stack: ' + JSON.stringify(top));
-  const rets = r.steps.flatMap(s => s.rets || []);
-  assert(rets.length === 3 && rets.every(x => x.func === 'f' && x.v === '0'), 'rets: ' + JSON.stringify(rets));
+  const backs = r.steps.filter(s => s.back);
+  assert(backs.length === 3 && backs.every(x => x.ret.func === 'f' && x.ret.v === '0') && backs.map(b => b.stack.length).join() === '3,2,1', 'back: ' + JSON.stringify(backs.map(b => [b.ret, b.stack.length])));
   await page.context().close();
 });
 
@@ -433,6 +433,51 @@ check('오류 위치: 그 줄에 물결과 말풍선, 고치면 사라짐', asyn
   assert(await page.isVisible('#errMark') && await page.getAttribute('#errMark', 'data-line') === '2', '한 줄씩 보기 오류');
   await page.click('#stepExit');
   assert(await page.isHidden('#errMark'), '편집으로 돌아가도 남음');
+  await page.context().close();
+});
+
+// ---------- 계획서3 최종 검토 ----------
+check('검토3#1: 미리 계산이 반복자를 써 버리지 않음', async () => {
+  const page = await open();
+  const r = await traceIn(page, 'nums = map(int, "1 2 3".split())\nif 2 in nums:\n    print("yes")\nprint(list(nums))');
+  assert(r.stdout === 'yes\n[3]\n', '결과가 바뀜: ' + JSON.stringify(r.stdout));
+  assert(!r.steps.some(s => s.cond), '반복자 조건을 계산함');
+  const c = await traceIn(page, 'nums = [1, 5]\nif [i for i in nums if i > 2]:\n    pass');
+  assert(!c.steps.some(s => s.cond), '내포식 조건을 계산함');
+  await page.context().close();
+});
+check('검토3#2: 잡힌 오류·제너레이터·내포식은 돌려준 값으로 안 셈', async () => {
+  const page = await open();
+  const r = await traceIn(page, 'def g():\n    return 1 / 0\ntry:\n    g()\nexcept ZeroDivisionError:\n    pass\nnums = [1, 2]\ns = sum(x * x for x in nums)\ndef h():\n    try:\n        1 / 0\n    except ZeroDivisionError:\n        return 5\nprint(s, h())');
+  const rets = r.steps.filter(s => s.back).map(s => s.ret.func + '=' + s.ret.v);
+  assert(rets.join() === 'h=5', '돌려준 값: ' + rets.join());
+  assert(!r.steps.some(s => (s.func || '').startsWith('<') || (s.stack || []).some(f => f.func !== '<module>' && f.func.startsWith('<'))), '<genexpr> 단계');
+  await page.context().close();
+});
+check('검토3#3: 재귀 카드가 한 장씩 풀림', async () => {
+  const page = await open(); await ready(page);
+  await startStep(page, 'def f(n):\n    if n == 0:\n        return 0\n    return n + f(n - 1)\nprint(f(2))');
+  const total = Number((await page.textContent('#stepCount')).split('/')[1]);
+  const seq = [];
+  for (let i = 1; i <= total; i++) { await stepTo(page, i); const n = (await page.$$('#varBoxes .frame')).length; if (seq[seq.length - 1] !== n) seq.push(n); }
+  assert(seq.join() === '1,2,3,4,3,2,1', '카드 수 흐름: ' + seq.join());
+  await page.context().close();
+});
+check('검토3#4: 큰 리스트가 있어도 추적이 빠름', async () => {
+  const page = await open();
+  await traceIn(page, 'print(0)');
+  const r = await traceIn(page, 'big = list(range(100000))\ndef f(n):\n    if n == 0:\n        return 0\n    return f(n - 1)\nfor i in range(100):\n    f(10)');
+  assert(r.steps.length === 1000 && r.ms < 8000, '시간: ' + Math.round(r.ms) + 'ms, 단계 ' + r.steps.length);
+  assert(r.steps[5].globals.big.items.length === 20 && r.steps[5].globals.big.n === 100000, 'items: ' + JSON.stringify(r.steps[5].globals.big).slice(0, 200));
+  await page.context().close();
+});
+check('검토3#5: 한 줄씩 보기 중에도 편집기를 스크롤할 수 있음', async () => {
+  const page = await open(); await ready(page);
+  const code = Array.from({ length: 40 }, (_, i) => `x${i} = ${i}`).join('\n');
+  await startStep(page, code); await stepTo(page, 1);
+  await page.evaluate(() => { const e = document.getElementById('editor'); e.scrollTop = 400; e.dispatchEvent(new Event('scroll')); });
+  await page.waitForTimeout(100);
+  assert(await page.evaluate(() => document.getElementById('editor').scrollTop) >= 390, '스크롤이 되돌아감');
   await page.context().close();
 });
 

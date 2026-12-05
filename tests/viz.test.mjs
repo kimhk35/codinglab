@@ -59,6 +59,22 @@ test('조건 결과: 다음 줄로 판단(함수 안에 들어갔다 와도 같�
   assert.equal(condTaken(chainTrue, chainMeta, 1), true);
 });
 
+// 반복이 다시 돌면 지난 반복의 건너뜀은 지운다: for i in [0, 1]: / if i > 0: / print(1) / else: / print(0)
+const lpMeta = { conds: { 2: { kind: 'if', body: [3, 3], orelse: [5, 5] } }, loops: [{ line: 1, end: 5, kind: 'for', target: 'i', iter: null }] };
+const lp = [1, 2, 5, 1, 2, 3, 1, 0].map(line => ({ line, depth: 0, out: '' }));
+test('건너뜀: 반복 머리로 돌아오면 지난 결정을 지움', () => {
+  assert.deepEqual([...skippedLines(lp, lpMeta, 3)], [3]);
+  assert.equal(skippedLines(lp, lpMeta, 4).size, 0);
+  assert.deepEqual([...skippedLines(lp, lpMeta, 6)].sort(), [4, 5]);
+});
+test('돌아옴 단계는 횟수·조건 결과에서 빠짐', () => {
+  // if f(1) > 0: 에서 함수에 들어갔다 돌아옴(back) 뒤 몸통으로
+  const st = [{ line: 3, depth: 0 }, { line: 2, depth: 1 }, { line: 3, depth: 0, back: true }, { line: 4, depth: 0 }];
+  const m = { conds: { 3: { kind: 'if', body: [4, 4], orelse: null } }, loops: [] };
+  assert.equal(condTaken(st, m, 0), true);
+  assert.deepEqual(lineCounts(st, 4), { 3: 1, 2: 1, 4: 1 });
+});
+
 // 오류 위치
 test('오류 위치: 문법 오류 줄과 칸', () => {
   const raw = '  File "<exec>", line 2\n    if score >= 60\n                  ^\nSyntaxError: expected \':\'';

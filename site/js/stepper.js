@@ -46,7 +46,7 @@ function pointerAt(listName, func) {
   return null;
 }
 
-function boxGroup(title, scope, prevScope, func, upto) {
+function boxGroup(title, scope, prevScope, func, upto, pointer = true) {
   const g = node('div', 'frame');
   if (title) g.append(node('div', 'frame-title', title));
   const row = node('div', 'boxes');
@@ -64,7 +64,7 @@ function boxGroup(title, scope, prevScope, func, upto) {
     if (val.items) {
       // B. 리스트는 번호 붙은 칸으로. 새로 붙은 칸, for 가 지금 꺼낸 칸을 표시한다.
       box.classList.add('list');
-      const before = prevScope?.[n]?.n ?? val.n, at = pointerAt(n, func);
+      const before = prevScope?.[n]?.n ?? val.n, at = pointer ? pointerAt(n, func) : null;
       const row2 = node('div', 'cells');
       val.items.forEach((it, i) => {
         const c = node('div', 'cell' + (i >= before ? ' new' : '') + (at && at.i === i ? ' cur' : ''));
@@ -88,14 +88,12 @@ function show(n) {
   $('stepPrev').disabled = k === 0; $('stepNext').disabled = k === steps.length;
   const cur = k ? steps[k - 1] : null;        // 방금 실행한 줄의 "직전" 상태
   const state = k < steps.length ? steps[k] : steps[steps.length - 1]; // 방금 줄을 실행한 "뒤" 상태
-  const mark = $('lineMark');
   if (cur && cur.line > 0) {
-    const ed = $('editor'), cs = getComputedStyle(ed), lh = parseFloat(cs.lineHeight);
-    const want = (cur.line - 1) * lh;
+    // 지금 줄이 안 보이면 그 줄로 스크롤(넘길 때만. 학생이 직접 스크롤할 때는 건드리지 않는다)
+    const ed = $('editor'), lh = parseFloat(getComputedStyle(ed).lineHeight), want = (cur.line - 1) * lh;
     if (want < ed.scrollTop || want > ed.scrollTop + ed.clientHeight - lh) ed.scrollTop = Math.max(0, want - lh * 2);
-    mark.style.top = (ed.offsetTop + want - ed.scrollTop) + 'px'; mark.style.height = lh + 'px';
-    mark.dataset.line = String(cur.line); mark.hidden = false;
-  } else { mark.hidden = true; delete mark.dataset.line; }
+  }
+  placeLineMark(cur);
   $('stepSay').innerHTML = cur && cur.line === 0 ? '프로그램이 끝났어요. 상자에 남은 값과 실행 결과를 확인해 보세요.' : cur && k === steps.length && !traceOk ? '이 줄에서 오류가 났어요. 아래 오류 풀이를 확인하세요.' : !cur ? '「한 줄씩 ▶」을 눌러 코드가 움직이는 모습을 따라가 보세요.'
     : !state ? '' : describeStep(cur, state, lines[cur.line - 1] || '');
   const boxes = $('varBoxes'); boxes.replaceChildren();
@@ -108,15 +106,15 @@ function show(n) {
       const isTop = i === stack.length - 1, mod = fr.func === '<module>';
       const prev = prevStack[i] && prevStack[i].func === fr.func ? prevStack[i].vars : (mod ? cur.globals : {});
       const title = mod ? (stack.length > 1 ? '바깥 상자' : '') : `${fr.func} 안의 상자`;
-      const g = boxGroup(title, fr.vars, prev, mod ? null : fr.func, isTop || mod ? upto : -1);
+      const g = boxGroup(title, fr.vars, prev, mod ? null : fr.func, isTop || mod ? upto : -1, isTop);
       g.dataset.func = fr.func;
       if (isTop && stack.length > 1) g.classList.add('top');
       boxes.append(g);
     });
   } else boxes.append(node('span', 'empty', '아직 만든 상자가 없어요.'));
-  const ret = $('retArrow'), rets = k > 0 && k < steps.length ? state.rets : null;
+  const ret = $('retArrow'), rets = k > 0 && k < steps.length && state.back ? [state.ret] : null;
   ret.replaceChildren();
-  if (rets && rets.length) {
+  if (rets) {
     for (const r of rets) ret.append(node('div', 'ret-row', `${r.func} 함수가 돌려준 값 ${r.v} → 부른 곳으로 돌아가요`));
     ret.hidden = false;
   } else ret.hidden = true;
@@ -124,6 +122,15 @@ function show(n) {
   renderGraph(state);
   renderCond(cur);
   renderMarks();
+}
+
+function placeLineMark(cur) {
+  const mark = $('lineMark');
+  if (cur && cur.line > 0) {
+    const { top, lh } = lineTop(cur.line);
+    mark.style.top = top + 'px'; mark.style.height = lh + 'px';
+    mark.dataset.line = String(cur.line); mark.hidden = false;
+  } else { mark.hidden = true; delete mark.dataset.line; }
 }
 
 // 편집기 줄 위치(px). 스크롤을 반영한다.
@@ -147,7 +154,7 @@ function renderCond(cur) {
     ? (val ? '참이라 반복 몸통을 실행해요.' : '거짓이라 반복을 끝내고 다음으로 가요.')
     : val ? `참이라 ${info.body[0]}번째 줄로 가요.${info.orelse ? ' 다른 쪽은 건너뛰어요.' : ''}`
       : info.orelse ? `거짓이라 몸통을 건너뛰고 ${info.orelse[0]}번째 줄 쪽으로 가요.` : '거짓이라 몸통을 건너뛰어요.';
-  box.append(chips, node('p', '', (cur.cond ? '' : '함수를 부르는 조건이라 미리 계산하지 않고 결과만 보여 줘요. ') + say));
+  box.append(chips, node('p', '', (cur.cond ? '' : '미리 계산하면 실행이 달라질 수 있는 조건이라 결과만 보여 줘요. ') + say));
   box.hidden = false;
 }
 
@@ -190,7 +197,10 @@ function renderMarks() {
   });
   host.append(svg);
 }
-$('editor').addEventListener('scroll', () => { if (!$('stepPanel').hidden) show(k); });
+$('editor').addEventListener('scroll', () => {
+  if ($('stepPanel').hidden) return;
+  placeLineMark(k ? steps[k - 1] : null); renderMarks(); $('linkMark').hidden = true;
+});
 
 $('stepNext').onclick = () => show(k + 1);
 $('stepPrev').onclick = () => show(k - 1);

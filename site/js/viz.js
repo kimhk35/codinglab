@@ -5,14 +5,17 @@ const inRange = (r, L) => Boolean(r) && L >= r[0] && L <= r[1];
 /** k 화면까지 줄마다 실행된 횟수 { 줄: 횟수 } */
 export function lineCounts(steps, k) {
   const c = {};
-  for (let j = 0; j < Math.min(k, steps.length); j++) { const L = steps[j].line; if (L > 0) c[L] = (c[L] || 0) + 1; }
+  for (let j = 0; j < Math.min(k, steps.length); j++) { const L = steps[j].line; if (L > 0 && !steps[j].back) c[L] = (c[L] || 0) + 1; }
   return c;
 }
 
 // 반복 머리 줄을 몸통에서 되돌아와 다시 실행한 단계인가
 function isBack(steps, j, loop) {
-  const s = steps[j], p = steps[j - 1];
-  return j > 0 && s.line === loop.line && p.depth === s.depth && p.line > loop.line && p.line <= loop.end;
+  const s = steps[j];
+  if (s.back || s.line !== loop.line) return false;
+  let i = j - 1; while (i >= 0 && (steps[i].back || steps[i].depth > s.depth)) i--;
+  const p = steps[i];
+  return Boolean(p) && p.depth === s.depth && p.line > loop.line && p.line <= loop.end;
 }
 
 /** 반복마다 되돌아간 횟수 [{ from: 몸통 끝 줄, to: 머리 줄, n }] (0번은 뺌) */
@@ -34,7 +37,7 @@ export function loopIndex(steps, meta, k, loop) {
   let heads = 0;
   for (let j = last; j >= 0; j--) {
     const s = steps[j];
-    if (s.depth > depth) continue; // 반복 안에서 부른 함수 속
+    if (s.depth > depth || s.back) continue; // 반복 안에서 부른 함수 속, 돌아옴 단계
     if (s.depth < depth || !inRange([loop.line, loop.end], s.line)) break;
     if (s.line === loop.line) heads++;
   }
@@ -80,7 +83,7 @@ export function condTaken(steps, meta, j) {
   if (!info) return null;
   for (let i = j + 1; i < steps.length; i++) {
     const t = steps[i];
-    if (t.depth > s.depth) continue;
+    if (t.depth > s.depth || t.back) continue;
     if (t.depth < s.depth) return false;
     return inRange(info.body, t.line);
   }
@@ -90,8 +93,14 @@ export function condTaken(steps, meta, j) {
 /** k 화면까지 조건 때문에 건너뛴 줄(각 조건의 가장 최근 결과 기준) */
 export function skippedLines(steps, meta, k) {
   const latest = new Map();
+  const forget = (a, b) => { for (const L of [...latest.keys()]) if (L >= a && L <= b) latest.delete(L); };
   for (let j = 0; j < Math.min(k, steps.length); j++) {
-    const info = meta?.conds?.[steps[j].line];
+    if (steps[j].back) continue;
+    const L0 = steps[j].line;
+    // 반복 머리나 바깥 조건을 다시 지나면, 그 안쪽 조건의 지난 결정은 지운다
+    for (const loop of meta?.loops || []) if (loop.line === L0) forget(loop.line + 1, loop.end);
+    const info = meta?.conds?.[L0];
+    if (info) { if (info.body) forget(info.body[0], info.body[1]); if (info.orelse) forget(info.orelse[0], info.orelse[1]); }
     if (!info || info.kind === 'while') continue;
     const v = condTaken(steps, meta, j);
     if (v !== null) latest.set(steps[j].line, v);
