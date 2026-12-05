@@ -1,4 +1,4 @@
-import { drawArt } from './art.js';
+import { mountHero } from './hero.js';
 import { createPythonRunner } from './runtime/python.js';
 import { explainError } from './errors-ko.js';
 import { createProgress } from './progress.js';
@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
 
 const tracks = {
-  py: { name: 'Python', mark: 'Py', note: '간결한 문법으로 시작', color: '#2d71b3', course: py },
+  py: { name: 'Python', mark: 'Py', note: `처음 배우기 쉬운 언어 · ${py.lessons.length}개 실습`, color: '#2d71b3', course: py },
   r: { name: 'R', mark: 'R', note: '데이터와 기초 통계', color: '#387d67' },
   c: { name: 'C', mark: 'C', note: '자료형과 연산의 기초', color: '#845da6' },
   m: { name: 'MATLAB', mark: 'M', note: '수치 계산과 벡터 (코드 보기)', color: '#b85c23' }
@@ -21,6 +21,7 @@ let storage = null; try { storage = window.localStorage; } catch { /* 막힌 저
 const progress = createProgress(storage);
 let lang = 'py', course = py, idx = 0;
 const lesson = () => course.lessons[idx];
+let hero = null;
 
 function paintTracks() {
   const root = $('trackList'); root.replaceChildren();
@@ -181,6 +182,7 @@ function select(i) {
   paintRoute();
 }
 function paintRoute() {
+  hero?.refresh();
   renderRoute(course, progress, lesson().id, unitId => {
     openMap();
     document.querySelector(`#unitMap section[data-unit="${unitId}"]`)?.scrollIntoView({ block: 'start' });
@@ -212,7 +214,9 @@ $('importInput').onchange = async e => {
 document.querySelectorAll('dialog [data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
 
 paintTracks();
-drawArt($('art'));
 const last = course.lessons.findIndex(l => l.id === progress.getLast(lang));
 select(last >= 0 ? last : 0);
-$('startBtn').onclick = () => { $('work').scrollIntoView(); editor.focus({ preventScroll: true }); };
+hero = mountHero({ course, progress, lang, onPick(i) {
+  select(i);
+  if (lesson() === course.lessons[i]) { $('work').scrollIntoView(); editor.focus({ preventScroll: true }); }
+} });

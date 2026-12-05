@@ -12,11 +12,35 @@
 <header><div class="bar"><a class="brand" href="#top"><span class="brand-icon" aria-hidden="true">⌁</span>Coding Lab</a>
 <nav aria-label="주 메뉴"><a href="#work" class="current">실험실</a><button id="mapBtn">학습 지도</button><button id="checkBtn">확인 화면</button></nav></div></header>
 <main id="top">
-<section class="hero"><div class="hero-copy"><span class="eyebrow"><i></i> PROGRAMMING LAB</span><h1>Coding Lab</h1>
-<p>처음부터 차근차근, 진짜 코드를 실행하며 배워요.<br>단원을 따라가면 작은 프로그램을 스스로 만들 수 있어요.</p>
-<button class="hero-btn" id="startBtn"><span aria-hidden="true">▷</span> 실습 시작</button></div>
-<canvas id="art" width="720" height="420" aria-hidden="true"></canvas></section>
-<section class="tracks" aria-labelledby="choose"><div class="section-title"><h2 id="choose">언어 선택</h2><span class="minor">언어마다 6단원 과정</span></div><div id="trackList" class="track-list"></div></section>
+<section class="hero">
+<div class="hero-copy">
+<h1>코드가 한 줄씩<br>움직이는 걸 보며 배워요</h1>
+<p class="lead">처음 코딩을 배우는 사람을 위한 실습실이에요. 진짜 Python을 바로 실행하고, 변수 상자에 값이 쌓이는 모습을 눈으로 따라가요. 설치는 필요 없어요.</p>
+<div class="cta"><button class="hero-btn" id="startBtn">1단원부터 시작하기</button><a class="hero-sub" href="#course">과정 둘러보기</a></div>
+<div class="resume" id="resume" hidden>
+<span class="ring" id="resumeRing" aria-hidden="true"><span id="resumePct"></span></span>
+<span class="resume-text"><b>이어서 하기</b><span id="resumeWhere"></span><small id="resumeCount"></small></span>
+<button id="resumeBtn">계속 ▶</button>
+</div>
+</div>
+<figure class="demo" id="demo" aria-label="한 줄씩 보기 미리보기: 1부터 4까지 더하는 코드">
+<div class="demo-top"><span>합계.py · 한 줄씩 보기</span><span id="demoCount"></span></div>
+<div id="demoCode" class="demo-code" aria-hidden="true"></div>
+<p id="demoSay" class="demo-say" aria-live="off"></p>
+<div id="demoBoxes" class="demo-boxes" aria-hidden="true"></div>
+<div class="demo-foot"><span>실행 결과 <b id="demoOut"></b></span><button id="demoNext" type="button">다음 줄 ▶</button></div>
+</figure>
+</section>
+<section id="course" aria-labelledby="courseTitle"><div class="section-title"><h2 id="courseTitle">6단원으로 끝까지</h2><span class="minor">단원을 누르면 바로 시작해요</span></div>
+<p class="section-lead">단원마다 읽기 → 따라 하기 → 고치기 → 빈칸 → 직접 짜기 순서로, 스스로 하는 몫이 점점 커져요.</p>
+<div id="pathPreview" class="path-preview"></div></section>
+<section class="helps" aria-labelledby="helpTitle"><div class="section-title"><h2 id="helpTitle">막혔을 때 도와주는 것</h2></div>
+<div class="help-list">
+<div class="help"><div class="pic" aria-hidden="true"><span class="err">NameError</span><span class="to">→</span><span class="ko">모르는 이름이에요</span></div><h3>오류를 우리말로</h3><p>영어 오류 대신 몇 번째 줄에서 무엇이 잘못됐는지 쉬운 말로 알려 줘요.</p></div>
+<div class="help"><div class="pic" aria-hidden="true"><span class="hint">힌트 1</span><span class="hint">힌트 2</span><span class="hint ans">정답 보기</span></div><h3>힌트는 세 단계</h3><p>방향 → 거의 답 → 정답 순서로, 필요한 만큼만 열어 봐요.</p></div>
+<div class="help"><div class="pic" aria-hidden="true"><span class="ok">✓ 김밥 3000</span><span class="bad">✗ 합계 3000</span></div><h3>틀린 줄을 짚어 줘요</h3><p>기대한 출력과 내 출력을 줄마다 나란히 놓고 다른 줄을 표시해요.</p></div>
+</div></section>
+<section class="tracks" aria-labelledby="choose"><div class="section-title"><h2 id="choose">언어 고르기</h2><span class="minor">지금은 Python 과정이 열려 있어요</span></div><div id="trackList" class="track-list"></div></section>
 <section id="work"><div class="section-title work-title"><h2>실습 워크벤치</h2><button class="map-link" id="lessonBtn">학습 지도 <b aria-hidden="true">☷</b></button></div>
 <div id="route" class="route" aria-label="과정 길"></div>
 <div class="bench">

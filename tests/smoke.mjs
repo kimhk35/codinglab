@@ -30,14 +30,13 @@ async function open(opts = {}) {
 }
 
 // ---------- Task 1 ----------
-check('첫 화면: 오류 없음·그림·언어 카드 4개·Python 활성', async () => {
+check('첫 화면: 오류 없음·움직이는 미리보기·언어 카드 4개·Python 활성', async () => {
   const page = await open();
   await page.waitForTimeout(300);
-  const painted = await page.evaluate(() => {
-    const c = document.getElementById('art'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-    let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n;
-  });
-  assert(painted > 10000, '큐브 그림이 그려지지 않음: ' + painted);
+  const c1 = await page.textContent('#demoCount');
+  await page.waitForTimeout(1700);
+  const c2 = await page.textContent('#demoCount');
+  assert(c1 !== c2 && /\d+ \/ \d+/.test(c2), '대문 미리보기가 움직이지 않음: ' + c1 + ' / ' + c2);
   const cards = await page.$$eval('#trackList .track', els => els.map(e => ({ t: e.textContent, dis: e.disabled })));
   assert(cards.length === 4, '언어 카드 수: ' + cards.length);
   assert(cards[0].t.includes('Python') && !cards[0].dis, 'Python 카드가 활성이 아님');
@@ -256,6 +255,48 @@ check('정리: 대화창 이름 연결', async () => {
   const page = await open();
   const ok = await page.$$eval('dialog', ds => ds.every(d => { const id = d.getAttribute('aria-labelledby'); return id && document.getElementById(id); }));
   assert(ok, 'aria-labelledby 없음');
+  await page.context().close();
+});
+
+// ---------- 대문 ----------
+check('대문: 처음 온 사람은 1단원부터 시작', async () => {
+  const page = await open();
+  assert(await page.isHidden('#resume'), '진도가 없는데 이어서 하기가 보임');
+  assert((await page.textContent('#startBtn')).includes('1단원부터 시작하기'), '시작 단추: ' + await page.textContent('#startBtn'));
+  const st = await page.$$eval('#pathPreview .st', els => els.map(e => e.textContent));
+  assert(st.length === 7 && st[2].includes('조건') && st[6].includes('성적 처리기'), '과정 길: ' + st.join('|'));
+  await page.click('#pathPreview .st:nth-child(3)');
+  assert(await page.getAttribute('#guide', 'data-lesson') === 'py-u3-01', '단원 누르기: ' + await page.getAttribute('#guide', 'data-lesson'));
+  await page.context().close();
+});
+check('대문: 진도가 있으면 이어서 하기 카드', async () => {
+  const page = await open(); await ready(page);
+  await openLesson(page, 'py-u1-01');
+  await page.click('#runBtn');
+  await page.waitForFunction(() => document.getElementById('feedback').textContent.includes('완료'), null, { timeout: 30000 });
+  await openLesson(page, 'py-u2-03');
+  await page.reload({ waitUntil: 'load' });
+  assert(await page.isVisible('#resume'), '이어서 하기 카드 없음');
+  const t = await page.textContent('#resume');
+  assert(t.includes('%') && t.includes('2단원'), '카드 글: ' + t);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.click('#resumeBtn');
+  assert(await page.getAttribute('#guide', 'data-lesson') === 'py-u2-03', '이어서: ' + await page.getAttribute('#guide', 'data-lesson'));
+  await page.context().close();
+});
+check('대문: 움직임 줄이기 설정이면 미리보기가 멈춰 있음', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  const page = await ctx.newPage(); await page.goto(base, { waitUntil: 'load' });
+  const c1 = await page.textContent('#demoCount'); await page.waitForTimeout(1700);
+  assert(c1 === await page.textContent('#demoCount'), '저절로 움직임');
+  await page.click('#demoNext');
+  assert(c1 !== await page.textContent('#demoCount'), '다음 단추가 안 됨');
+  await ctx.close();
+});
+check('대문: 휴대폰 폭에서 가로 넘침 없음', async () => {
+  const page = await open({ viewport: { width: 390, height: 800 } });
+  const w = await page.evaluate(() => document.documentElement.scrollWidth);
+  assert(w <= 390, '가로 폭: ' + w);
   await page.context().close();
 });
 
