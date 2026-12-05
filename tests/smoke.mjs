@@ -762,6 +762,37 @@ check('과정: 확인 화면과 진도 내보내기·불러오기', async () => 
   await page.context().close();
 });
 
+// ---------- 계획서4 ①: 오프라인 저장 ----------
+async function controlled(page) {
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  if (!(await page.evaluate(() => Boolean(navigator.serviceWorker.controller)))) await page.reload();
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 15000 });
+}
+check('오프라인: 한 번 열고 실행하면 인터넷이 끊겨도 열리고 실행됨', async () => {
+  const page = await open(); await controlled(page); await ready(page);
+  let r = await runCode(page, 'print("연결됨")');
+  assert(r.out.trim() === '연결됨', '처음 실행: ' + r.out);
+  assert(/오프라인에서도 열림/.test(await page.textContent('#netBadge')) && await page.isVisible('#netBadge'), '저장됨 표시 없음');
+  await page.context().setOffline(true);
+  await page.reload({ waitUntil: 'load' }); await ready(page);
+  r = await runCode(page, 'print(6 * 7)');
+  assert(r.out.trim() === '42', '끊긴 뒤 실행: ' + r.out + ' / ' + r.fb);
+  assert((await page.textContent('#netBadge')).includes('● 오프라인'), '오프라인 표시 없음');
+  await page.context().close();
+});
+check('오프라인: 확인 화면에서 실행기를 모두 받아 둠', async () => {
+  const page = await open(); await controlled(page);
+  await page.click('#checkBtn');
+  const st = '#offlineBox .dl-row[data-lang="py"] .dl-st';
+  await page.waitForFunction(s => !/확인 중/.test(document.querySelector(s)?.textContent || '확인 중'), st);
+  await page.click('#dlAll');
+  await page.waitForFunction(s => document.querySelector(s).textContent.includes('✓ 받아 둠'), st, { timeout: 60000 });
+  assert(await page.isDisabled('#dlAll'), '다 받은 뒤에도 모두 받기 단추가 눌림');
+  const n = await page.evaluate(async () => (await (await caches.open('coding-lab-runtime-v1')).keys()).length);
+  assert(n >= 5, '저장된 실행기 파일 수: ' + n);
+  await page.context().close();
+});
+
 // ---------- 실행 ----------
 let failed = 0;
 for (const c of checks) {

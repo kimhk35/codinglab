@@ -1,3 +1,4 @@
+import { loadFailMessage } from '../offline.js';
 // 화면 쪽 Python 실행기 손잡이.
 // createPythonRunner({onProgress}) → { ready, run(code, stdin), trace(code, stdin), stop() }
 export function createPythonRunner({ onProgress = () => {} } = {}) {
@@ -16,7 +17,7 @@ export function createPythonRunner({ onProgress = () => {} } = {}) {
           p.resolve(data);
         }
       };
-      worker.onerror = e => { onProgress('실행기를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침하세요.'); fail(e); };
+      worker.onerror = e => { onProgress(loadFailMessage('Python')); fail(e); };
     });
     readyP.catch(() => {});
   }
@@ -28,7 +29,7 @@ export function createPythonRunner({ onProgress = () => {} } = {}) {
       const job = { resolve }; pending = job;
       readyP.then(
         () => { if (pending === job) worker.postMessage({ type, code, stdin }); },
-        () => { if (pending === job) { pending = null; resolve({ ok: false, stdout: '', error: '실행기를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침하세요.', steps: [], truncated: false }); } }
+        () => { if (pending === job) { pending = null; resolve({ ok: false, stdout: '', error: loadFailMessage('Python'), steps: [], truncated: false }); } }
       );
     });
   }

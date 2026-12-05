@@ -8,6 +8,7 @@ import py from './courses/py.js';
 import { openStepper, closeStepper } from './stepper.js';
 import { checkBlanks } from './grade.js';
 import { createTour, TUTORIAL } from './tour.js';
+import { registerOffline, renderOfflinePanel, loadFailMessage } from './offline.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -70,7 +71,7 @@ for (const [key, label, text] of SYMS) {
 
 // ---------- 실행 ----------
 const runner = createPythonRunner({ onProgress: msg => { if (msg) $('runLabel').textContent = '준비 중…'; } });
-const markReady = () => runner.ready.then(() => { $('runBtn').dataset.ready = '1'; $('runLabel').textContent = '코드 실행'; }, () => { $('runLabel').textContent = '불러오기 실패'; });
+const markReady = () => runner.ready.then(() => { $('runBtn').dataset.ready = '1'; $('runLabel').textContent = '코드 실행'; }, () => { $('runLabel').textContent = '불러오기 실패'; $('feedback').textContent = loadFailMessage('Python'); });
 markReady();
 
 let running = false, slowTimer = 0;
@@ -240,7 +241,7 @@ $('reset').onclick = () => {
 // ---------- 창 ----------
 const openMap = () => { renderMap(course, progress, lesson().id, i => { select(i); $('mapPanel').close(); goWork(); }); if (!$('mapPanel').open) $('mapPanel').showModal(); };
 $('mapBtn').onclick = openMap;
-const openCheck = () => { $('checkName').value = progress.load().name; renderCheck(courses, progress); $('importMsg').textContent = ''; if (!$('checkScreen').open) $('checkScreen').showModal(); };
+const openCheck = () => { $('checkName').value = progress.load().name; renderCheck(courses, progress); renderOfflinePanel($('offlineBox')); $('importMsg').textContent = ''; if (!$('checkScreen').open) $('checkScreen').showModal(); };
 $('checkBtn').onclick = openCheck;
 $('checkName').addEventListener('input', () => { progress.setName($('checkName').value.trim()); renderCheck(courses, progress); });
 $('exportBtn').onclick = () => {
@@ -256,6 +257,7 @@ $('importInput').onchange = async e => {
 };
 document.querySelectorAll('dialog [data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
 
+registerOffline();
 paintTracks();
 const last = course.lessons.findIndex(l => l.id === progress.getLast(lang));
 select(last >= 0 ? last : 0);
