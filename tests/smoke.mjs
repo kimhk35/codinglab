@@ -258,6 +258,44 @@ check('정리: 대화창 이름 연결', async () => {
   await page.context().close();
 });
 
+// ---------- 계획서3 Task 1: 추적기 2판 ----------
+check('추적2: if 조건 풀이와 else 범위', async () => {
+  const page = await open();
+  const r = await traceIn(page, 'score = 75\nif score >= 60:\n    print(1)\nelse:\n    print(2)');
+  const s = r.steps.find(x => x.line === 2);
+  assert(s?.cond?.sub === '75 >= 60' && s.cond.val === true, 'cond: ' + JSON.stringify(s?.cond));
+  const m = r.meta?.conds?.[2];
+  assert(m && m.kind === 'if' && JSON.stringify(m.body) === '[3,3]' && JSON.stringify(m.orelse) === '[5,5]', 'meta: ' + JSON.stringify(r.meta));
+  await page.context().close();
+});
+check('추적2: 함수 호출이 든 조건은 미리 계산하지 않음(입력을 두 번 안 읽음)', async () => {
+  const page = await open();
+  const r = await traceIn(page, 'if len([1]) > 0:\n    pass\nwhile input() != "q":\n    print("받음")', ['a', 'q']);
+  assert(r.meta.conds[1].pure === false && r.meta.conds[3].pure === false && r.meta.conds[3].kind === 'while', 'pure: ' + JSON.stringify(r.meta.conds));
+  assert(!r.steps.some(x => x.cond), 'cond 가 있음');
+  assert(r.stdout === '받음\n', '입력을 먹음: ' + JSON.stringify(r.stdout));
+  await page.context().close();
+});
+check('추적2: elif 사슬과 반복 정보·리스트 원소', async () => {
+  const page = await open();
+  const r = await traceIn(page, "x = 5\nif x > 3:\n    pass\nelif x > 1:\n    pass\nelse:\n    pass\ncart = ['a', 'a']\nfor it in cart:\n    pass");
+  assert(r.meta.conds[4]?.kind === 'elif' && JSON.stringify(r.meta.conds[2].orelse) === '[4,7]', 'elif: ' + JSON.stringify(r.meta.conds));
+  assert(JSON.stringify(r.meta.loops) === JSON.stringify([{ line: 9, end: 10, kind: 'for', target: 'it', iter: 'cart' }]), 'loops: ' + JSON.stringify(r.meta.loops));
+  const last = r.steps[r.steps.length - 1];
+  assert(JSON.stringify(last.globals.cart.items) === JSON.stringify(["'a'", "'a'"]), 'items: ' + JSON.stringify(last.globals.cart));
+  await page.context().close();
+});
+check('추적2: 재귀의 호출 쌓임과 돌려준 값', async () => {
+  const page = await open();
+  const r = await traceIn(page, 'def f(n):\n    if n == 0:\n        return 0\n    return f(n - 1)\nf(2)');
+  assert(r.steps.some(s => s.stack?.length === 4), '쌓임: ' + r.steps.map(s => s.stack?.length).join(','));
+  const top = r.steps.find(s => s.stack?.length === 4).stack;
+  assert(top[0].func === '<module>' && top[3].func === 'f' && top[3].vars.n.v === '0', 'stack: ' + JSON.stringify(top));
+  const rets = r.steps.flatMap(s => s.rets || []);
+  assert(rets.length === 3 && rets.every(x => x.func === 'f' && x.v === '0'), 'rets: ' + JSON.stringify(rets));
+  await page.context().close();
+});
+
 // ---------- 대문 ----------
 check('대문: 처음 온 사람은 1단원부터 시작', async () => {
   const page = await open();

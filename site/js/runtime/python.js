@@ -36,7 +36,7 @@ export function createPythonRunner({ onProgress = () => {} } = {}) {
   return {
     get ready() { return readyP; },
     run: (code, stdin = []) => send('run', code, stdin).then(d => ({ ok: d.ok, stdout: d.stdout, error: d.error })),
-    trace: (code, stdin = []) => send('trace', code, stdin).then(d => ({ ok: d.ok, stdout: d.stdout, error: d.error, steps: d.steps || [], truncated: Boolean(d.truncated) })),
+    trace: (code, stdin = []) => send('trace', code, stdin).then(d => ({ ok: d.ok, stdout: d.stdout, error: d.error, steps: d.steps || [], meta: d.meta || { conds: {}, loops: [] }, truncated: Boolean(d.truncated) })),
     stop() {
       worker.terminate();
       if (pending) { const p = pending; pending = null; p.resolve({ ok: false, stdout: '', error: 'KeyboardInterrupt', steps: [], truncated: false }); }
