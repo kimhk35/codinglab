@@ -374,6 +374,20 @@ check('호출 카드: 재귀는 카드 4장까지 쌓임', async () => {
   await page.context().close();
 });
 
+check('실행 횟수: 줄마다 ×n 과 되돌아간 화살표', async () => {
+  const page = await open(); await ready(page);
+  await startStep(page, SUM);
+  const total = Number((await page.textContent('#stepCount')).split('/')[1]);
+  await stepTo(page, total);
+  const counts = await page.$$eval('.countMark', els => Object.fromEntries(els.map(e => [e.dataset.line, e.textContent])));
+  assert(counts[2] === '×5' && counts[3] === '×4' && counts[1] === '×1', '횟수: ' + JSON.stringify(counts));
+  const labels = await page.$$eval('#loopArrows .loopLabel', els => els.map(e => e.textContent));
+  assert(labels.length === 1 && labels[0] === '4번 되돌아감', '화살표: ' + JSON.stringify(labels));
+  await stepTo(page, 3);
+  assert((await page.$$('#loopArrows .loopLabel')).length === 0, '첫 반복 중에 화살표');
+  await page.context().close();
+});
+
 // ---------- 대문 ----------
 check('대문: 처음 온 사람은 1단원부터 시작', async () => {
   const page = await open();

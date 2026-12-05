@@ -335,3 +335,9 @@ h2{font-size:21px}
 .ret-arrow{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
 .ret-row{display:flex;align-items:center;gap:8px;color:#8fd3b0;font-weight:700;font-size:14px}
 .ret-row:before{content:'';flex:0 0 46px;height:2px;background:#8fd3b0;clip-path:none;box-shadow:-4px 0 0 -1px #8fd3b0}
+.skipMark{padding-right:52px}
+.countMark{position:absolute;right:8px;display:flex;align-items:center}
+.countMark{font:11px/1.6 'IBM Plex Mono',Consolas,monospace;color:#1f3042;background:#e8eef4;border-radius:4px;padding:0 5px;height:auto!important;margin-top:4px}
+.countMark.warm{background:#ffd7ad}.countMark.hot{background:#ffc07c;font-weight:700}
+#loopArrows{position:absolute;left:0;top:0;overflow:visible}
+#loopArrows .loopLabel{font:12px 'Malgun Gothic',sans-serif;fill:#ffd7ad;paint-order:stroke;stroke:#182839;stroke-width:4px}

@@ -1,6 +1,6 @@
 // 한 줄씩 보기: 추적 기록(steps)을 앞뒤로 넘기며 지금 줄·변수 상자·출력을 보여 준다.
 import { describeStep } from './explain-step.js';
-import { skippedLines, condTaken, loopIndex } from './viz.js';
+import { skippedLines, condTaken, loopIndex, lineCounts, loopBacks } from './viz.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -73,7 +73,7 @@ function boxGroup(title, scope, prevScope, func, upto) {
       });
       if (val.n > val.items.length) row2.append(node('div', 'more', `… ${val.n - val.items.length}칸 더`));
       if (!val.n) row2.append(node('div', 'cell empty-list', '빈 리스트'));
-      box.append(tag, row2, h);
+      box.append(tag, row2);
     } else box.append(tag, node('div', 'val' + (val.t === '글자' || val.t === '리스트' ? ' long' : ''), val.v), node('small', 'type', val.t), h);
     row.append(box);
   }
@@ -161,6 +161,33 @@ function renderMarks() {
     m.style.top = top + 'px'; m.style.height = lh + 'px';
     host.append(m);
   }
+  // D. 줄마다 실행 횟수(×n)
+  const counts = lineCounts(steps, k);
+  for (const [L, n] of Object.entries(counts)) {
+    const { top, lh } = lineTop(Number(L));
+    const c = node('span', 'countMark' + (n >= 5 ? ' hot' : n >= 2 ? ' warm' : ''), '×' + n); c.dataset.line = L;
+    c.style.top = top + 'px'; c.style.height = lh + 'px';
+    host.append(c);
+  }
+  // D. 반복 몸통 끝에서 머리 줄로 되돌아간 화살표
+  const backs = loopBacks(steps, meta, k);
+  if (!backs.length) return;
+  const NS = 'http://www.w3.org/2000/svg', W = host.clientWidth, H = host.clientHeight;
+  const svg = document.createElementNS(NS, 'svg'); svg.id = 'loopArrows';
+  svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = '<defs><marker id="loopHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ffc07c"/></marker></defs>';
+  backs.forEach((b, i) => {
+    const a = lineTop(b.from), t = lineTop(b.to), x = W - 100 - i * 40;
+    const y1 = a.top + a.lh / 2, y2 = t.top + t.lh / 2, bend = 34;
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', `M ${x - 4} ${y1} C ${x + bend} ${y1}, ${x + bend} ${y2}, ${x + 2} ${y2}`);
+    p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#ffc07c'); p.setAttribute('stroke-width', '2.5'); p.setAttribute('marker-end', 'url(#loopHead)');
+    const label = document.createElementNS(NS, 'text');
+    label.setAttribute('class', 'loopLabel'); label.setAttribute('x', x - 10); label.setAttribute('y', (y1 + y2) / 2 + 4); label.setAttribute('text-anchor', 'end');
+    label.textContent = `${b.n}번 되돌아감`;
+    svg.append(p, label);
+  });
+  host.append(svg);
 }
 $('editor').addEventListener('scroll', () => { if (!$('stepPanel').hidden) show(k); });
 
