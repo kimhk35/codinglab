@@ -329,7 +329,11 @@ check('검토2#3: 추적 단계에 호출 깊이', async () => {
 
 // ---------- 최종 검토 수정 ----------
 check('검토#1: 불러오는 중 실행→중지→다시 실행', async () => {
-  const page = await open();
+  // 캐시 덕에 실행기가 너무 빨리 준비되면 '불러오는 중'이 안 생기므로, 첫 실행기 파일만 1.5초 늦춘다.
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  let slowed = false;
+  await ctx.route('**/pyodide.asm.wasm', async r => { if (!slowed) { slowed = true; await new Promise(z => setTimeout(z, 1500)); } r.continue(); });
+  const page = await ctx.newPage(); await page.goto(base, { waitUntil: 'load' });
   await page.fill('#editor', 'print(1)');
   await page.click('#runBtn');
   await page.click('#stopBtn');
@@ -471,7 +475,7 @@ let failed = 0;
 for (const c of checks) {
   if (only && !c.name.includes(only)) continue;
   try { await c.fn(); console.log('✔', c.name); }
-  catch (e) { failed++; console.log('✘', c.name, '\n   ', e.message.split('\n')[0]); }
+  catch (e) { failed++; console.log('✘', c.name, '\n   ', process.env.FULL ? e.message : e.message.split('\n')[0]); }
 }
 await browser.close();
 server?.close();
