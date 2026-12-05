@@ -7,3 +7,6 @@
 - Vercel 프로젝트 `codinglab`(팀 범위 `--scope kimhk35-7930`, `site/`에서 `vercel deploy`). 첫 배포가 기본 주소
   https://codinglab-omega.vercel.app 로 감(2026-12-05). 이후 `vercel deploy`=미리보기, `--prod`=기본 주소 갱신.
   codinglab.mathmckay.kr 연결(가비아 CNAME)은 아직 안 함.
+  `--prod`가 가끔 "Not authorized"로 실패함 — 로그인은 멀쩡하니 같은 명령을 한 번 더 하면 됨(2026-12-05).
+- 첫 화면(`#home`)과 실습 화면(`#work`)은 따로 된 화면. 사용법 연습은 `js/tour.js`(6단계, 본 적 있음 = localStorage `coding-lab-tour`).
+  smoke는 기본으로 연습을 본 상태에서 `#work`를 엶(`open({home, tour})`로 바꿈).
