@@ -1,15 +1,15 @@
 // 한 줄씩 보기: 추적 기록(steps)을 앞뒤로 넘기며 지금 줄·변수 상자·출력을 보여 준다.
 import { describeStep } from './explain-step.js';
-import { skippedLines, condTaken, loopIndex, lineCounts, loopBacks } from './viz.js';
+import { skippedLines, condTaken, loopIndex, lineCounts, loopBacks, outputSources, series } from './viz.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
 
-let steps = [], lines = [], k = 0, traceOk = true, meta = { conds: {}, loops: [] };
+let steps = [], lines = [], k = 0, traceOk = true, meta = { conds: {}, loops: [] }, graphVar = null;
 
 // 패널을 열고 기록을 보여 준다. trace: runner.trace 결과, code: 추적한 코드
 export function openStepper(trace, code) {
-  steps = trace.steps; lines = code.split('\n'); k = 0; traceOk = trace.ok; meta = trace.meta || { conds: {}, loops: [] };
+  steps = trace.steps; lines = code.split('\n'); k = 0; traceOk = trace.ok; meta = trace.meta || { conds: {}, loops: [] }; graphVar = null;
   $('stepSlider').max = String(steps.length);
   $('stepNote').textContent = trace.truncated ? '앞의 1000단계만 보여 줘요. 반복이 끝나지 않는지 살펴보세요.' : trace.ok ? '' : '오류가 난 곳까지 보여 줘요.';
   $('editor').readOnly = true;
@@ -19,7 +19,7 @@ export function openStepper(trace, code) {
 }
 
 export function closeStepper() {
-  $('stepPanel').hidden = true; $('lineMark').hidden = true; $('codeMarks').replaceChildren(); $('condEval').hidden = true;
+  $('stepPanel').hidden = true; $('lineMark').hidden = true; $('codeMarks').replaceChildren(); $('condEval').hidden = true; $('linkMark').hidden = true;
   $('editor').readOnly = false;
   document.querySelector('.console').hidden = false;
 }
@@ -120,7 +120,8 @@ function show(n) {
     for (const r of rets) ret.append(node('div', 'ret-row', `${r.func} 함수가 돌려준 값 ${r.v} → 부른 곳으로 돌아가요`));
     ret.hidden = false;
   } else ret.hidden = true;
-  $('stepOut').textContent = state && k > 0 ? state.out : '';
+  renderOut();
+  renderGraph(state);
   renderCond(cur);
   renderMarks();
 }
@@ -194,3 +195,53 @@ $('editor').addEventListener('scroll', () => { if (!$('stepPanel').hidden) show(
 $('stepNext').onclick = () => show(k + 1);
 $('stepPrev').onclick = () => show(k - 1);
 $('stepSlider').addEventListener('input', () => show(Number($('stepSlider').value)));
+
+// E. 실행 결과를 줄마다 나눠, 누르면 그 줄을 찍은 코드 줄을 짚어 준다.
+function renderOut() {
+  const out = $('stepOut'); out.replaceChildren(); $('linkMark').hidden = true;
+  if (k === 0 || !steps.length) return;
+  const idx = Math.min(k, steps.length - 1);
+  outputSources(steps.slice(0, idx + 1), meta).forEach(src => {
+    const d = node('div', 'outLine', src.text); d.tabIndex = 0;
+    const go = () => linkTo(src, d);
+    d.addEventListener('click', go); d.addEventListener('mouseenter', go); d.addEventListener('focus', go);
+    out.append(d);
+  });
+}
+function linkTo(src, el) {
+  document.querySelectorAll('#stepOut .outLine.on').forEach(x => x.classList.remove('on'));
+  el.classList.add('on');
+  const m = $('linkMark'), { top, lh } = lineTop(src.line);
+  m.style.top = top + 'px'; m.style.height = lh + 'px'; m.dataset.line = String(src.line); m.hidden = false;
+  const say = $('stepSay'); say.replaceChildren();
+  say.append('결과의 「', node('b', '', src.text || '빈 줄'), `」 줄은 ${src.line}번째 줄이 찍었어요${src.iter !== null && src.iter !== undefined ? ` (${src.iter + 1}번째 반복)` : ''}.`);
+}
+
+// F. 숫자 변수의 값 변화 꺾은선. 기본은 가장 많이 바뀐 변수, 상자 이름표를 누르면 그 변수.
+function renderGraph(state) {
+  const wrap = $('graphWrap'), svg = $('valueGraph');
+  if (k === 0 || !state) { wrap.hidden = true; return; }
+  const idx = Math.min(k, steps.length - 1);
+  const names = [...new Set([...Object.keys(state.globals || {}), ...Object.keys(state.locals || {})])];
+  const all = names.map(n => ({ n, pts: series(steps, n, idx) }));
+  const chosen = all.find(x => x.n === graphVar && x.pts.length >= 2) || all.filter(x => x.pts.length >= 3).sort((a, b) => b.pts.length - a.pts.length)[0];
+  if (!chosen) { wrap.hidden = true; return; }
+  const pts = chosen.pts.slice(-30), vs = pts.map(p => p.v);
+  const lo = Math.min(...vs), hi = Math.max(...vs), span = hi - lo || 1;
+  const X = i => 30 + (pts.length === 1 ? 0 : i * (430 / (pts.length - 1))), Y = v => 120 - ((v - lo) / span) * 95;
+  const NS = 'http://www.w3.org/2000/svg', mk = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const [a, v] of Object.entries(attrs)) e.setAttribute(a, v); if (text !== undefined) e.textContent = text; return e; };
+  svg.replaceChildren(mk('line', { x1: 20, y1: 132, x2: 470, y2: 132, stroke: '#4a6177' }),
+    mk('polyline', { points: pts.map((p, i) => X(i) + ',' + Y(p.v)).join(' '), fill: 'none', stroke: '#8fd3b0', 'stroke-width': 3 }));
+  pts.forEach((p, i) => {
+    const c = mk('circle', { cx: X(i), cy: Y(p.v), r: 5, fill: i === pts.length - 1 ? '#ffc07c' : '#8fd3b0', class: 'pt' }); c.dataset.v = String(p.v);
+    svg.append(c);
+    if (pts.length <= 12 || i === pts.length - 1 || i === 0) svg.append(mk('text', { x: X(i), y: Y(p.v) - 10, 'text-anchor': 'middle', class: 'gv' }, String(p.v)));
+  });
+  svg.setAttribute('aria-label', `${chosen.n}의 값 변화: ${vs.join(', ')}`);
+  $('graphName').textContent = `— ${chosen.n}${chosen.pts.length > 30 ? ' (최근 30번)' : ''}`;
+  wrap.hidden = false;
+}
+$('varBoxes').addEventListener('click', e => {
+  const tag = e.target.closest('.tag'); if (!tag) return;
+  graphVar = tag.closest('.box').dataset.name; show(k);
+});

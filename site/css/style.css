@@ -341,3 +341,11 @@ h2{font-size:21px}
 .countMark.warm{background:#ffd7ad}.countMark.hot{background:#ffc07c;font-weight:700}
 #loopArrows{position:absolute;left:0;top:0;overflow:visible}
 #loopArrows .loopLabel{font:12px 'Malgun Gothic',sans-serif;fill:#ffd7ad;paint-order:stroke;stroke:#182839;stroke-width:4px}
+#stepOut .outLine{min-height:1.6em;border-radius:5px;padding:0 6px;margin:0 -6px;cursor:pointer}
+#stepOut .outLine:hover,#stepOut .outLine.on,#stepOut .outLine:focus-visible{background:#3a3420;outline:none}
+.out-tip{font-weight:400;color:#6f859a;font-size:12px;margin-left:6px}
+#linkMark{position:absolute;left:0;right:0;border:2px dashed #8fd3b0;border-radius:4px;pointer-events:none;z-index:2}
+#graphWrap svg{width:100%;max-width:520px;height:auto;display:block;background:#14283a;border-radius:9px;margin-bottom:6px}
+#valueGraph .gv{font:12px Consolas,monospace;fill:#cfe0ec}
+#graphName{color:#ffd7ad}
+.box .tag{cursor:pointer}

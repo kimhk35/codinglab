@@ -388,6 +388,37 @@ check('실행 횟수: 줄마다 ×n 과 되돌아간 화살표', async () => {
   await page.context().close();
 });
 
+check('출력 잇기: 결과 줄을 누르면 찍은 코드 줄과 반복 번호', async () => {
+  const page = await open(); await ready(page);
+  await startStep(page, 'for i in range(3):\n    print("반복", i)\nprint("끝")');
+  const total = Number((await page.textContent('#stepCount')).split('/')[1]);
+  await stepTo(page, total);
+  const outs = await page.$$eval('#stepOut .outLine', els => els.map(e => e.textContent));
+  assert(outs.join('|') === '반복 0|반복 1|반복 2|끝', '출력 줄: ' + outs.join('|'));
+  await page.click('#stepOut .outLine:nth-child(2)');
+  assert(await page.isVisible('#linkMark') && await page.getAttribute('#linkMark', 'data-line') === '2', 'linkMark: ' + await page.getAttribute('#linkMark', 'data-line'));
+  const say = await page.textContent('#stepSay');
+  assert(say.includes('2번째 줄') && say.includes('2번째 반복'), '설명: ' + say);
+  await page.click('#stepOut .outLine:nth-child(4)');
+  assert(await page.getAttribute('#linkMark', 'data-line') === '3' && !(await page.textContent('#stepSay')).includes('반복)'), '끝 줄');
+  await page.context().close();
+});
+check('값 그래프: 가장 많이 바뀐 변수의 꺾은선', async () => {
+  const page = await open(); await ready(page);
+  await startStep(page, SUM);
+  const total = Number((await page.textContent('#stepCount')).split('/')[1]);
+  await stepTo(page, total);
+  assert(await page.isVisible('#valueGraph'), '그래프 없음');
+  const pts = await page.$$eval('#valueGraph .pt', els => els.map(e => e.dataset.v));
+  assert(pts.join() === '0,1,3,6,10', '점: ' + pts.join());
+  assert((await page.textContent('#graphName')).includes('total'), '이름: ' + await page.textContent('#graphName'));
+  await page.click('#varBoxes .box[data-name="i"] .tag');
+  assert((await page.textContent('#graphName')).includes('i') && (await page.$$eval('#valueGraph .pt', els => els.map(e => e.dataset.v))).join() === '1,2,3,4', '변수 바꾸기');
+  await stepTo(page, 1);
+  assert(await page.isHidden('#graphWrap'), '처음에도 그래프');
+  await page.context().close();
+});
+
 // ---------- 대문 ----------
 check('대문: 처음 온 사람은 1단원부터 시작', async () => {
   const page = await open();
