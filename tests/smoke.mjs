@@ -296,6 +296,40 @@ check('추적2: 재귀의 호출 쌓임과 돌려준 값', async () => {
   await page.context().close();
 });
 
+// ---------- 계획서3 Task 3~8: 시각화 2차 ----------
+async function stepTo(page, n) {
+  await page.evaluate(n => { const s = document.getElementById('stepSlider'); s.value = String(n); s.dispatchEvent(new Event('input')); }, n);
+}
+const skipped = page => page.$$eval('.skipMark', els => els.map(e => Number(e.dataset.line)).sort((a, b) => a - b));
+const IFELSE = s => `score = ${s}\nif score >= 60:\n    print("통과")\nelse:\n    print("재도전")`;
+check('조건 풀이: 참이면 칩 3개와 else 쪽 건너뜀', async () => {
+  const page = await open(); await ready(page);
+  await startStep(page, IFELSE(75)); await stepTo(page, 2);
+  const t = await page.textContent('#condEval');
+  assert(await page.isVisible('#condEval') && t.includes('score >= 60') && t.includes('75 >= 60') && t.includes('참'), '풀이: ' + t);
+  assert(JSON.stringify(await skipped(page)) === '[4,5]', '건너뜀: ' + JSON.stringify(await skipped(page)));
+  await stepTo(page, 1);
+  assert(await page.isHidden('#condEval') && (await skipped(page)).length === 0, '조건 줄 전에도 보임');
+  await page.context().close();
+});
+check('조건 풀이: 거짓이면 if 몸통 건너뜀', async () => {
+  const page = await open(); await ready(page);
+  await startStep(page, IFELSE(45)); await stepTo(page, 2);
+  assert((await page.textContent('#condEval')).includes('거짓'), '거짓 없음');
+  assert(JSON.stringify(await skipped(page)) === '[3]', '건너뜀: ' + JSON.stringify(await skipped(page)));
+  await page.context().close();
+});
+check('조건 풀이: elif 사슬·함수 든 조건', async () => {
+  const page = await open(); await ready(page);
+  await startStep(page, 'x = 5\nif x > 3:\n    print(1)\nelif x > 1:\n    print(2)\nelse:\n    print(3)'); await stepTo(page, 2);
+  assert(JSON.stringify(await skipped(page)) === '[4,5,6,7]', 'elif 건너뜀: ' + JSON.stringify(await skipped(page)));
+  await page.click('#stepExit');
+  await startStep(page, 'w = input()\nif len(w) > 2:\n    print("길어요")', 'abcd'); await stepTo(page, 2);
+  const t = await page.textContent('#condEval');
+  assert(t.includes('len(w) > 2') && t.includes('참') && !t.includes('4 > 2'), '함수 든 조건: ' + t);
+  await page.context().close();
+});
+
 // ---------- 대문 ----------
 check('대문: 처음 온 사람은 1단원부터 시작', async () => {
   const page = await open();

@@ -1,14 +1,15 @@
 // 한 줄씩 보기: 추적 기록(steps)을 앞뒤로 넘기며 지금 줄·변수 상자·출력을 보여 준다.
 import { describeStep } from './explain-step.js';
+import { skippedLines, condTaken } from './viz.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
 
-let steps = [], lines = [], k = 0, traceOk = true;
+let steps = [], lines = [], k = 0, traceOk = true, meta = { conds: {}, loops: [] };
 
 // 패널을 열고 기록을 보여 준다. trace: runner.trace 결과, code: 추적한 코드
 export function openStepper(trace, code) {
-  steps = trace.steps; lines = code.split('\n'); k = 0; traceOk = trace.ok;
+  steps = trace.steps; lines = code.split('\n'); k = 0; traceOk = trace.ok; meta = trace.meta || { conds: {}, loops: [] };
   $('stepSlider').max = String(steps.length);
   $('stepNote').textContent = trace.truncated ? '앞의 1000단계만 보여 줘요. 반복이 끝나지 않는지 살펴보세요.' : trace.ok ? '' : '오류가 난 곳까지 보여 줘요.';
   $('editor').readOnly = true;
@@ -18,7 +19,7 @@ export function openStepper(trace, code) {
 }
 
 export function closeStepper() {
-  $('stepPanel').hidden = true; $('lineMark').hidden = true;
+  $('stepPanel').hidden = true; $('lineMark').hidden = true; $('codeMarks').replaceChildren(); $('condEval').hidden = true;
   $('editor').readOnly = false;
   document.querySelector('.console').hidden = false;
 }
@@ -78,7 +79,48 @@ function show(n) {
     if (state.locals) boxes.append(boxGroup(`${state.func} 안의 상자`, state.locals, cur.func === state.func ? cur.locals : {}, state.func, Math.min(k, steps.length - 1)));
   } else boxes.append(node('span', 'empty', '아직 만든 상자가 없어요.'));
   $('stepOut').textContent = state && k > 0 ? state.out : '';
+  renderCond(cur);
+  renderMarks();
 }
+
+// 편집기 줄 위치(px). 스크롤을 반영한다.
+function lineTop(L) {
+  const ed = $('editor'), lh = parseFloat(getComputedStyle(ed).lineHeight);
+  return { top: ed.offsetTop + (L - 1) * lh - ed.scrollTop, lh };
+}
+
+// A. 조건식 풀이: 방금 실행한 줄이 if·elif·while 이면 칩으로 풀어 보여 준다.
+function renderCond(cur) {
+  const box = $('condEval'), info = cur && meta.conds[cur.line];
+  box.replaceChildren();
+  const val = info ? (cur.cond ? cur.cond.val : condTaken(steps, meta, k - 1)) : null;
+  if (!info || val === null || val === undefined) { box.hidden = true; return; }
+  const chips = node('div', 'chips');
+  const arrow = () => node('span', 'arrow', '→');
+  chips.append(node('code', 'chip', info.src));
+  if (cur.cond && cur.cond.sub !== info.src) chips.append(arrow(), node('code', 'chip', cur.cond.sub));
+  chips.append(arrow(), node('span', 'chip ' + (val ? 't' : 'f'), val ? '참 (True)' : '거짓 (False)'));
+  const say = info.kind === 'while'
+    ? (val ? '참이라 반복 몸통을 실행해요.' : '거짓이라 반복을 끝내고 다음으로 가요.')
+    : val ? `참이라 ${info.body[0]}번째 줄로 가요.${info.orelse ? ' 다른 쪽은 건너뛰어요.' : ''}`
+      : info.orelse ? `거짓이라 몸통을 건너뛰고 ${info.orelse[0]}번째 줄 쪽으로 가요.` : '거짓이라 몸통을 건너뛰어요.';
+  box.append(chips, node('p', '', (cur.cond ? '' : '함수를 부르는 조건이라 미리 계산하지 않고 결과만 보여 줘요. ') + say));
+  box.hidden = false;
+}
+
+// 편집기 위의 표시들(건너뛴 줄 등)
+function renderMarks() {
+  const host = $('codeMarks'); host.replaceChildren();
+  if ($('stepPanel').hidden) return;
+  for (const L of skippedLines(steps, meta, k)) {
+    if (!(lines[L - 1] || '').trim()) continue;
+    const { top, lh } = lineTop(L);
+    const m = node('div', 'skipMark', '건너뜀'); m.dataset.line = String(L);
+    m.style.top = top + 'px'; m.style.height = lh + 'px';
+    host.append(m);
+  }
+}
+$('editor').addEventListener('scroll', () => { if (!$('stepPanel').hidden) show(k); });
 
 $('stepNext').onclick = () => show(k + 1);
 $('stepPrev').onclick = () => show(k - 1);

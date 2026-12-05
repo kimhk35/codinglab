@@ -308,3 +308,14 @@ h2{font-size:21px}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr);padding:26px 22px}.path-preview{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px}.path-preview .st:nth-child(4):before{right:50%}.path-preview .st:nth-child(5):before{left:50%}.help-list{grid-template-columns:1fr}.help+.help{border-left:0;border-top:1px solid #d6dfe5}}
 @media(max-width:520px){.hero{padding:22px 16px;margin-top:16px}.hero .lead{font-size:15px}.path-preview{grid-template-columns:repeat(2,minmax(0,1fr))}.path-preview .st:before{display:none}.dval{width:80px}.demo-code{font-size:13.5px}}
 @media(prefers-reduced-motion:reduce){.dval{transition:none}}
+
+/* ---------- 시각화 2차 ---------- */
+#codeMarks{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.skipMark{position:absolute;left:48px;right:0;background:#182839b8;color:#9fb2c4;font-size:12px;padding-right:12px;display:flex;align-items:center;justify-content:flex-end}
+.cond-eval{background:#0f1d2a;border-radius:9px;padding:10px 14px;color:#e0eaf1}
+.cond-eval .chips{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cond-eval .chip{border-radius:6px;padding:1px 9px;background:#24384c;font:14px 'IBM Plex Mono',Consolas,monospace}
+.cond-eval .chip.t{background:#1f4a37;color:#bff0d6;font-family:inherit;font-weight:700}
+.cond-eval .chip.f{background:#4b2522;color:#ffc9c0;font-family:inherit;font-weight:700}
+.cond-eval .arrow{color:#ffc07c}
+.cond-eval p{margin:6px 0 0;font-size:14px;color:#cfe0ec}
