@@ -19,28 +19,33 @@ const checks = [];
 const check = (name, fn) => checks.push({ name, fn });
 const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
 
+// 사용법 연습을 이미 본 사람으로 만든다(시험마다 연습 안내가 가리지 않게)
+const seenTour = ctx => ctx.addInitScript(() => { try { localStorage.setItem('coding-lab-tour', '1'); } catch { /* 무시 */ } });
+const WORK = () => base.replace(/#.*$/, '') + '#work';
+// opts.home: 첫 화면으로 연다(기본은 실습 화면) · opts.tour: 연습 안내를 아직 안 본 사람
 async function open(opts = {}) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, acceptDownloads: true });
+  if (!opts.tour) await seenTour(ctx);
   const page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', e => page.errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') page.errors.push(m.text()); });
-  await page.goto(base, { waitUntil: 'load' });
+  await page.goto(opts.home ? base : WORK(), { waitUntil: 'load' });
   return page;
 }
 
 // ---------- Task 1 ----------
-check('첫 화면: 오류 없음·움직이는 미리보기·언어 카드 4개·Python 활성', async () => {
-  const page = await open();
+check('첫 화면: 오류 없음·움직이는 미리보기·언어 메뉴 4개·Python 활성', async () => {
+  const page = await open({ home: true });
   await page.waitForTimeout(300);
   const c1 = await page.textContent('#demoCount');
   await page.waitForTimeout(1700);
   const c2 = await page.textContent('#demoCount');
   assert(c1 !== c2 && /\d+ \/ \d+/.test(c2), '대문 미리보기가 움직이지 않음: ' + c1 + ' / ' + c2);
-  const cards = await page.$$eval('#trackList .track', els => els.map(e => ({ t: e.textContent, dis: e.disabled })));
-  assert(cards.length === 4, '언어 카드 수: ' + cards.length);
-  assert(cards[0].t.includes('Python') && !cards[0].dis, 'Python 카드가 활성이 아님');
-  assert(cards.slice(1).every(c => c.t.includes('준비 중')), '나머지 카드에 준비 중 표시 없음');
+  const cards = await page.$$eval('#langSel option', els => els.map(e => ({ t: e.textContent, dis: e.disabled })));
+  assert(cards.length === 4, '언어 수: ' + cards.length);
+  assert(cards[0].t.includes('Python') && !cards[0].dis, 'Python 이 활성이 아님');
+  assert(cards.slice(1).every(c => c.t.includes('준비 중') && c.dis), '나머지에 준비 중 표시 없음');
   assert(page.errors.length === 0, '콘솔 오류: ' + page.errors.join(' | '));
   await page.context().close();
 });
@@ -483,33 +488,94 @@ check('검토3#5: 한 줄씩 보기 중에도 편집기를 스크롤할 수 있�
 
 // ---------- 대문 ----------
 check('대문: 처음 온 사람은 1단원부터 시작', async () => {
-  const page = await open();
-  assert(await page.isHidden('#resume'), '진도가 없는데 이어서 하기가 보임');
+  const page = await open({ home: true });
   assert((await page.textContent('#startBtn')).includes('1단원부터 시작하기'), '시작 단추: ' + await page.textContent('#startBtn'));
-  const st = await page.$$eval('#pathPreview .st', els => els.map(e => e.textContent));
-  assert(st.length === 7 && st[2].includes('조건') && st[6].includes('성적 처리기'), '과정 길: ' + st.join('|'));
-  await page.click('#pathPreview .st:nth-child(3)');
+  assert(await page.isHidden('#restartLink'), '진도가 없는데 처음부터 하기가 보임');
+  const st = await page.$$eval('#homeProg .seg', els => els.map(e => e.getAttribute('aria-label')));
+  assert(st.length === 7 && st[2].includes('조건') && st[6].includes('성적 처리기'), '진도 막대: ' + st.join('|'));
+  await page.click('#homeProg .seg:nth-child(3)');
   assert(await page.getAttribute('#guide', 'data-lesson') === 'py-u3-01', '단원 누르기: ' + await page.getAttribute('#guide', 'data-lesson'));
+  assert(await page.isVisible('#guide') && await page.isHidden('#demo'), '실습 화면으로 안 바뀜');
   await page.context().close();
 });
-check('대문: 진도가 있으면 이어서 하기 카드', async () => {
+check('대문: 진도가 있으면 시작 단추가 이어서 하기', async () => {
   const page = await open(); await ready(page);
   await openLesson(page, 'py-u1-01');
   await page.click('#runBtn');
   await page.waitForFunction(() => document.getElementById('feedback').textContent.includes('완료'), null, { timeout: 30000 });
   await openLesson(page, 'py-u2-03');
-  await page.reload({ waitUntil: 'load' });
-  assert(await page.isVisible('#resume'), '이어서 하기 카드 없음');
-  const t = await page.textContent('#resume');
-  assert(t.includes('%') && t.includes('2단원'), '카드 글: ' + t);
-  await page.evaluate(() => scrollTo(0, 0));
-  await page.click('#resumeBtn');
+  await page.goto(base, { waitUntil: 'load' });
+  const t = await page.textContent('#startBtn');
+  assert(t.includes('이어서 하기') && t.includes('2단원'), '시작 단추 글: ' + t);
+  assert((await page.textContent('#homeProg')).includes('1개'), '진도 글: ' + await page.textContent('#homeProg'));
+  assert(await page.isVisible('#restartLink'), '처음부터 하기 없음');
+  await page.click('#startBtn');
   assert(await page.getAttribute('#guide', 'data-lesson') === 'py-u2-03', '이어서: ' + await page.getAttribute('#guide', 'data-lesson'));
+  await page.context().close();
+});
+check('대문2: 첫 화면은 스크롤 없는 한 화면, 실습 화면과 오갈 수 있음', async () => {
+  const page = await open({ home: true });
+  const h = await page.evaluate(() => document.documentElement.scrollHeight);
+  assert(h <= 900, '첫 화면 높이: ' + h);
+  for (const sel of ['#guide', '#editor', '#trackList', '.helps', '#pathPreview']) assert(await page.isHidden(sel), sel + ' 가 첫 화면에 보임');
+  await page.click('#startBtn');
+  assert(await page.isVisible('#editor') && await page.isHidden('#demo'), '실습 화면으로 안 바뀜');
+  assert(await page.evaluate(() => location.hash) === '#work', '주소: ' + await page.evaluate(() => location.hash));
+  await page.click('#homeLink');
+  assert(await page.isVisible('#demo') && await page.isHidden('#editor'), '첫 화면으로 안 돌아옴');
+  await page.goBack();
+  assert(await page.isVisible('#editor'), '뒤로 가기로 실습 화면이 안 열림');
+  await page.context().close();
+});
+
+// ---------- 사용법 연습(튜토리얼) ----------
+const coachReady = page => page.waitForFunction(() => !document.getElementById('coachNext').disabled, null, { timeout: 60000 });
+check('연습: 처음 온 사람은 실습 화면에서 연습을 물어보고, 6단계를 끝까지', async () => {
+  const page = await open({ home: true, tour: true });
+  assert(await page.isHidden('#tourWelcome'), '첫 화면에서 바로 물어봄');
+  await page.click('#startBtn');
+  assert(await page.isVisible('#tourWelcome'), '연습을 묻지 않음');
+  await page.click('#tourYes');
+  assert(await page.isVisible('#coach') && (await page.textContent('#coach')).includes('1 / 6'), '1단계: ' + await page.textContent('#coach'));
+  assert(await page.getAttribute('#guide', 'data-lesson') === 'tutorial', '연습 코드가 안 열림');
+  await page.click('#coachNext');
+  assert(await page.isDisabled('#coachNext'), '코드를 안 고쳤는데 다음이 눌림');
+  await page.fill('#editor', 'a = 20\nb = 10\nprint(a + b)');
+  await coachReady(page); await page.click('#coachNext');
+  await ready(page); await page.click('#runBtn');
+  await coachReady(page); await page.click('#coachNext');
+  assert((await page.textContent('#out')).includes('30'), '결과: ' + await page.textContent('#out'));
+  await page.click('#coachNext');
+  await page.click('#stepBtn');
+  await coachReady(page); await page.click('#coachNext');
+  await page.click('#hintNext');
+  await coachReady(page);
+  assert((await page.textContent('#coachNext')).includes('끝내기'), '마지막 단추: ' + await page.textContent('#coachNext'));
+  await page.click('#coachNext');
+  assert(await page.isHidden('#coach'), '연습 안내가 안 닫힘');
+  assert(await page.getAttribute('#guide', 'data-lesson') === 'py-u1-01', '연습 뒤 1단원으로 안 감');
+  const st = await page.evaluate(() => [localStorage.getItem('coding-lab-tour'), localStorage.getItem('coding-lab-v2') || ''].join('|'));
+  assert(st.startsWith('1|') && !st.includes('tutorial'), '저장: ' + st);
+  await page.reload({ waitUntil: 'load' });
+  assert(await page.isHidden('#tourWelcome'), '두 번째에도 물어봄');
+  assert(page.errors.length === 0, '콘솔 오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('연습: 건너뛰기·그만 보기, ? 사용법으로 다시 보기', async () => {
+  const page = await open({ home: true, tour: true });
+  await page.click('#startBtn'); await page.click('#tourNo');
+  assert(await page.isHidden('#coach') && await page.evaluate(() => localStorage.getItem('coding-lab-tour')) === '1', '건너뛰기가 저장 안 됨');
+  await page.fill('#editor', 'print("내 코드")');
+  await page.click('#helpBtn');
+  assert(await page.isVisible('#coach') && await page.getAttribute('#guide', 'data-lesson') === 'tutorial', '? 사용법으로 안 열림');
+  await page.click('#coachSkip');
+  assert(await page.isHidden('#coach') && await page.getAttribute('#guide', 'data-lesson') === 'py-u1-01', '그만 보기 뒤 원래 실습으로 안 감');
+  assert((await page.inputValue('#editor')).includes('내 코드'), '내 코드가 사라짐');
   await page.context().close();
 });
 check('대문: 움직임 줄이기 설정이면 미리보기가 멈춰 있음', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
-  const page = await ctx.newPage(); await page.goto(base, { waitUntil: 'load' });
+  await seenTour(ctx); const page = await ctx.newPage(); await page.goto(base, { waitUntil: 'load' });
   const c1 = await page.textContent('#demoCount'); await page.waitForTimeout(1700);
   assert(c1 === await page.textContent('#demoCount'), '저절로 움직임');
   await page.click('#demoNext');
@@ -517,9 +583,12 @@ check('대문: 움직임 줄이기 설정이면 미리보기가 멈춰 있음', 
   await ctx.close();
 });
 check('대문: 휴대폰 폭에서 가로 넘침 없음', async () => {
-  const page = await open({ viewport: { width: 390, height: 800 } });
+  const page = await open({ home: true, viewport: { width: 390, height: 800 } });
   const w = await page.evaluate(() => document.documentElement.scrollWidth);
   assert(w <= 390, '가로 폭: ' + w);
+  await page.click('#helpBtn');
+  const box = await page.$eval('#coach', e => { const r = e.getBoundingClientRect(); return [r.left, r.right]; });
+  assert(box[0] >= 0 && box[1] <= 390, '휴대폰에서 안내 상자가 화면 밖: ' + box);
   await page.context().close();
 });
 
@@ -556,7 +625,7 @@ check('검토#1: 불러오는 중 실행→중지→다시 실행', async () => 
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   let slowed = false;
   await ctx.route('**/pyodide.asm.wasm', async r => { if (!slowed) { slowed = true; await new Promise(z => setTimeout(z, 1500)); } r.continue(); });
-  const page = await ctx.newPage(); await page.goto(base, { waitUntil: 'load' });
+  await seenTour(ctx); const page = await ctx.newPage(); await page.goto(WORK(), { waitUntil: 'load' });
   await page.fill('#editor', 'print(1)');
   await page.click('#runBtn');
   await page.click('#stopBtn');

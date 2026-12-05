@@ -7,6 +7,7 @@ import { renderGuide, gradeLesson, renderDiff, renderMap, renderCheck, renderRou
 import py from './courses/py.js';
 import { openStepper, closeStepper } from './stepper.js';
 import { checkBlanks } from './grade.js';
+import { createTour, TUTORIAL } from './tour.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -20,29 +21,37 @@ const tracks = {
 const courses = Object.values(tracks).map(t => t.course).filter(Boolean);
 let storage = null; try { storage = window.localStorage; } catch { /* 막힌 저장소 */ }
 const progress = createProgress(storage);
-let lang = 'py', course = py, idx = 0;
-const lesson = () => course.lessons[idx];
+let lang = 'py', course = py, idx = 0, touring = false;
+const lesson = () => touring ? TUTORIAL : course.lessons[idx];
 let hero = null;
 
+// 위쪽 언어 메뉴: 열린 과정만 고를 수 있다
 function paintTracks() {
-  const root = $('trackList'); root.replaceChildren();
-  for (const [id, t] of Object.entries(tracks)) {
-    const b = node('button', 'track'); b.setAttribute('aria-pressed', String(id === lang));
-    b.style.setProperty('--ink', t.color); b.style.setProperty('--tint', t.color + '19');
-    const mk = node('span', 'lang-mark', t.mark); mk.setAttribute('aria-hidden', 'true');
-    const info = node('span'); info.append(node('strong', '', t.name), node('small', '', t.course ? t.note : '준비 중'));
-    b.append(mk, info); if (id === lang) b.append(node('i', 'sel'));
-    b.disabled = !t.course;
-    root.append(b);
-  }
+  $('langSel').replaceChildren(...Object.entries(tracks).map(([id, t]) => {
+    const o = node('option', '', t.course ? t.name : `${t.name} (준비 중)`); o.value = id; o.disabled = !t.course; o.selected = id === lang;
+    return o;
+  }));
 }
+
+// ---------- 화면 바꾸기: 첫 화면 ↔ 실습 화면(#work) ----------
+function setView() {
+  const work = location.hash === '#work';
+  document.body.classList.toggle('view-work', work);
+  document.body.classList.toggle('view-home', !work);
+  if (work && tour && !course.lessons.some(l => progress.isDone(lang, l.id))) tour.ask();
+}
+function goWork() { if (location.hash !== '#work') history.pushState(null, '', '#work'); setView(); scrollTo(0, 0); }
+function goHome() { if (location.hash) history.pushState(null, '', location.pathname + location.search); setView(); scrollTo(0, 0); }
+addEventListener('popstate', setView);
+addEventListener('hashchange', setView);
+for (const id of ['homeLink', 'brandLink']) $(id).addEventListener('click', e => { e.preventDefault(); goHome(); });
 
 // ---------- 편집기 ----------
 const editor = $('editor');
 function numbers() { $('gutter').textContent = editor.value.split('\n').map((_, i) => i + 1).join('\n') + '\n '; $('gutter').scrollTop = editor.scrollTop; }
 editor.addEventListener('scroll', () => { $('gutter').scrollTop = editor.scrollTop; positionErr(); });
 editor.addEventListener('input', () => {
-  numbers(); progress.setDraft(lang, lesson().id, editor.value); if (lastErr) placeErrMark(null);
+  numbers(); if (!touring) progress.setDraft(lang, lesson().id, editor.value); if (lastErr) placeErrMark(null);
   if ($('runState').textContent !== '대기') { $('runState').textContent = '수정 후 실행 필요'; $('feedback').textContent = ''; }
 });
 function insertAtCursor(text) {
@@ -135,6 +144,8 @@ async function onRun() {
     if (runner.ready) markReady();
   }
   const fb = $('feedback');
+  if (touring) tour.ran();
+  if (touring && g.status === 'pass') { $('runState').textContent = '실행 완료'; fb.textContent = '✓ 연습 완료! 결과가 30이에요.'; return; }
   if (g.status === 'blank') { $('runState').textContent = '빈칸 남음'; fb.textContent = '빈칸(___)을 먼저 채워 주세요.'; }
   else if (g.status === 'stopped') { $('runState').textContent = '멈춤'; fb.textContent = '실행을 멈췄어요.'; }
   else if (g.status === 'error') {
@@ -190,6 +201,7 @@ $('download').onclick = () => {
 function select(i) {
   if (running) { $('feedback').textContent = '실행이 끝난 뒤 이동할 수 있어요. 멈추려면 ■ 중지를 누르세요.'; return; }
   exitStep();
+  if (touring) { touring = false; tour.stop(false, true); }
   idx = Math.max(0, Math.min(course.lessons.length - 1, i));
   const l = lesson();
   progress.setLast(lang, l.id);
@@ -212,6 +224,7 @@ function select(i) {
 }
 function paintRoute() {
   hero?.refresh();
+  if (touring) { const r = $('route'); r.replaceChildren(node('p', 'route-tut', '사용법 연습 · 1분')); return; }
   renderRoute(course, progress, lesson().id, unitId => {
     openMap();
     document.querySelector(`#unitMap section[data-unit="${unitId}"]`)?.scrollIntoView({ block: 'start' });
@@ -219,13 +232,14 @@ function paintRoute() {
 }
 $('reset').onclick = () => {
   const l = lesson();
+  if (touring) { editor.value = l.starter; editor.dispatchEvent(new Event('input')); return; }
   if (editor.value !== l.starter && !confirm('작성한 코드를 이 실습의 처음 코드로 되돌릴까요?')) return;
   progress.clearDraft(lang, l.id); select(idx);
 };
 
 // ---------- 창 ----------
-const openMap = () => { renderMap(course, progress, lesson().id, i => { select(i); $('mapPanel').close(); $('work').scrollIntoView(); }); if (!$('mapPanel').open) $('mapPanel').showModal(); };
-$('mapBtn').onclick = $('lessonBtn').onclick = openMap;
+const openMap = () => { renderMap(course, progress, lesson().id, i => { select(i); $('mapPanel').close(); goWork(); }); if (!$('mapPanel').open) $('mapPanel').showModal(); };
+$('mapBtn').onclick = openMap;
 const openCheck = () => { $('checkName').value = progress.load().name; renderCheck(courses, progress); $('importMsg').textContent = ''; if (!$('checkScreen').open) $('checkScreen').showModal(); };
 $('checkBtn').onclick = openCheck;
 $('checkName').addEventListener('input', () => { progress.setName($('checkName').value.trim()); renderCheck(courses, progress); });
@@ -245,7 +259,41 @@ document.querySelectorAll('dialog [data-close]').forEach(b => { b.onclick = () =
 paintTracks();
 const last = course.lessons.findIndex(l => l.id === progress.getLast(lang));
 select(last >= 0 ? last : 0);
-hero = mountHero({ course, progress, lang, onPick(i) {
+// ---------- 사용법 연습 ----------
+function renderTutorialGuide() {
+  const g = $('guide'), l = TUTORIAL; g.dataset.lesson = l.id; g.replaceChildren();
+  const meta = node('div', 'meta'); meta.append(node('span', 'kind kind-tut', '연습'), node('span', '', '약 1분'));
+  const mission = node('div', 'mission'); mission.append(node('span', 'mission-label', '✧  직접 해 봐요'), node('p', 'task', l.task));
+  const hints = node('div', 'hints'), list = node('ol'); list.id = 'hintList';
+  const next = node('button', 'hint-next', '힌트 보기 (1/3)'); next.id = 'hintNext';
+  next.onclick = () => { const n = list.children.length; if (n >= 3) return; list.append(node('li', '', l.hints[n])); if (n + 1 < 3) next.textContent = `힌트 더 보기 (${n + 2}/3)`; else next.remove(); };
+  hints.append(list, next);
+  g.append(meta, node('h3', '', l.title), node('p', 'lead', l.lead), mission, hints);
+}
+let tourBack = 0;
+const tour = createTour({
+  enter() {
+    if (running) { $('feedback').textContent = '실행이 끝난 뒤 사용법 연습을 열 수 있어요.'; return false; }
+    exitStep();
+    if (!touring) tourBack = idx;
+    touring = true;
+    renderTutorialGuide();
+    $('filename').textContent = 'practice.py';
+    editor.value = TUTORIAL.starter; editor.scrollTop = 0; numbers();
+    $('stdin').value = '';
+    clearResult(); paintRoute(); goWork();
+    return true;
+  },
+  leave() {
+    const back = () => { if (running) { setTimeout(back, 100); return; } touring = false; select(tourBack); };
+    if (running) runner.stop();
+    back();
+  }
+});
+$('helpBtn').onclick = () => tour.start();
+
+hero = mountHero({ course, progress, lang, onTour: () => tour.start(), onPick(i) {
   select(i);
-  if (lesson() === course.lessons[i]) { $('work').scrollIntoView(); editor.focus({ preventScroll: true }); }
+  if (lesson() === course.lessons[i]) { goWork(); editor.focus({ preventScroll: true }); }
 } });
+setView();

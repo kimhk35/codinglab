@@ -68,42 +68,43 @@ function startDemo() {
   paint(0); schedule();
 }
 
-// ---------- 이어서 하기 · 과정 길 ----------
+// ---------- 시작 단추 · 진도 막대 ----------
 const unitLabel = (course, unitId) => {
   const i = course.units.findIndex(u => u.id === unitId), u = course.units[i];
   return unitId === 'p' ? `프로젝트 ${u.title}` : `${i + 1}단원 ${u.title}`;
 };
-const EXAMPLES = { u1: 'print("안녕")', u2: 'total = a + b', u3: 'if score >= 60:', u4: 'for i in range(5):', u5: 'cart.append(x)', u6: 'def area(w, h):', p: '3단계 프로젝트' };
 
-export function mountHero({ course, progress, lang, onPick }) {
+export function mountHero({ course, progress, lang, onPick, onTour }) {
   startDemo();
   const firstOf = unitId => course.lessons.findIndex(l => l.unit === unitId);
+  $('heroLead').textContent = `설치 없이 진짜 ${course.name}을 실행하며 배우는 실습실이에요. ${course.units.length - 1}단원과 프로젝트, ${course.lessons.length}개 실습을 차례로 풀어요.`;
 
   function refresh() {
     const done = course.lessons.filter(l => progress.isDone(lang, l.id)).length;
-    const lastId = progress.getLast(lang), li = course.lessons.findIndex(l => l.id === lastId);
-    const card = $('resume');
-    card.hidden = done === 0;
+    const lastId = progress.getLast(lang), li = Math.max(0, course.lessons.findIndex(l => l.id === lastId));
+    const start = $('startBtn');
     if (done) {
-      const pct = Math.round(done / course.lessons.length * 100), L = course.lessons[li >= 0 ? li : 0];
-      $('resumeRing').style.setProperty('--p', pct);
-      $('resumePct').textContent = pct + '%';
-      $('resumeWhere').textContent = `${unitLabel(course, L.unit)} · ${L.title}`;
-      $('resumeCount').textContent = `${course.lessons.length}개 중 ${done}개 완료`;
-      $('resumeBtn').onclick = () => onPick(li >= 0 ? li : 0);
+      start.textContent = '▶ 이어서 하기 · ' + unitLabel(course, course.lessons[li].unit);
+      start.title = course.lessons[li].title;
+      start.onclick = () => onPick(li);
+    } else {
+      start.textContent = '▶ 1단원부터 시작하기'; start.title = '';
+      start.onclick = () => onPick(0);
     }
-    $('pathPreview').replaceChildren(...course.units.map((u, i) => {
+    $('restartLink').hidden = !done;
+    $('homeCount').textContent = `${course.lessons.length}개 중 ${done}개 완료`;
+    $('homeSegs').replaceChildren(...course.units.map(u => {
       const ls = course.lessons.filter(l => l.unit === u.id), n = ls.filter(l => progress.isDone(lang, l.id)).length;
-      const b = node('button', 'st' + (u.id === 'p' ? ' proj' : '') + (n === ls.length ? ' done' : n ? ' half' : ''));
-      b.type = 'button';
-      b.append(node('span', 'n', u.id === 'p' ? '★' : String(i + 1)), node('strong', '', u.title), node('small', '', u.goal), node('code', '', EXAMPLES[u.id] || ''));
-      if (n) b.append(node('em', '', `${n} / ${ls.length}`));
-      b.setAttribute('aria-label', `${unitLabel(course, u.id)} 시작하기, ${ls.length}개 중 ${n}개 완료`);
+      const b = node('button', 'seg' + (n === ls.length ? ' done' : ''));
+      b.type = 'button'; b.style.setProperty('--p', Math.round(n / ls.length * 100) + '%');
+      b.setAttribute('aria-label', `${unitLabel(course, u.id)}, ${ls.length}개 중 ${n}개 완료`);
+      b.title = `${unitLabel(course, u.id)} · ${n} / ${ls.length}`;
       b.onclick = () => onPick(firstOf(u.id));
       return b;
     }));
   }
-  $('startBtn').onclick = () => onPick(0);
+  $('restartLink').onclick = () => onPick(0);
+  $('tourLink').onclick = () => onTour();
   refresh();
   return { refresh };
 }
