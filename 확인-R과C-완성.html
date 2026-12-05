@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코딩랩 — 오프라인·R·C 완성 확인</title>
+<style>
+  body{margin:0;font-family:"Pretendard","Malgun Gothic",sans-serif;background:#f3f6f8;color:#1d2b3a;line-height:1.65}
+  main{max-width:1060px;margin:0 auto;padding:32px 20px 60px}
+  h1{font-size:26px;margin:0 0 6px}
+  .sub{color:#4d5f70;margin:0 0 22px}
+  .go{display:inline-block;background:#1f4e79;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:700;margin:4px 8px 4px 0}
+  .go.r{background:#387d67}.go.c{background:#845da6}
+  section{background:#fff;border:1px solid #d9e1e8;border-radius:12px;padding:20px 22px;margin:18px 0}
+  h2{font-size:19px;margin:0 0 10px}
+  ul{margin:6px 0 0;padding-left:20px}
+  .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:12px}
+  figure{margin:0}
+  figure img{width:100%;border:1px solid #cfd8e0;border-radius:8px;cursor:zoom-in}
+  figcaption{font-size:14px;color:#4d5f70;margin-top:4px}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  td,th{border-bottom:1px solid #e3e9ee;padding:7px 8px;text-align:left}
+  .ok{color:#1d7a55;font-weight:700}
+  .note{background:#fff7e6;border-left:4px solid #e0a03a;padding:10px 14px;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+  <h1>코딩랩 — 오프라인 · R · C 세 조각 완성</h1>
+  <p class="sub">2026-12-06 · 아직 내 컴퓨터 미리보기에만 있어요(실제 사이트에는 아직 안 올림).</p>
+  <a class="go" href="http://127.0.0.1:5173/" target="_blank">첫 화면 열어 보기</a>
+  <a class="go r" href="http://127.0.0.1:5173/#work" target="_blank">실습 화면 열기 → 위쪽 메뉴에서 R·C 고르기</a>
+
+  <section>
+    <h2>무엇이 생겼나요</h2>
+    <table>
+      <tr><th>조각</th><th>한 일</th><th>시험</th></tr>
+      <tr><td>① 오프라인</td><td>한 번 열면 인터넷이 끊겨도 열리고 실행돼요. 확인 화면에서 Python·R·C 실행기를 미리 받아 둘 수 있어요(약 12MB·22MB·0.8MB).</td><td class="ok">통과</td></tr>
+      <tr><td>② R</td><td>R 39개 실습, 입력은 readline(), 오류를 쉬운 말로 풀이, 한 줄씩 보기 기본판(벡터 칸은 [1]부터, 반복 횟수 표시).</td><td class="ok">39개 정답 모두 실제 R로 통과</td></tr>
+      <tr><td>③ C</td><td>C 39개 실습, 입력은 scanf(), 흔한 실수 14가지 오류 풀이(세미콜론·&amp; 빠짐·중괄호 짝 등). 한 줄씩 보기는 "준비 중" 안내.</td><td class="ok">39개 정답 모두 실제 C로 통과</td></tr>
+    </table>
+    <ul>
+      <li>위쪽 언어 메뉴로 바꾸면 과정·기호 단추 줄·입력칸 안내·첫 화면 소개 문장이 그 언어로 바뀌어요. 새로고침해도 고른 언어를 기억해요.</li>
+      <li>R은 처음 고를 때 실행기(22MB)를 받느라 몇 초 걸려요. C는 거의 바로 열려요.</li>
+      <li>사용법 연습(1분)은 언제나 Python 코드로 해요(정한 대로).</li>
+      <li>자동 시험: 부품 시험 129개, 브라우저 시험 69개 모두 통과.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>R 화면</h2>
+    <div class="shots">
+      <figure><a href="tests/out/lang-r-pc-step.png" target="_blank"><img src="tests/out/lang-r-pc-step.png" alt="R 한 줄씩 보기"></a><figcaption>R 한 줄씩 보기: scores 벡터 칸이 [1]부터, 반복 줄에 ×2 표시</figcaption></figure>
+      <figure><a href="tests/out/lang-r-pc-run.png" target="_blank"><img src="tests/out/lang-r-pc-run.png" alt="R 실행"></a><figcaption>R 코드 실행 결과</figcaption></figure>
+      <figure><a href="tests/out/lang-r-phone-step.png" target="_blank"><img src="tests/out/lang-r-phone-step.png" alt="R 휴대폰"></a><figcaption>휴대폰 폭에서도 넘치지 않아요</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>C 화면</h2>
+    <div class="shots">
+      <figure><a href="tests/out/lang-c-pc-work.png" target="_blank"><img src="tests/out/lang-c-pc-work.png" alt="C 첫 실습"></a><figcaption>C 첫 실습: #include·main 겉봉투를 설명해요</figcaption></figure>
+      <figure><a href="tests/out/lang-c-pc-run.png" target="_blank"><img src="tests/out/lang-c-pc-run.png" alt="C 실행"></a><figcaption>C 코드 실행(채점 비교 표시 포함)</figcaption></figure>
+      <figure><a href="tests/out/offline-pc-check.png" target="_blank"><img src="tests/out/offline-pc-check.png" alt="받아 두기"></a><figcaption>확인 화면의 「이 기기에 실행기 받아 두기」 — 이제 C 줄도 있어요</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>직접 눌러 볼 것 (추천 순서)</h2>
+    <ul>
+      <li>실습 화면에서 언어를 <b>R</b>로 → 「묶음 자료(벡터)」 실습에서 <b>한 줄씩 보기</b>.</li>
+      <li>언어를 <b>C</b>로 → 2단원 「나이를 입력받아…」에서 입력칸에 14를 적고 실행, 그다음 일부러 <code>&amp;</code>나 <code>;</code>를 지워 오류 풀이 보기.</li>
+      <li>확인 화면 → 「모두 받기」 → 인터넷을 끊고 새로고침해서 R·C가 실행되는지.</li>
+    </ul>
+    <p class="note">알아 둘 점: C에서 배열의 없는 칸(예: 3칸짜리에서 t[5])을 꺼내면 오류 대신 엉뚱한 수가 나와요. 진짜 C도 그렇게 동작해서 그대로 두었고, 실습 안내에 "없는 칸은 쓰면 안 돼요"라고 적어 두었어요.</p>
+  </section>
+
+  <section>
+    <h2>다음 단계</h2>
+    <p>보시고 괜찮으면 <b>「올려줘」</b>라고 말씀해 주세요. 그때 실제 사이트(codinglab-omega.vercel.app)에 올리고, 올린 주소에서 다시 자동 시험을 돌릴게요. 고칠 곳이 있으면 말씀해 주시면 먼저 고칠게요.</p>
+  </section>
+</main>
+</body>
+</html>
