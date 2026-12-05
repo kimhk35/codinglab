@@ -330,6 +330,28 @@ check('조건 풀이: elif 사슬·함수 든 조건', async () => {
   await page.context().close();
 });
 
+const cells = (page, name) => page.$$eval(`.box[data-name="${name}"] .cell`, els => els.map(e => ({ cls: e.className, t: e.textContent })));
+check('리스트 칸: append 새 칸과 for 의 ▼', async () => {
+  const page = await open(); await ready(page);
+  await startStep(page, 'cart = ["우유", "달걀"]\ncart.append("사과")\nfor item in cart:\n    print(item)');
+  await stepTo(page, 2);
+  let c = await cells(page, 'cart');
+  assert(c.length === 3 && c[2].cls.includes('new') && !c[0].cls.includes('new') && c[2].t.includes('[-1]') && c[0].t.includes('[0]'), 'append: ' + JSON.stringify(c));
+  assert((await page.textContent('#stepSay')).includes('칸'), 'append 설명: ' + await page.textContent('#stepSay'));
+  await stepTo(page, 5);
+  c = await cells(page, 'cart');
+  assert(c[1].cls.includes('cur') && c[1].t.includes('▼ item') && !c[0].cls.includes('cur'), 'for: ' + JSON.stringify(c));
+  await page.context().close();
+});
+check('리스트 칸: 같은 값이어도 ▼는 자리를 따라감', async () => {
+  const page = await open(); await ready(page);
+  await startStep(page, "cart = ['a', 'a']\nfor x in cart:\n    pass");
+  await stepTo(page, 4);
+  const c = await cells(page, 'cart');
+  assert(!c[0].cls.includes('cur') && c[1].cls.includes('cur'), '같은 값: ' + JSON.stringify(c));
+  await page.context().close();
+});
+
 // ---------- 대문 ----------
 check('대문: 처음 온 사람은 1단원부터 시작', async () => {
   const page = await open();

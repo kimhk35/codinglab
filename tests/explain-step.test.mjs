@@ -25,3 +25,8 @@ test('재귀로 같은 함수를 다시 부르면 새로 들어가요', () => {
   const s = strip(describeStep(sd(4, 1, 'fact', { n: n(3) }), sd(1, 2, 'fact', { n: n(2) }), 'return n * fact(n - 1)'));
   assert.match(s, /fact 안으로 (새로 )?들어가요/);
 });
+test('append 는 칸이 붙었다고 말함', () => {
+  const L = (v, n) => ({ v, t: '리스트', n });
+  const s = strip(describeStep(st(2, { nums: L('[1]', 1) }), st(3, { nums: L('[1, 2]', 2) }), 'nums.append(2)'));
+  assert.match(s, /nums 끝에 칸이 붙었어요/); assert.doesNotMatch(s, /을\(를\)/);
+});

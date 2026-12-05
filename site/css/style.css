@@ -319,3 +319,13 @@ h2{font-size:21px}
 .cond-eval .chip.f{background:#4b2522;color:#ffc9c0;font-family:inherit;font-weight:700}
 .cond-eval .arrow{color:#ffc07c}
 .cond-eval p{margin:6px 0 0;font-size:14px;color:#cfe0ec}
+.box.list{width:auto;max-width:100%}
+.cells{display:flex;gap:5px;flex-wrap:wrap;border:2px solid #4a6177;border-radius:0 10px 10px 10px;padding:6px;background:#14283a}
+.cell{width:68px;text-align:center}
+.cell .ptr{height:17px;color:#ffc07c;font:700 12px Consolas,monospace;white-space:nowrap;overflow:hidden}
+.cell .cv{height:42px;border:2px solid #4a6177;border-radius:7px;display:grid;place-items:center;font:700 14px Consolas,'Malgun Gothic',monospace;color:#fff;background:#182839;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 3px}
+.cell .ci{font:11px Consolas,monospace;color:#9fb2c4;white-space:nowrap}
+.cell.cur .cv{border-color:#ffc07c;background:#3a3420}
+.cell.new .cv{border-color:#8fd3b0;background:#193a2f;animation:pop .45s}
+.cells .more,.cells .empty-list{align-self:center;color:#9fb2c4;font-size:13px;width:auto;padding:0 6px}
+@media(prefers-reduced-motion:reduce){.cell.new .cv{animation:none}}

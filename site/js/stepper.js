@@ -1,6 +1,6 @@
 // 한 줄씩 보기: 추적 기록(steps)을 앞뒤로 넘기며 지금 줄·변수 상자·출력을 보여 준다.
 import { describeStep } from './explain-step.js';
-import { skippedLines, condTaken } from './viz.js';
+import { skippedLines, condTaken, loopIndex } from './viz.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -34,6 +34,18 @@ function history(name, func, upto) {
   return vals;
 }
 
+// for 반복이 이 리스트를 돌고 있으면 지금 꺼낸 자리 { i, name }
+function pointerAt(listName, func) {
+  const last = steps[k - 1];
+  if (!last || (last.func || null) !== (func || null)) return null;
+  for (const loop of meta.loops) {
+    if (loop.kind !== 'for' || loop.iter !== listName || !loop.target) continue;
+    const i = loopIndex(steps, meta, k, loop);
+    if (i !== null) return { i, name: loop.target };
+  }
+  return null;
+}
+
 function boxGroup(title, scope, prevScope, func, upto) {
   const g = node('div', 'frame');
   if (title) g.append(node('div', 'frame-title', title));
@@ -49,7 +61,20 @@ function boxGroup(title, scope, prevScope, func, upto) {
     const hist = history(n, func, upto).slice(0, -1).slice(-4);
     const h = node('div', 'hist');
     hist.forEach(v => { h.append(node('s', '', v), document.createTextNode(' → ')); });
-    box.append(tag, node('div', 'val' + (val.t === '글자' || val.t === '리스트' ? ' long' : ''), val.v), node('small', 'type', val.t), h);
+    if (val.items) {
+      // B. 리스트는 번호 붙은 칸으로. 새로 붙은 칸, for 가 지금 꺼낸 칸을 표시한다.
+      box.classList.add('list');
+      const before = prevScope?.[n]?.n ?? val.n, at = pointerAt(n, func);
+      const row2 = node('div', 'cells');
+      val.items.forEach((it, i) => {
+        const c = node('div', 'cell' + (i >= before ? ' new' : '') + (at && at.i === i ? ' cur' : ''));
+        c.append(node('div', 'ptr', at && at.i === i ? '▼ ' + at.name : ''), node('div', 'cv', it), node('div', 'ci', `[${i}]` + (i === val.n - 1 ? ' [-1]' : '')));
+        row2.append(c);
+      });
+      if (val.n > val.items.length) row2.append(node('div', 'more', `… ${val.n - val.items.length}칸 더`));
+      if (!val.n) row2.append(node('div', 'cell empty-list', '빈 리스트'));
+      box.append(tag, row2, h);
+    } else box.append(tag, node('div', 'val' + (val.t === '글자' || val.t === '리스트' ? ' long' : ''), val.v), node('small', 'type', val.t), h);
     row.append(box);
   }
   g.append(row);
