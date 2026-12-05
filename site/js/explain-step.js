@@ -11,7 +11,7 @@ function changes(prev, step) {
   const out = [];
   for (const [k, val] of Object.entries(scope)) {
     if (!(k in before)) out.push({ k, v: val.v, t: val.t, born: true });
-    else if (before[k].v !== val.v || before[k].n !== val.n) out.push({ k, v: val.v, t: val.t, born: false, grew: val.t === '리스트' && before[k].n != null && val.n > before[k].n });
+    else if (before[k].v !== val.v || before[k].n !== val.n) out.push({ k, v: val.v, t: val.t, born: false, grew: (val.t === '리스트' || val.items != null) && before[k].n != null && val.n > before[k].n });
   }
   return out;
 }
@@ -26,11 +26,15 @@ export function describeStep(prev, step, lineText) {
   const ch = changes(prev, step);
   if (/^for\b/.test(t) && ch.length) return `반복: ${b(ch[0].k)}는 ${esc(ch[0].v)}`;
   if (/^def\b/.test(t)) { const name = (t.match(/^def\s+(\w+)/) || [])[1] || ''; return `함수 ${b(name)}를 만들어요. 아직 실행하지는 않아요.`; }
+  // R: 이름 <- function(…) {
+  const rf = t.match(/^([\w.]+)\s*(?:<-|=)\s*function\b/);
+  if (rf) return `함수 ${b(rf[1])}를 만들어요. 아직 실행하지는 않아요.`;
   const parts = ch.map(c => c.t === '함수' ? `함수 ${b(c.k)}를 만들었어요` : c.grew ? `${b(c.k)} 끝에 칸이 붙었어요` : c.born ? `${b(c.k)} 상자를 만들고 ${esc(c.v)}${eul(c.v)} 넣어요` : `${b(c.k)}에 ${esc(c.v)}${eul(c.v)} 넣어요`);
   const sentence = parts.length ? parts.join(', ') + '.' : '';
-  const tail = /^(if|elif)\b/.test(t) ? '조건을 확인해요.' : /^else\b/.test(t) ? '조건이 맞지 않아 else 쪽으로 가요.'
+  const tail = /^(if|elif)\b/.test(t) ? '조건을 확인해요.' : /^\}?\s*else\b(?!\s*if)/.test(t) ? '조건이 맞지 않아 else 쪽으로 가요.'
+    : /^\}?\s*else\s+if\b/.test(t) ? '조건을 확인해요.'
     : /^while\b/.test(t) ? '반복 조건을 확인해요.' : /^return\b/.test(t) ? '값을 돌려주고 함수를 나가요.'
-    : /\bprint\s*\(/.test(t) ? '화면에 보여 줘요.' : /\binput\s*\(/.test(t) ? '입력값을 읽어요.' : '';
+    : /\b(print|cat|printf)\s*\(/.test(t) ? '화면에 보여 줘요.' : /\b(input|readline|scanf)\s*\(/.test(t) ? '입력값을 읽어요.' : '';
   if (sentence && tail) return sentence + ' ' + tail;
   return sentence || tail || '이 줄을 실행해요.';
 }

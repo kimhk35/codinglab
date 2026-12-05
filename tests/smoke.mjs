@@ -35,7 +35,7 @@ async function open(opts = {}) {
 }
 
 // ---------- Task 1 ----------
-check('첫 화면: 오류 없음·움직이는 미리보기·언어 메뉴 4개·Python 활성', async () => {
+check('첫 화면: 오류 없음·움직이는 미리보기·언어 메뉴 4개·Python·R·C 활성', async () => {
   const page = await open({ home: true });
   await page.waitForTimeout(300);
   const c1 = await page.textContent('#demoCount');
@@ -45,7 +45,9 @@ check('첫 화면: 오류 없음·움직이는 미리보기·언어 메뉴 4개�
   const cards = await page.$$eval('#langSel option', els => els.map(e => ({ t: e.textContent, dis: e.disabled })));
   assert(cards.length === 4, '언어 수: ' + cards.length);
   assert(cards[0].t.includes('Python') && !cards[0].dis, 'Python 이 활성이 아님');
-  assert(cards.slice(1).every(c => c.t.includes('준비 중') && c.dis), '나머지에 준비 중 표시 없음');
+  assert(cards[1].t === 'R' && !cards[1].dis, 'R 이 활성이 아님');
+  assert(cards[2].t === 'C' && !cards[2].dis, 'C 가 활성이 아님');
+  assert(cards[3].t.includes('준비 중') && cards[3].dis, 'MATLAB 에 준비 중 표시 없음');
   assert(page.errors.length === 0, '콘솔 오류: ' + page.errors.join(' | '));
   await page.context().close();
 });
@@ -790,6 +792,131 @@ check('오프라인: 확인 화면에서 실행기를 모두 받아 둠', async 
   assert(await page.isDisabled('#dlAll'), '다 받은 뒤에도 모두 받기 단추가 눌림');
   const n = await page.evaluate(async () => (await (await caches.open('coding-lab-runtime-v1')).keys()).length);
   assert(n >= 5, '저장된 실행기 파일 수: ' + n);
+  await page.context().close();
+});
+
+// ---------- 계획서4 ②: R ----------
+// 과정 하나의 정답·처음 코드를 실제 실행기로 검사한다(Python 검사와 같은 규칙)
+async function courseSolutions(page, coursePath, runtimePath, factory) {
+  return page.evaluate(async ([coursePath, runtimePath, factory]) => {
+    const mod = await import(runtimePath);
+    const { compareOutput } = await import('./js/grade.js');
+    const course = (await import(coursePath)).default;
+    const runner = mod[factory](); const bad = [];
+    for (const l of course.lessons) for (const c of l.cases) {
+      const r = await runner.run(l.solution, c.stdin);
+      if (!r.ok || !compareOutput(c.expected, r.stdout).pass) bad.push(l.id + ' → ' + JSON.stringify(r.stdout || r.error));
+      if (l.kind === 'read' || l.kind === 'follow') {
+        const s = await runner.run(l.starter, c.stdin);
+        if (!compareOutput(c.expected, s.stdout).pass) bad.push(l.id + ' starter 불일치');
+      }
+      if (l.kind === 'change' && c === l.cases[0]) {
+        const s = await runner.run(l.starter, c.stdin);
+        if (s.ok && compareOutput(c.expected, s.stdout).pass) bad.push(l.id + ' 고치기 전 코드가 이미 정답');
+      }
+    }
+    return bad;
+  }, [coursePath, runtimePath, factory]);
+}
+async function toLang(page, l) {
+  await page.selectOption('#langSel', l);
+  await page.waitForFunction(x => document.getElementById('guide').dataset.lesson?.startsWith(x + '-'), l);
+  await ready(page);
+}
+check('R: 언어를 바꾸면 R 과정·실행·입력·오류 풀이와 위치', async () => {
+  const page = await open(); await ready(page);
+  await toLang(page, 'r');
+  assert((await page.textContent('#filename')) === 'u1-01.R', '파일 이름: ' + await page.textContent('#filename'));
+  let r = await runCode(page, 'name <- readline()\ncat("안녕,", name, "\\n")\nx <- c(3, 1, 2)\nprint(sort(x))', '지민');
+  assert(r.out.replace(/ +$/gm, '').trim() === '안녕, 지민\n[1] 1 2 3', '출력: ' + JSON.stringify(r.out));
+  r = await runCode(page, 'a <- 1\nb <- totl + 1');
+  assert(r.state === '실행 오류' && r.fb.includes('모르는 이름') && r.fb.includes('totl'), '오류 풀이: ' + r.fb);
+  assert(await page.getAttribute('#errMark', 'data-line') === '2', '오류 줄: ' + await page.getAttribute('#errMark', 'data-line'));
+  const syms = await page.$$eval('#symbolBar .sym', b => b.map(x => x.dataset.sym));
+  assert(syms.includes('<-') && syms.includes('%%'), 'R 기호 줄: ' + syms.join(' '));
+  assert(page.errors.length === 0, '콘솔 오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('R: 무한 반복을 중지하고 다시 실행', async () => {
+  const page = await open(); await ready(page); await toLang(page, 'r');
+  await page.fill('#editor', 'i <- 0\nwhile (TRUE) {\n  i <- i + 1\n}');
+  await page.click('#runBtn');
+  await page.waitForTimeout(1500);
+  await page.click('#stopBtn');
+  await page.waitForFunction(() => document.getElementById('runState').textContent === '멈춤', null, { timeout: 15000 });
+  await ready(page);
+  const r = await runCode(page, 'cat(1 + 1, "\\n")');
+  assert(r.out.trim() === '2', '다시 실행: ' + r.out);
+  await page.context().close();
+});
+check('R: 한 줄씩 보기 — 반복·벡터 칸은 [1]부터·함수 안 상자', async () => {
+  const page = await open(); await ready(page); await toLang(page, 'r');
+  await startStep(page, 'xs <- c(5, 7)\nxs <- c(xs, 9)\nsq <- function(v) {\n  w <- v * v\n  w\n}\nk <- sq(3)\ntotal <- 0\nfor (x in xs) {\n  total <- total + x\n}\ncat(total, k, "\\n")');
+  await page.click('#stepNext'); await page.click('#stepNext');
+  const cells = await page.$$eval('#varBoxes .box[data-name="xs"] .cell .ci', e => e.map(x => x.textContent));
+  assert(cells.join(',') === '[1],[2],[3]', '벡터 칸 번호: ' + cells.join(','));
+  let inside = false;
+  for (let i = 0; i < 8 && !inside; i++) { await page.click('#stepNext'); inside = (await page.textContent('#varBoxes')).includes('sq 안의 상자'); }
+  assert(inside, '함수 안 상자 묶음 없음');
+  await page.$eval('#stepSlider', e => { e.value = e.max; e.dispatchEvent(new Event('input')); });
+  assert((await page.textContent('#stepOut')).trim() === '21 9', '끝 출력: ' + await page.textContent('#stepOut'));
+  assert(/×3/.test(await page.textContent('#codeMarks')), '반복 줄 실행 횟수 표시 없음: ' + await page.textContent('#codeMarks'));
+  await page.context().close();
+});
+check('R: 고른 언어는 새로고침 뒤에도 남고 첫 화면도 R 을 따라감', async () => {
+  const page = await open(); await ready(page); await toLang(page, 'r');
+  await page.goto(base, { waitUntil: 'load' });
+  assert((await page.inputValue('#langSel')) === 'r', '언어: ' + await page.inputValue('#langSel'));
+  assert((await page.textContent('#heroLead')).includes('진짜 R을'), '첫 화면 소개: ' + await page.textContent('#heroLead'));
+  assert((await page.textContent('#homeCount')).includes('39개 중'), '진도 막대');
+  await page.selectOption('#langSel', 'py');
+  assert((await page.textContent('#heroLead')).includes('진짜 Python을'), '다시 Python');
+  await page.context().close();
+});
+check('R 과정: 모든 실습의 정답이 모든 검사 사례를 통과', async () => {
+  const page = await open();
+  const bad = await courseSolutions(page, './js/courses/r.js', './js/runtime/r.js', 'createRRunner');
+  assert(bad.length === 0, bad.join(' / '));
+  await page.context().close();
+});
+
+// ---------- 계획서4 ③: C ----------
+check('C: 언어를 바꾸면 C 과정·scanf 입력·줄바꿈 없는 출력·오류 풀이와 위치', async () => {
+  const page = await open(); await ready(page);
+  await toLang(page, 'c');
+  assert((await page.textContent('#filename')) === 'u1-01.c', '파일 이름: ' + await page.textContent('#filename'));
+  assert((await page.textContent('#stdinHint')).includes('scanf()'), '입력칸 안내: ' + await page.textContent('#stdinHint'));
+  let r = await runCode(page, '#include <stdio.h>\n\nint main() {\n  int a, b;\n  scanf("%d", &a);\n  scanf("%d", &b);\n  printf("합 %d\\n", a + b);\n  printf("끝");\n  return 0;\n}', '3\n4');
+  assert(r.out.trim() === '합 7\n끝', '출력: ' + JSON.stringify(r.out));
+  r = await runCode(page, '#include <stdio.h>\n\nint main() {\n  int x = 1;\n  printf("%d\\n", totl);\n  return 0;\n}');
+  assert(r.state === '실행 오류' && r.fb.includes('모르는 이름') && r.fb.includes('totl'), '오류 풀이: ' + r.fb);
+  assert(await page.getAttribute('#errMark', 'data-line') === '5', '오류 줄: ' + await page.getAttribute('#errMark', 'data-line'));
+  r = await runCode(page, '#include <stdio.h>\n\nint main() {\n  int x = 3\n  printf("%d\\n", x);\n  return 0;\n}');
+  assert(r.fb.includes('세미콜론'), '세미콜론 풀이: ' + r.fb);
+  const syms = await page.$$eval('#symbolBar .sym', b => b.map(x => x.dataset.sym));
+  assert(syms.includes(';') && syms.includes('&'), 'C 기호 줄: ' + syms.join(' '));
+  assert(page.errors.length === 0, '콘솔 오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('C: 한 줄씩 보기는 준비 중 안내, 무한 반복 중지 뒤 다시 실행', async () => {
+  const page = await open(); await ready(page); await toLang(page, 'c');
+  await page.click('#stepBtn');
+  assert((await page.textContent('#feedback')).includes('준비 중'), '준비 중 안내: ' + await page.textContent('#feedback'));
+  assert(await page.isHidden('#stepPanel'), '한 줄씩 보기 판이 열림');
+  await page.fill('#editor', '#include <stdio.h>\n\nint main() {\n  int i = 0;\n  while (1) {\n    i++;\n  }\n  return 0;\n}');
+  await page.click('#runBtn');
+  await page.waitForTimeout(1200);
+  await page.click('#stopBtn');
+  await page.waitForFunction(() => document.getElementById('runState').textContent === '멈춤', null, { timeout: 15000 });
+  await ready(page);
+  const r = await runCode(page, '#include <stdio.h>\n\nint main() {\n  printf("%d\\n", 1 + 1);\n  return 0;\n}');
+  assert(r.out.trim() === '2', '다시 실행: ' + r.out);
+  await page.context().close();
+});
+check('C 과정: 모든 실습의 정답이 모든 검사 사례를 통과', async () => {
+  const page = await open();
+  const bad = await courseSolutions(page, './js/courses/c.js', './js/runtime/c.js', 'createCRunner');
+  assert(bad.length === 0, bad.join(' / '));
   await page.context().close();
 });
 

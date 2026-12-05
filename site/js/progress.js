@@ -19,6 +19,8 @@ export function createProgress(storage) {
     clearDraft(lang, id) { delete bucket('drafts', lang)[id]; save(); },
     setLast(lang, id) { state.last[lang] = id; save(); },
     getLast: lang => state.last[lang],
+    setLang(lang) { state.lang = lang; save(); },
+    getLang: () => state.lang || 'py',
     setName(name) { state.name = String(name); save(); },
     exportJSON: () => JSON.stringify(state, null, 1),
     importJSON(text) {

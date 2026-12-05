@@ -77,7 +77,8 @@ const unitLabel = (course, unitId) => {
 export function mountHero({ course, progress, lang, onPick, onTour }) {
   startDemo();
   const firstOf = unitId => course.lessons.findIndex(l => l.unit === unitId);
-  $('heroLead').textContent = `설치 없이 진짜 ${course.name}을 실행하며 배우는 실습실이에요. ${course.units.length - 1}단원과 프로젝트, ${course.lessons.length}개 실습을 차례로 풀어요.`;
+  const lead = () => { $('heroLead').textContent = `설치 없이 진짜 ${course.name}${course.josa || '을'} 실행하며 배우는 실습실이에요. ${course.units.length - 1}단원과 프로젝트, ${course.lessons.length}개 실습을 차례로 풀어요.`; };
+  lead();
 
   function refresh() {
     const done = course.lessons.filter(l => progress.isDone(lang, l.id)).length;
@@ -106,5 +107,6 @@ export function mountHero({ course, progress, lang, onPick, onTour }) {
   $('restartLink').onclick = () => onPick(0);
   $('tourLink').onclick = () => onTour();
   refresh();
-  return { refresh };
+  // 위쪽 메뉴에서 언어를 바꾸면 소개 문장·시작 단추·진도 막대가 그 언어를 따라간다
+  return { refresh, setCourse(c, l) { course = c; lang = l; lead(); refresh(); } };
 }

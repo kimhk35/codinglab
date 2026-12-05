@@ -8,6 +8,8 @@ const SHELL = [
   'js/app.js',
   'js/course-check.js',
   'js/courses/py.js',
+  'js/courses/c.js',
+  'js/courses/r.js',
   'js/errors-ko.js',
   'js/explain-step.js',
   'js/grade.js',
@@ -16,8 +18,12 @@ const SHELL = [
   'js/offline.js',
   'js/offline-list.js',
   'js/progress.js',
+  'js/runtime/c-worker.js',
+  'js/runtime/c.js',
   'js/runtime/python-worker.js',
   'js/runtime/python.js',
+  'js/runtime/r-helper.js',
+  'js/runtime/r.js',
   'js/stepper.js',
   'js/tour.js',
   'js/viz.js'
@@ -33,11 +39,22 @@ self.addEventListener('activate', e => {
 const scope = () => new URL(self.registration.scope);
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.origin !== location.origin) return;
   const path = url.pathname.slice(scope().pathname.length);
+  // 실행기(R)는 파일을 읽기 전에 크기만 묻는 HEAD 요청도 보낸다 — 저장본이 있으면 그 머리말로 답한다.
+  if (req.method === 'HEAD' && path.startsWith('vendor/')) { e.respondWith(headFromCache(req)); return; }
+  if (req.method !== 'GET') return;
   if (path.startsWith('vendor/')) { e.respondWith(runtimeFirst(req)); return; }
   e.respondWith(networkFirst(req, req.mode === 'navigate' ? './' : null));
 });
+
+async function headFromCache(req) {
+  const hit = await (await caches.open(RUNTIME_CACHE)).match(req.url, { ignoreSearch: true });
+  if (!hit) return fetch(req);
+  const h = new Headers(hit.headers);
+  if (!h.has('Content-Length')) h.set('Content-Length', String((await hit.clone().arrayBuffer()).byteLength));
+  return new Response(null, { status: 200, headers: h });
+}
 
 async function runtimeFirst(req) {
   const cache = await caches.open(RUNTIME_CACHE);

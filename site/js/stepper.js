@@ -68,13 +68,14 @@ function boxGroup(title, scope, prevScope, func, upto, pointer = true) {
       const row2 = node('div', 'cells');
       val.items.forEach((it, i) => {
         const c = node('div', 'cell' + (i >= before ? ' new' : '') + (at && at.i === i ? ' cur' : ''));
-        c.append(node('div', 'ptr', at && at.i === i ? '▼ ' + at.name : ''), node('div', 'cv', it), node('div', 'ci', `[${i}]` + (i === val.n - 1 ? ' [-1]' : '')));
+        const base = meta.base ?? 0;
+        c.append(node('div', 'ptr', at && at.i === i ? '▼ ' + at.name : ''), node('div', 'cv', it), node('div', 'ci', `[${i + base}]` + (base === 0 && i === val.n - 1 ? ' [-1]' : '')));
         row2.append(c);
       });
       if (val.n > val.items.length) row2.append(node('div', 'more', `… ${val.n - val.items.length}칸 더`));
-      if (!val.n) row2.append(node('div', 'cell empty-list', '빈 리스트'));
+      if (!val.n) row2.append(node('div', 'cell empty-list', val.t === '벡터' ? '빈 벡터' : '빈 리스트'));
       box.append(tag, row2);
-    } else box.append(tag, node('div', 'val' + (val.t === '글자' || val.t === '리스트' ? ' long' : ''), val.v), node('small', 'type', val.t), h);
+    } else box.append(tag, node('div', 'val' + (val.t === '글자' || val.t === '리스트' || val.t === '벡터' ? ' long' : ''), val.v), node('small', 'type', val.t), h);
     row.append(box);
   }
   g.append(row);

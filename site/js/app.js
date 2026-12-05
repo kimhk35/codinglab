@@ -5,6 +5,8 @@ import { errorLocation } from './viz.js';
 import { createProgress } from './progress.js';
 import { renderGuide, gradeLesson, renderDiff, renderMap, renderCheck, renderRoute, renderPass, mismatchMessage } from './lesson.js';
 import py from './courses/py.js';
+import rCourse from './courses/r.js';
+import cCourse from './courses/c.js';
 import { openStepper, closeStepper } from './stepper.js';
 import { checkBlanks } from './grade.js';
 import { createTour, TUTORIAL } from './tour.js';
@@ -15,14 +17,14 @@ function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) 
 
 const tracks = {
   py: { name: 'Python', mark: 'Py', note: `처음 배우기 쉬운 언어 · ${py.lessons.length}개 실습`, color: '#2d71b3', course: py },
-  r: { name: 'R', mark: 'R', note: '데이터와 기초 통계', color: '#387d67' },
-  c: { name: 'C', mark: 'C', note: '자료형과 연산의 기초', color: '#845da6' },
+  r: { name: 'R', mark: 'R', note: `데이터와 기초 통계 · ${rCourse.lessons.length}개 실습`, color: '#387d67', course: rCourse },
+  c: { name: 'C', mark: 'C', note: `자료형과 연산의 기초 · ${cCourse.lessons.length}개 실습`, color: '#845da6', course: cCourse },
   m: { name: 'MATLAB', mark: 'M', note: '수치 계산과 벡터 (코드 보기)', color: '#b85c23' }
 };
 const courses = Object.values(tracks).map(t => t.course).filter(Boolean);
 let storage = null; try { storage = window.localStorage; } catch { /* 막힌 저장소 */ }
 const progress = createProgress(storage);
-let lang = 'py', course = py, idx = 0, touring = false;
+let lang = tracks[progress.getLang()]?.course ? progress.getLang() : 'py', course = tracks[lang].course, idx = 0, touring = false;
 const lesson = () => touring ? TUTORIAL : course.lessons[idx];
 let hero = null;
 
@@ -61,18 +63,57 @@ function insertAtCursor(text) {
   editor.setRangeText(text, s, e, 'end'); editor.focus();
   editor.dispatchEvent(new Event('input'));
 }
-const SYMS = [['tab', 'Tab', '    '], ...'()[]{}"\':=,#'.split('').map(c => [c, c, c])];
-for (const [key, label, text] of SYMS) {
-  const b = node('button', 'sym', label); b.dataset.sym = key; b.type = 'button';
-  b.addEventListener('mousedown', e => e.preventDefault());
-  b.onclick = () => insertAtCursor(text);
-  $('symbolBar').append(b);
+// 태블릿용 기호 줄: 언어마다 자주 쓰는 기호가 다르다(들여쓰기도 Python 4칸, R·C 2칸)
+const chars = s => s.split('').map(c => [c, c, c]);
+const SYMS = {
+  py: [['tab', 'Tab', '    '], ...chars('()[]{}"\':=,#')],
+  r: [['tab', 'Tab', '  '], ['<-', '<-', ' <- '], ...chars('()[]{}"=,#$'), ['%%', '%%', '%%']],
+  c: [['tab', 'Tab', '  '], ...chars(';()[]{}"&%=,#')]
+};
+function paintSymbols(l) {
+  $('symbolBar').replaceChildren(...(SYMS[l] || SYMS.py).map(([key, label, text]) => {
+    const b = node('button', 'sym', label); b.dataset.sym = key; b.type = 'button';
+    b.addEventListener('mousedown', e => e.preventDefault());
+    b.onclick = () => insertAtCursor(text);
+    return b;
+  }));
 }
+paintSymbols(lang);
 
 // ---------- 실행 ----------
-const runner = createPythonRunner({ onProgress: msg => { if (msg) $('runLabel').textContent = '준비 중…'; } });
-const markReady = () => runner.ready.then(() => { $('runBtn').dataset.ready = '1'; $('runLabel').textContent = '코드 실행'; }, () => { $('runLabel').textContent = '불러오기 실패'; $('feedback').textContent = loadFailMessage('Python'); });
-markReady();
+// 실행기는 언어마다 하나씩, 그 언어를 처음 고를 때 만든다(받는 양이 큰 R 은 R 을 고를 때만 받는다).
+const NAMES = { py: 'Python', r: 'R', c: 'C' };
+const activeLang = () => touring ? 'py' : lang; // 사용법 연습은 늘 Python
+const progressFor = l => msg => { if (msg && activeLang() === l) $('runLabel').textContent = '준비 중…'; };
+const LOADERS = {
+  py: () => Promise.resolve(createPythonRunner({ onProgress: progressFor('py') })),
+  r: () => import('./runtime/r.js').then(m => m.createRRunner({ onProgress: progressFor('r') })),
+  c: () => import('./runtime/c.js').then(m => m.createCRunner({ onProgress: progressFor('c') }))
+};
+const STOPPED = { ok: false, stdout: '', error: 'KeyboardInterrupt', steps: [], meta: { conds: {}, loops: [] }, truncated: false };
+// 모듈을 받는 동안 부른 실행도 기다렸다가 돌린다. 그 사이 중지하면 돌리지 않는다.
+function lazyRunner(load) {
+  let real = null, gen = 0;
+  const p = load().then(r => (real = r));
+  const later = pick => (code, stdin) => { const g = gen; return p.then(r => (g !== gen ? STOPPED : pick(r)(code, stdin)), () => ({ ...STOPPED, error: loadFailMessage(NAMES[lang]) })); };
+  return {
+    get ready() { return real ? real.ready : p.then(r => r.ready); },
+    run: later(r => r.run), trace: later(r => r.trace),
+    stop() { gen++; real?.stop(); }
+  };
+}
+const runners = {};
+const runnerFor = l => (runners[l] ??= lazyRunner(LOADERS[l]));
+const runner = () => runnerFor(activeLang());
+let readyFor = null;
+const READS = { py: 'input()', r: 'readline()', c: 'scanf()' };
+function markReady() {
+  const l = activeLang(), r = runnerFor(l);
+  $('stdinHint').textContent = `${READS[l]}이 읽을 값을 한 줄에 하나씩`;
+  if (readyFor !== l) { readyFor = l; $('runBtn').dataset.ready = '0'; $('runLabel').textContent = '준비 중…'; }
+  r.ready.then(() => { if (activeLang() !== l) return; $('runBtn').dataset.ready = '1'; $('runLabel').textContent = '코드 실행'; },
+    () => { if (activeLang() !== l) return; $('runLabel').textContent = '불러오기 실패'; $('feedback').textContent = loadFailMessage(NAMES[l]); });
+}
 
 let running = false, slowTimer = 0;
 const stdinLines = () => { const v = $('stdin').value.replace(/\r/g, ''); return v === '' ? [] : v.split('\n'); };
@@ -123,7 +164,7 @@ function clearResult() {
 async function execute(code, stdin) {
   $('runState').textContent = '실행 중';
   $('out').textContent = ''; showError(null);
-  const r = await runner.run(code, stdin);
+  const r = await runner().run(code, stdin);
   const stopped = r.error === 'KeyboardInterrupt';
   $('out').textContent = r.stdout || (r.ok ? '출력된 값이 없습니다.' : '');
   showError(r.error);
@@ -138,11 +179,11 @@ async function onRun() {
   clearTimeout(slowTimer); slowTimer = setTimeout(() => $('stopBtn').classList.add('urgent'), 5000);
   const l = lesson();
   let g;
-  try { g = await gradeLesson(l, editor.value, stdinLines(), execute, (c, s) => runner.run(c, s)); }
+  try { g = await gradeLesson(l, editor.value, stdinLines(), execute, (c, s) => runner().run(c, s)); }
   finally {
     clearTimeout(slowTimer); $('stopBtn').classList.remove('urgent');
     running = false; $('stopBtn').disabled = true; $('runBtn').disabled = false;
-    if (runner.ready) markReady();
+    markReady();
   }
   const fb = $('feedback');
   if (touring) tour.ran();
@@ -171,12 +212,13 @@ function exitStep() {
 }
 async function onStep() {
   if (running) return;
+  if (activeLang() === 'c') { $('feedback').textContent = 'C의 한 줄씩 보기는 준비 중이에요. 지금은 ▶ 코드 실행으로 결과를 확인해 주세요.'; return; }
   if (!checkBlanks(editor.value)) { exitStep(); $('runState').textContent = '빈칸 남음'; $('feedback').textContent = '빈칸(___)을 먼저 채워 주세요.'; return; }
   running = true; $('stopBtn').disabled = false; $('runBtn').disabled = true; $('stepBtn').disabled = true;
   $('stepBtn').textContent = '기록하는 중…';
   const code = editor.value;
   let t;
-  try { t = await runner.trace(code, stdinLines()); }
+  try { t = await runner().trace(code, stdinLines()); }
   finally {
     running = false; $('stopBtn').disabled = true; $('runBtn').disabled = false; $('stepBtn').disabled = false;
     $('stepBtn').textContent = '한 줄씩 보기'; markReady();
@@ -191,7 +233,7 @@ $('stepBtn').onclick = onStep;
 $('stepExit').onclick = () => { exitStep(); editor.focus(); };
 
 $('runBtn').onclick = () => { exitStep(); onRun(); };
-$('stopBtn').onclick = () => { if (running) { runner.stop(); $('runBtn').dataset.ready = '0'; $('runLabel').textContent = '준비 중…'; } };
+$('stopBtn').onclick = () => { if (running) { runner().stop(); $('runBtn').dataset.ready = '0'; $('runLabel').textContent = '준비 중…'; } };
 editor.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); exitStep(); onRun(); } });
 $('download').onclick = () => {
   const u = URL.createObjectURL(new Blob([editor.value + '\n'], { type: 'text/plain;charset=utf-8' }));
@@ -217,11 +259,12 @@ function select(i) {
       box.append(use); $('showSolution').after(box);
     }
   });
-  $('filename').textContent = l.id.replace(/^py-/, '') + '.' + course.ext;
+  $('filename').textContent = l.id.replace(/^[a-z]+-/, '') + '.' + course.ext;
   editor.value = progress.getDraft(lang, l.id) ?? l.starter; editor.scrollTop = 0; numbers();
   $('stdin').value = l.cases[0].stdin.join('\n');
   clearResult();
   paintRoute();
+  markReady();
 }
 function paintRoute() {
   hero?.refresh();
@@ -241,6 +284,20 @@ $('reset').onclick = () => {
 // ---------- 창 ----------
 const openMap = () => { renderMap(course, progress, lesson().id, i => { select(i); $('mapPanel').close(); goWork(); }); if (!$('mapPanel').open) $('mapPanel').showModal(); };
 $('mapBtn').onclick = openMap;
+function setLang(next) {
+  if (!tracks[next]?.course || next === lang) return;
+  exitStep();
+  if (touring) { touring = false; tour.stop(false, true); }
+  lang = next; course = tracks[next].course; progress.setLang(next);
+  paintSymbols(next); paintTracks(); hero?.setCourse(course, lang);
+  const last = course.lessons.findIndex(l => l.id === progress.getLast(lang));
+  select(last >= 0 ? last : 0);
+}
+$('langSel').onchange = () => {
+  const next = $('langSel').value;
+  if (running) { $('langSel').value = lang; $('feedback').textContent = '실행이 끝난 뒤 언어를 바꿀 수 있어요. 멈추려면 ■ 중지를 누르세요.'; return; }
+  setLang(next);
+};
 const openCheck = () => { $('checkName').value = progress.load().name; renderCheck(courses, progress); renderOfflinePanel($('offlineBox')); $('importMsg').textContent = ''; if (!$('checkScreen').open) $('checkScreen').showModal(); };
 $('checkBtn').onclick = openCheck;
 $('checkName').addEventListener('input', () => { progress.setName($('checkName').value.trim()); renderCheck(courses, progress); });
@@ -281,14 +338,14 @@ const tour = createTour({
     touring = true;
     renderTutorialGuide();
     $('filename').textContent = 'practice.py';
-    editor.value = TUTORIAL.starter; editor.scrollTop = 0; numbers();
+    editor.value = TUTORIAL.starter; editor.scrollTop = 0; numbers(); markReady();
     $('stdin').value = '';
     clearResult(); paintRoute(); goWork();
     return true;
   },
   leave() {
     const back = () => { if (running) { setTimeout(back, 100); return; } touring = false; select(tourBack); };
-    if (running) runner.stop();
+    if (running) runner().stop();
     back();
   }
 });

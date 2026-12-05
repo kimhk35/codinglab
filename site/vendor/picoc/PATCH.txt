@@ -1,0 +1,2 @@
+코딩랩 메모: npm picoc-js@1.0.12 의 dist/bundle.js 에서 만듦(wasm 은 파일 안에 들어 있음).
+첫 4줄(node 전용 path·fs·crypto·child_process 가져오기)을 빈 객체로 바꾸고, 공장 함수 picoc 를 내보내기에 더함.

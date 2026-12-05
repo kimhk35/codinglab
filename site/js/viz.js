@@ -119,6 +119,12 @@ export function skippedLines(steps, meta, k) {
 /** 오류 메시지에서 학생 코드의 줄(1부터)과, 문법 오류면 칸(앞 공백을 뺀 코드 기준, 0부터) */
 export function errorLocation(raw) {
   const text = String(raw || '');
+  // R: "line 3: …" / "line 2 col 5: …" (칸은 앞 공백을 뺀 기준으로 실행기가 계산해 둔다)
+  const rm = text.match(/^line (\d+)(?: col (\d+))?: /);
+  if (rm) return { line: Number(rm[1]), col: rm[2] == null ? null : Number(rm[2]) };
+  // C(picoc): "file.c:3:10 메시지"
+  const cm = text.match(/file\.c:(\d+):\d+/);
+  if (cm) return { line: Number(cm[1]), col: null };
   const re = /File "<exec>", line (\d+)/g;
   let m, line = null, at = -1;
   while ((m = re.exec(text))) { line = Number(m[1]); at = m.index; }

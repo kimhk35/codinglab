@@ -1,6 +1,6 @@
 // Python 과정 데이터. 계획서1에서는 1단원 견본 6개만 넣는다(나머지는 계획서2).
 export default {
-  lang: 'py', name: 'Python', ext: 'py',
+  lang: 'py', name: 'Python', josa: '을', ext: 'py',
   units: [
     { id: 'u1', title: '출력과 값', goal: '화면에 글자와 수를 보여 줄 수 있어요' },
     { id: 'u2', title: '변수와 계산', goal: '값에 이름을 붙여 저장하고 다시 쓸 수 있어요' },

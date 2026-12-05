@@ -1,0 +1,2 @@
+코딩랩 메모: npm webr@0.6.1 의 dist 에서 가져옴(repl·tests·맵·d.ts 제외).
+webr.mjs 첫 6줄(node 전용 module·url·path 가져오기)을 지우고 __filename·__dirname 빈 값 한 줄로 바꿈.
