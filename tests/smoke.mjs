@@ -775,6 +775,8 @@ check('오프라인: 한 번 열고 실행하면 인터넷이 끊겨도 열리�
   let r = await runCode(page, 'print("연결됨")');
   assert(r.out.trim() === '연결됨', '처음 실행: ' + r.out);
   assert(/오프라인에서도 열림/.test(await page.textContent('#netBadge')) && await page.isVisible('#netBadge'), '저장됨 표시 없음');
+  // 한 번 실행한 실행기는 저장소에 들어가야 한다(첫 방문엔 일꾼이 서비스 워커보다 먼저 떠도)
+  await page.waitForFunction(async () => (await (await caches.open('coding-lab-runtime-v1')).keys()).length >= 5, null, { timeout: 30000, polling: 500 });
   await page.context().setOffline(true);
   await page.reload({ waitUntil: 'load' }); await ready(page);
   r = await runCode(page, 'print(6 * 7)');

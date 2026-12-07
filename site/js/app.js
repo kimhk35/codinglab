@@ -10,7 +10,7 @@ import cCourse from './courses/c.js';
 import { openStepper, closeStepper } from './stepper.js';
 import { checkBlanks } from './grade.js';
 import { createTour, TUTORIAL } from './tour.js';
-import { registerOffline, renderOfflinePanel, loadFailMessage } from './offline.js';
+import { registerOffline, renderOfflinePanel, loadFailMessage, keepRuntime } from './offline.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -111,7 +111,7 @@ function markReady() {
   const l = activeLang(), r = runnerFor(l);
   $('stdinHint').textContent = `${READS[l]}이 읽을 값을 한 줄에 하나씩`;
   if (readyFor !== l) { readyFor = l; $('runBtn').dataset.ready = '0'; $('runLabel').textContent = '준비 중…'; }
-  r.ready.then(() => { if (activeLang() !== l) return; $('runBtn').dataset.ready = '1'; $('runLabel').textContent = '코드 실행'; },
+  r.ready.then(() => { keepRuntime(l); if (activeLang() !== l) return; $('runBtn').dataset.ready = '1'; $('runLabel').textContent = '코드 실행'; },
     () => { if (activeLang() !== l) return; $('runLabel').textContent = '불러오기 실패'; $('feedback').textContent = loadFailMessage(NAMES[l]); });
 }
 

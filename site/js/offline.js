@@ -50,6 +50,13 @@ async function download(lang, onPart) {
   }
 }
 
+// 실행기를 한 번 불러오면 그 파일을 오프라인 저장소에도 넣어 둔다.
+// (실행기는 일꾼이 받는데, 첫 방문엔 일꾼이 서비스 워커보다 먼저 떠서 저장을 거치지 않는다. 파일은 이미 브라우저에 있어 금방 끝난다.)
+export function keepRuntime(lang) {
+  if (!hasCache() || navigator.onLine === false || !RUNTIMES[lang]) return Promise.resolve();
+  return download(lang, () => {}).catch(() => {});
+}
+
 // 확인 화면 아래 칸
 export function renderOfflinePanel(box) {
   box.replaceChildren(node('h3', '', '이 기기에 실행기 받아 두기'));
