@@ -221,6 +221,25 @@ check('길 지도: 정류장 수·지금 여기·완료 칸·단원 열기', asy
 });
 
 // ---------- 계획서2 Task 4: 결과 비교·축하 카드 ----------
+check('길 지도: 단원 12개가 PC 폭에 다 들어가고, 휴대폰에서는 지금 단원이 보임', async () => {
+  for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+    const page = await open({ viewport: vp }); await ready(page);
+    await openLesson(page, 'py-u10-03');
+    await page.waitForTimeout(300);
+    const m = await page.evaluate(() => {
+      const r = document.getElementById('route'), rb = r.getBoundingClientRect();
+      const cur = r.querySelector('.stop.current .node').getBoundingClientRect();
+      const tall = [...r.querySelectorAll('.dots')].some(d => d.getBoundingClientRect().height > 14);
+      const wrapped = [...r.querySelectorAll('.stop h4')].some(h => h.getBoundingClientRect().height > 24);
+      return { fits: r.scrollWidth <= r.clientWidth + 1, curIn: cur.left >= rb.left && cur.right <= rb.right, tall, wrapped };
+    });
+    if (vp.width > 1000) assert(m.fits, 'PC 폭에서 길 지도가 넘침');
+    assert(m.curIn, vp.width + 'px: 지금 단원이 길 지도 밖');
+    assert(!m.tall, vp.width + 'px: 진도 점이 두 줄로 넘침');
+    assert(!m.wrapped, vp.width + 'px: 단원 이름이 두 줄');
+    await page.context().close();
+  }
+});
 check('결과: 맞은 줄 ✓·다른 줄 빨강·줄 번호 안내', async () => {
   const page = await open(); await ready(page);
   await openLesson(page, 'py-u1-06');
@@ -239,8 +258,8 @@ check('결과: 축하 카드의 다음 실습·다음 단원 단추', async () =
   assert((await page.textContent('#diff')).includes('완성'), '축하 문구 없음');
   await page.click('#passNext');
   assert(await page.getAttribute('#guide', 'data-lesson') === 'py-u1-04', '다음 실습으로 안 감');
-  await openLesson(page, 'py-u1-06');
-  await runCode(page, py.sol['py-u1-06']);
+  await openLesson(page, 'py-u1-08');
+  await runCode(page, py.sol['py-u1-08']);
   const want = py.units.length > 1 ? '다음 단원 시작하기' : '과정을 모두 마쳤어요';
   assert((await page.textContent('#diff')).includes(want), `"${want}" 없음: ` + await page.textContent('#diff'));
   await page.context().close();
@@ -494,7 +513,7 @@ check('대문: 처음 온 사람은 1단원부터 시작', async () => {
   assert((await page.textContent('#startBtn')).includes('1단원부터 시작하기'), '시작 단추: ' + await page.textContent('#startBtn'));
   assert(await page.isHidden('#restartLink'), '진도가 없는데 처음부터 하기가 보임');
   const st = await page.$$eval('#homeProg .seg', els => els.map(e => e.getAttribute('aria-label')));
-  assert(st.length === 7 && st[2].includes('조건') && st[6].includes('성적 처리기'), '진도 막대: ' + st.join('|'));
+  assert(st.length === 12 && st[2].includes('조건') && st[11].startsWith('프로젝트 4개') && st[11].includes('12개'), '진도 막대: ' + st.join('|'));
   await page.click('#homeProg .seg:nth-child(3)');
   assert(await page.getAttribute('#guide', 'data-lesson') === 'py-u3-01', '단원 누르기: ' + await page.getAttribute('#guide', 'data-lesson'));
   assert(await page.isVisible('#guide') && await page.isHidden('#demo'), '실습 화면으로 안 바뀜');
@@ -697,6 +716,22 @@ check('과정: 모든 실습의 정답이 모든 검사 사례를 통과', async
   assert(bad.length === 0, bad.join(' / '));
   await page.context().close();
 });
+check('과정: 모든 정답을 한 줄씩 보기로 기록해도 오류 없음', async () => {
+  const page = await open();
+  const bad = await page.evaluate(async () => {
+    const { createPythonRunner } = await import('./js/runtime/python.js');
+    const py = (await import('./js/courses/py.js')).default;
+    const runner = createPythonRunner(); const bad = [];
+    for (const l of py.lessons) {
+      const t = await runner.trace(l.solution, l.cases[0].stdin);
+      if (t.error) bad.push(l.id + ' → ' + t.error.split('\n').slice(-1)[0]);
+      else if (!t.steps.length) bad.push(l.id + ' → 단계 없음');
+    }
+    return bad;
+  });
+  assert(bad.length === 0, bad.join(' / '));
+  await page.context().close();
+});
 check('과정: 빈칸을 남기고 실행하면 안내', async () => {
   const page = await open(); await ready(page);
   await openLesson(page, 'py-u1-04');
@@ -751,16 +786,16 @@ check('과정: 확인 화면과 진도 내보내기·불러오기', async () => 
   await page.click('#checkBtn');
   await page.fill('#checkName', '김코딩');
   const txt = await page.textContent('#checkScreen');
-  for (const w of ['김코딩', 'Python', '출력과 값', '1 / 6']) assert(txt.includes(w), `확인 화면에 "${w}" 없음`);
+  for (const w of ['김코딩', 'Python', '출력과 값', '1 / 8']) assert(txt.includes(w), `확인 화면에 "${w}" 없음`);
   assert(/\d{1,2}:\d{2}/.test(txt), '마지막 완료 시각 없음');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#exportBtn')]);
   const file = fileURLToPath(new URL('./out/progress.json', import.meta.url));
   await dl.saveAs(file);
   await page.evaluate(() => localStorage.clear()); await page.reload();
   await page.click('#checkBtn');
-  assert((await page.textContent('#checkScreen')).includes('0 / 6'), '지운 뒤에도 진도가 남음');
+  assert((await page.textContent('#checkScreen')).includes('0 / 8'), '지운 뒤에도 진도가 남음');
   await page.setInputFiles('#importInput', file);
-  await page.waitForFunction(() => document.getElementById('checkScreen').textContent.includes('1 / 6'), null, { timeout: 5000 });
+  await page.waitForFunction(() => document.getElementById('checkScreen').textContent.includes('1 / 8'), null, { timeout: 5000 });
   await page.context().close();
 });
 

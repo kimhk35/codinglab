@@ -71,7 +71,7 @@ function startDemo() {
 // ---------- 시작 단추 · 진도 막대 ----------
 const unitLabel = (course, unitId) => {
   const i = course.units.findIndex(u => u.id === unitId), u = course.units[i];
-  return unitId === 'p' ? `프로젝트 ${u.title}` : `${i + 1}단원 ${u.title}`;
+  return unitId === 'p' ? (u.title.includes('프로젝트') ? u.title : `프로젝트 ${u.title}`) : `${i + 1}단원 ${u.title}`;
 };
 
 export function mountHero({ course, progress, lang, onPick, onTour }) {

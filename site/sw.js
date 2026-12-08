@@ -11,6 +11,8 @@ const SHELL = [
   'js/courses/py.js',
   'js/courses/c.js',
   'js/courses/m.js',
+  'js/courses/order.js',
+  'js/courses/py-more.js',
   'js/courses/r.js',
   'js/errors-ko.js',
   'js/explain-step.js',

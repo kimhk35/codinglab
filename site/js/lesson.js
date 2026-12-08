@@ -150,7 +150,7 @@ export function renderCheck(courses, progress) {
     c.units.forEach((u, ui) => {
       const ls = c.lessons.filter(l => l.unit === u.id);
       const cnt = ls.filter(l => progress.isDone(c.lang, l.id)).length;
-      const row = node('p', 'check-row'); row.append(node('span', '', `${ui + 1}단원 ${u.title}`), node('b', '', `${cnt} / ${ls.length}`));
+      const row = node('p', 'check-row'); row.append(node('span', '', u.id === 'p' ? u.title : `${ui + 1}단원 ${u.title}`), node('b', '', `${cnt} / ${ls.length}`));
       box.append(row);
     });
     for (const t of Object.values(st.done[c.lang] || {})) lastTime = Math.max(lastTime, t);
@@ -164,7 +164,7 @@ export function renderCheck(courses, progress) {
 export function renderRoute(course, progress, currentId, onUnit) {
   const root = $('route'); root.replaceChildren();
   const cur = course.lessons.find(l => l.id === currentId);
-  const track = node('div', 'route-track');
+  const track = node('div', 'route-track' + (course.units.length > 8 ? ' many' : ''));
   track.style.setProperty('--n', course.units.length);
   course.units.forEach((u, ui) => {
     const ls = course.lessons.filter(l => l.unit === u.id);
@@ -175,12 +175,20 @@ export function renderRoute(course, progress, currentId, onUnit) {
     stop.dataset.unit = u.id;
     if (isHere) stop.append(node('span', 'here', '지금 여기'));
     const btn = node('button', 'node', isProj ? '★' : String(ui + 1));
-    btn.setAttribute('aria-label', `${isProj ? '프로젝트' : ui + 1 + '단원'} ${u.title} 실습 목록 열기`);
+    btn.setAttribute('aria-label', `${isProj ? (u.title.includes('프로젝트') ? '' : '프로젝트 ') : ui + 1 + '단원 '}${u.title} 실습 목록 열기`);
     btn.onclick = () => onUnit(u.id);
     const dots = node('div', 'dots');
     ls.forEach(l => { const d = node('span', progress.isDone(course.lang, l.id) ? 'd' : l.id === currentId ? 'c' : ''); d.title = l.title; dots.append(d); });
-    stop.append(btn, node('h4', '', u.title), dots, node('p', '', `${done} / ${ls.length}`));
+    // 길 지도에는 괄호 풀이를 뺀 짧은 이름을 쓴다(전체 이름은 마우스를 올리면 보임)
+    const h = node('h4', '', u.title.replace(/\s*\(.*\)$/, '')); h.title = u.title;
+    stop.append(btn, h, dots, node('p', '', `${done} / ${ls.length}`));
     track.append(stop);
   });
   root.append(track);
+  // 길이 화면보다 길면 지금 단원이 가운데 오게 옆으로 밀어 둔다
+  const here = track.querySelector('.stop.current');
+  if (here && root.scrollWidth > root.clientWidth) {
+    const off = here.getBoundingClientRect().left - root.getBoundingClientRect().left + root.scrollLeft;
+    root.scrollLeft = Math.max(0, off - (root.clientWidth - here.offsetWidth) / 2);
+  }
 }

@@ -374,3 +374,8 @@ nav .help-btn{align-self:center;display:block;border:1px solid #f0c48f;backgroun
 .self-done{margin-top:10px;background:#2f8a64;color:#fff;font-weight:700;border-radius:7px;padding:7px 14px;font-size:14px}
 .self-done:disabled{opacity:.6;cursor:default}
 .self-tag{font-size:13px;color:#b85c23;font-weight:600}
+/* 단원이 많은 과정(9개 이상): 정류장을 좁히고 진도 점을 작게 */
+.route-track.many{grid-template-columns:repeat(var(--n),minmax(86px,1fr));min-width:calc(var(--n) * 86px)}
+.route-track.many h4{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
+.route-track.many .dots{gap:2px;flex-wrap:nowrap}
+.route-track.many .dots span{width:6px;height:6px;border-radius:2px}

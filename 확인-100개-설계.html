@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코딩랩 — 언어마다 100개 실습 설계 확인</title>
+<style>
+  :root { --ink:#1d2a36; --mute:#5d6b78; --line:#d9e0e6; --bg:#f6f8fa; --hi:#e0742b; --new:#2a7f62; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.65 "Pretendard", "Malgun Gothic", sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: #fff; border-bottom: 1px solid var(--line); padding: 22px 28px 0; }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  .sub { color: var(--mute); margin: 0 0 14px; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button { border: 0; background: none; padding: 10px 16px; font: inherit; color: var(--mute); border-bottom: 3px solid transparent; cursor: pointer; }
+  nav button[aria-selected="true"] { color: var(--ink); font-weight: 700; border-color: var(--hi); }
+  main { max-width: 1060px; margin: 0 auto; padding: 24px 28px 60px; }
+  section[hidden] { display: none; }
+  h2 { font-size: 20px; margin: 28px 0 10px; }
+  h2:first-child { margin-top: 0; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 12px 0; }
+  .q { border-left: 4px solid var(--hi); }
+  .q h3 { margin: 0 0 6px; font-size: 17px; }
+  .opt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .opt div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+  .opt .rec { border: 2px solid var(--hi); background: #fff8f2; }
+  .tag { display: inline-block; font-size: 13px; padding: 1px 8px; border-radius: 99px; background: var(--hi); color: #fff; margin-left: 6px; }
+  .note { color: var(--mute); font-size: 14.5px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 15px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #eef2f5; }
+  td.k { white-space: nowrap; }
+  .kind { font-size: 12.5px; padding: 1px 7px; border-radius: 4px; background: #eef2f5; color: var(--mute); }
+  tr.unit td { background: #f2f5f8; font-weight: 700; padding-top: 12px; }
+  tr.new td:nth-child(2) { color: var(--new); font-weight: 600; }
+  .new-dot { color: var(--new); font-weight: 700; }
+  .bars { display: grid; gap: 6px; }
+  .bar { display: grid; grid-template-columns: 170px 1fr 60px; gap: 10px; align-items: center; font-size: 14.5px; }
+  .bar .t { height: 16px; border-radius: 4px; background: #eef2f5; overflow: hidden; display: flex; }
+  .bar .t i { display: block; height: 100%; background: #9fb3c4; }
+  .bar .t b { display: block; height: 100%; background: var(--new); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .steps .card { margin: 0; }
+  .steps b.n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; margin-right: 6px; font-size: 13px; }
+  @media (max-width: 760px) { .opt, .steps { grid-template-columns: 1fr; } .bar { grid-template-columns: 110px 1fr 40px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>코딩랩 — 언어마다 실습 100개</h1>
+  <p class="sub">위 탭을 하나씩 눌러 보세요. 고칠 곳이 없으면 "추천대로"라고 답해 주시면 돼요.</p>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-t="t1">한눈에</button>
+    <button role="tab" data-t="t2">100개 목록</button>
+    <button role="tab" data-t="t3">언어별 차이</button>
+    <button role="tab" data-t="t4">정할 것 2가지</button>
+  </nav>
+</header>
+<main>
+
+<section id="t1">
+  <h2>39개 → 100개, 이렇게 늘려요</h2>
+  <div class="card">
+    <div class="bars" id="bars"></div>
+    <p class="note" style="margin-top:10px"><span class="new-dot">■ 초록</span> = 새로 쓰는 실습 · 회색 = 지금 있는 실습(그대로 둬요)</p>
+  </div>
+  <div class="card">
+    <ul>
+      <li><b>지금 있는 39개는 그대로 둬요.</b> 실습 번호도 그대로라 학생들이 쌓아 둔 진도와 코드가 사라지지 않아요.</li>
+      <li><b>기존 6단원은 6개 → 8개</b>로 조금씩 늘려 연습을 보태요(+12).</li>
+      <li><b>새 단원 5개</b>(8개씩, +40): 글자 다루기 · 반복 더 깊게 · 표 자료 · 찾기와 줄 세우기 · 이름표 자료. 지금 과정 다음에 배우는 "2부" 내용이에요.</li>
+      <li><b>프로젝트 1개 → 4개</b>(3개씩, +9): 성적 처리기에 더해 용돈 기록장 · 단어 퀴즈 · 가게 재고 관리.</li>
+      <li>네 언어 모두 같은 단원·같은 소재로 가고, 언어마다 그 언어다운 방식으로 바꿔요(「언어별 차이」 탭).</li>
+      <li>실습 한 개 순서는 지금처럼 <b>읽기 → 따라 하기 → 고치기 → 빈칸 → 직접 짜기</b>로 점점 스스로 하는 몫이 커져요.</li>
+    </ul>
+  </div>
+  <h2>만드는 순서</h2>
+  <div class="steps">
+    <div class="card"><b class="n">1</b><b>Python 100개</b><p class="note">한 줄씩 보기가 가장 좋은 언어라 먼저. 길 지도가 단원 12개를 담게 손봐요. 끝나면 미리보기.</p></div>
+    <div class="card"><b class="n">2</b><b>R 100개</b><p class="note">정답이 진짜 R에서 다 통과하는지 자동 시험.</p></div>
+    <div class="card"><b class="n">3</b><b>C 100개</b><p class="note">picoc(작은 C 실행기)가 글자·구조체를 어디까지 돌리는지 먼저 시험해 보고 써요.</p></div>
+    <div class="card"><b class="n">4</b><b>MATLAB 100개</b><p class="note">비교로 확인하는 방식 그대로.</p></div>
+  </div>
+  <p class="note">언어 하나가 끝날 때마다 미리보기를 드리고, 「올려줘」 하시면 그때그때 실제 사이트에 올려요. 언어 하나에 새 실습 61개라 꽤 큰 일이에요.</p>
+</section>
+
+<section id="t2" hidden>
+  <h2>100개 목록 (Python 기준)</h2>
+  <p class="note">초록 제목이 새로 쓰는 61개예요. R·C·MATLAB은 같은 제목으로 가고, 언어에 맞게 조금 바뀌는 곳은 「언어별 차이」 탭에 있어요.</p>
+  <table id="list"></table>
+</section>
+
+<section id="t3" hidden>
+  <h2>언어별로 달라지는 곳</h2>
+  <table>
+    <tr><th>단원</th><th>Python</th><th>R</th><th>C</th><th>MATLAB</th></tr>
+    <tr><td>글자 다루기</td><td>문자열 자르기 [0:3], .upper()</td><td>nchar, substr, toupper, paste</td><td>글자 배열 char[], strlen, 한 글자씩 (한글 대신 영어 단어로 연습)</td><td>작은따옴표 글자, 칸으로 꺼내기, upper, strrep</td></tr>
+    <tr><td>표 자료</td><td>리스트 안의 리스트</td><td>matrix, 행·열 이름</td><td>2차원 배열 int a[3][4]</td><td>행렬 — MATLAB이 가장 잘하는 곳</td></tr>
+    <tr><td>찾기와 줄 세우기</td><td>sorted, in</td><td>sort, which, order</td><td>정렬을 직접 짜기(내장 정렬 실습은 직접 짠 정렬로 바꿈)</td><td>sort, find</td></tr>
+    <tr><td>이름표 자료</td><td>사전 dict</td><td>이름 붙은 list</td><td>구조체 struct</td><td>구조체 s.name</td></tr>
+    <tr><td>함수 더 하기</td><td colspan="4">"참·거짓을 돌려주는 함수"는 C에서는 1/0을 돌려줘요.</td></tr>
+  </table>
+  <p class="note">C의 한글 글자 다루기는 한 글자가 여러 칸을 차지해 초보에게 헷갈려서, C 글자 단원만 영어 단어로 연습해요(제 판단).</p>
+</section>
+
+<section id="t4" hidden>
+  <div class="card q">
+    <h3>① 61개를 어떻게 채울까요?</h3>
+    <div class="opt">
+      <div class="rec"><b>새 단원 5개 + 프로젝트 3개 더하기</b><span class="tag">추천</span><p class="note">문자열·중첩 반복·표·정렬·사전처럼 실제로 코딩할 때 꼭 필요한데 지금 과정에 없는 것을 배워요. 100개를 다 마치면 "기초를 끝냈다"고 할 수 있어요.</p></div>
+      <div><b>지금 6단원을 각각 16개쯤으로 늘리기</b><p class="note">새 개념 없이 같은 것을 더 많이 연습해요. 쉽지만 비슷한 문제가 되풀이돼 지루해지기 쉬워요.</p></div>
+    </div>
+  </div>
+  <div class="card q">
+    <h3>② 어느 언어부터, 어떻게 올릴까요?</h3>
+    <div class="opt">
+      <div class="rec"><b>Python → R → C → MATLAB, 하나 끝날 때마다 미리보기·올리기</b><span class="tag">추천</span><p class="note">학생들이 일찍부터 늘어난 과정을 쓸 수 있고, 첫 언어에서 찾은 문제를 뒤 언어에 바로 반영해요.</p></div>
+      <div><b>네 언어를 다 만든 뒤 한 번에 올리기</b><p class="note">한 번에 깔끔하게 바뀌지만, 끝날 때까지 오래 기다려야 해요.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 6px;font-size:17px">함께 손볼 것</h3>
+    <ul>
+      <li>위쪽 길 지도: 정류장이 7개 → 12개가 돼요. 좁은 화면에서는 옆으로 밀어 보게 하고, 지금 단원이 늘 보이게 해요.</li>
+      <li>첫 화면 문구("6단원과 프로젝트, 39개") · 확인 화면 단원 줄 · 진도 막대가 100개를 담게 해요.</li>
+      <li>MATLAB을 아직 안 올렸으니, MATLAB 39개는 1단계 때 같이 올려도 돼요.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<script>
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== b.dataset.t);
+});
+const KIND = { r: '개념 읽기', f: '따라 하기', c: '한 줄 바꾸기', b: '빈칸 채우기', w: '처음부터 짜기' };
+// [단원, 기존 실습 수, [[종류, 제목, 새것?]]]
+const N = 1;
+const U = [
+  ['1단원 출력과 값', [['r','첫 인사 출력하기'],['f','자기소개 카드 만들기'],['c','용돈 계산하기'],['b','사과 값 계산하기'],['c','글자 "2"와 수 2는 달라요'],['w','분식집 영수증 만들기'],['b','여러 값을 한 줄에 보여 주기',N],['w','소수점 자리 맞춰 가격표 만들기',N]]],
+  ['2단원 변수와 계산', [['r','변수에 용돈 담기'],['f','장바구니 합계 구하기'],['c','할인가 계산하기'],['b','사탕을 똑같이 나누기'],['c','이름을 물어보고 인사하기'],['w','두 과목 평균 구하기'],['b','거스름돈을 동전으로 나누기',N],['w','분을 시간과 분으로 바꾸기',N]]],
+  ['3단원 조건', [['r','비 오면 우산 챙기기'],['f','통과 / 재도전 알려 주기'],['c','놀이기구 키 제한'],['b','점수로 등급 매기기'],['c','청소년 요금 할인'],['w','택배비 계산기'],['b','짝수 홀수 알려 주기',N],['w','윤년 판별하기',N]]],
+  ['4단원 반복', [['r','응원 문구 다섯 번'],['f','구구단 한 단 출력'],['c','1부터 100까지 더하기'],['b','목표 금액까지 저금하기'],['c','3의 배수만 세기'],['w','걷기 기록 합계와 최고 기록'],['b','10부터 거꾸로 세기',N],['w','0을 넣을 때까지 더하기',N]]],
+  ['5단원 묶음 자료', [['r','오늘 할 일 목록'],['f','첫째·마지막 할 일 꺼내기'],['c','할 일 추가하기'],['b','장보기 목록 하나씩 출력'],['c','일주일 기온 평균'],['w','평균보다 높은 점수 세기'],['b','목록을 거꾸로 보여 주기',N],['w','두 목록 짝지어 보여 주기',N]]],
+  ['6단원 함수', [['r','인사 함수 만들기'],['f','이름 넣어 인사하기'],['c','넓이 돌려주기'],['b','섭씨를 화씨로 바꾸는 함수'],['c','함수를 여러 번 부르기'],['w','점수 → 등급 함수'],['b','참·거짓을 돌려주는 함수',N],['w','함수 안에서 함수 부르기',N]]],
+  ['7단원 글자 다루기 (새 단원)', [['r','글자 수 세기',N],['f','이름 붙여 인사말 만들기',N],['c','앞 세 글자만 꺼내기',N],['b','글자 바꾸기',N],['c','대문자로 바꾸기',N],['b','한 글자씩 꺼내 보기',N],['w','특정 글자 몇 번 나오나',N],['w','거꾸로 읽어도 같은 말인가',N]]],
+  ['8단원 반복 더 깊게 (새 단원)', [['r','반복 안의 반복: 구구단 표',N],['f','별로 삼각형 그리기',N],['c','찾으면 바로 멈추기(break)',N],['b','건너뛰기(continue)',N],['c','약수 모두 찾기',N],['b','소수인지 알아보기',N],['w','최대공약수 구하기',N],['w','1부터 n까지 곱하기',N]]],
+  ['9단원 표 자료 (새 단원)', [['r','좌석표 만들기',N],['f','칸 하나 꺼내기',N],['c','줄마다 합계',N],['b','세로 칸마다 합계',N],['c','표를 보기 좋게 출력',N],['b','빈 좌석 세기',N],['w','반별 평균 점수',N],['w','가장 큰 값은 몇 줄 몇 칸?',N]]],
+  ['10단원 찾기와 줄 세우기 (새 단원)', [['r','목록에서 이름 찾기',N],['f','몇 번째에 있나',N],['c','조건에 맞는 것만 고르기',N],['b','가장 작은 값의 자리',N],['c','두 값 맞바꾸기',N],['b','거품 정렬',N],['w','선택 정렬',N],['w','점수 순위표 만들기',N]]],
+  ['11단원 이름표 자료 (새 단원)', [['r','이름표 붙여 담기',N],['f','이름으로 꺼내기',N],['c','값 고치기',N],['b','새 이름표 더하기',N],['c','모든 이름표 훑기',N],['b','단어마다 몇 번 나왔나',N],['w','학생 기록 하나 묶기',N],['w','기록 여러 개 다루기',N]]],
+  ['프로젝트 1 성적 처리기', [['w','이름과 점수 입력받기'],['w','평균·최고·최저 계산'],['w','등급표 보고서 출력']]],
+  ['프로젝트 2 용돈 기록장 (새)', [['w','들어온 돈·나간 돈 입력받기',N],['w','남은 돈과 가장 큰 지출',N],['w','항목별 합계 보고서',N]]],
+  ['프로젝트 3 단어 퀴즈 (새)', [['w','단어장 만들기',N],['w','문제 내고 답 입력받기',N],['w','점수와 틀린 단어 보여 주기',N]]],
+  ['프로젝트 4 가게 재고 관리 (새)', [['w','물건과 개수 담기',N],['w','팔고 채우기',N],['w','모자란 물건 알림 보고서',N]]]
+];
+let no = 0, total = 0, added = 0;
+document.getElementById('list').innerHTML = '<tr><th>#</th><th>실습</th><th>종류</th></tr>' + U.map(([u, ls]) =>
+  `<tr class="unit"><td colspan="3">${u}</td></tr>` + ls.map(l => { no++; if (l[2]) added++; return `<tr class="${l[2] ? 'new' : ''}"><td class="k">${no}</td><td>${l[1]}</td><td class="k"><span class="kind">${KIND[l[0]]}</span></td></tr>`; }).join('')).join('');
+total = no;
+document.getElementById('bars').innerHTML = U.map(([u, ls]) => {
+  const old = ls.filter(l => !l[2]).length, nw = ls.length - old;
+  return `<div class="bar"><span>${u.replace(/ \(새.*\)/, '')}</span><span class="t">${'<i></i>'.repeat(0)}<i style="width:${old / 8 * 100}%"></i><b style="width:${nw / 8 * 100}%"></b></span><span>${ls.length}개</span></div>`;
+}).join('') + `<p style="margin:8px 0 0"><b>모두 ${total}개</b> = 지금 ${total - added}개 + 새로 ${added}개</p>`;
+</script>
+</body>
+</html>

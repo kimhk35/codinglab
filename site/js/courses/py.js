@@ -1,5 +1,8 @@
-// Python 과정 데이터. 계획서1에서는 1단원 견본 6개만 넣는다(나머지는 계획서2).
-export default {
+// Python 과정 데이터. 1부(39개)는 이 파일, 2부(61개, 2026-12-08)는 py-more.js 에 있고 아래에서 단원 차례대로 합친다.
+import more from './py-more.js';
+import { orderLessons } from './order.js';
+
+const course = {
   lang: 'py', name: 'Python', josa: '을', ext: 'py',
   units: [
     { id: 'u1', title: '출력과 값', goal: '화면에 글자와 수를 보여 줄 수 있어요' },
@@ -8,7 +11,12 @@ export default {
     { id: 'u4', title: '반복', goal: '같은 일을 여러 번 시킬 수 있어요' },
     { id: 'u5', title: '묶음 자료(리스트)', goal: '여러 값을 한 이름으로 묶어 다룰 수 있어요' },
     { id: 'u6', title: '함수', goal: '자주 쓰는 일을 묶어 이름을 붙일 수 있어요' },
-    { id: 'p', title: '성적 처리기', goal: '배운 것을 모두 모아 작은 프로그램을 완성해요' }
+    { id: 'u7', title: '글자 다루기(문자열)', goal: '글자를 세고 자르고 바꿀 수 있어요' },
+    { id: 'u8', title: '반복 더 깊게', goal: '반복 안의 반복, 멈추기·건너뛰기로 더 어려운 문제를 풀어요' },
+    { id: 'u9', title: '표 자료(리스트 안의 리스트)', goal: '줄과 칸이 있는 표를 만들고 계산할 수 있어요' },
+    { id: 'u10', title: '찾기와 줄 세우기', goal: '원하는 값을 찾고, 값을 차례대로 정렬할 수 있어요' },
+    { id: 'u11', title: '이름표 자료(사전)', goal: '값에 이름표를 붙여 담고 이름으로 꺼낼 수 있어요' },
+    { id: 'p', title: '프로젝트 4개', goal: '배운 것을 모두 모아 작은 프로그램 네 개를 완성해요' }
   ],
   lessons: [
     {
@@ -384,8 +392,8 @@ export default {
 
     // ---------- 마무리 프로젝트: 성적 처리기 ----------
     {
-      id: 'py-p-01', unit: 'p', kind: 'write', title: '이름과 점수 입력받기', time: 10,
-      lead: '이제 배운 것을 모아 작은 성적 처리기를 3단계로 만들어요. 1단계에서는 학생 수와 학생마다 이름·점수를 입력받아 두 리스트에 모아요.',
+      id: 'py-p-01', unit: 'p', kind: 'write', title: '성적 처리기 ① 이름과 점수 입력받기', time: 10,
+      lead: '이제 배운 것을 모아 작은 프로젝트를 만들어요. 첫 번째는 성적 처리기예요. 3단계로 만들어요. 1단계에서는 학생 수와 학생마다 이름·점수를 입력받아 두 리스트에 모아요.',
       task: '첫 줄에 학생 수, 그다음에는 학생마다 이름 한 줄, 점수 한 줄을 입력받아요. 모두 받은 뒤 한 줄에 "이름 점수"씩 출력하세요. 입력이 3, 지민, 90, 민수, 75, 서연, 82이면 이렇게 나와요.\n지민 90\n민수 75\n서연 82',
       hints: ['names = [], scores = [] 두 리스트를 만들고 반복하며 append 하세요.', '출력은 for i in range(n): print(names[i], scores[i]) 처럼 같은 자리 번호로 꺼내요.', 'n = int(input())\nnames = []\nscores = []\nfor i in range(n):\n    names.append(input())\n    scores.append(int(input()))\nfor i in range(n):\n    print(names[i], scores[i])'],
       starter: '# 1단계: 이름과 점수를 입력받아 리스트에 모으세요\n',
@@ -394,7 +402,7 @@ export default {
       note: '같은 학생의 이름과 점수는 두 리스트에서 같은 자리 번호에 있어요.'
     },
     {
-      id: 'py-p-02', unit: 'p', kind: 'write', title: '평균·최고·최저 계산', time: 10,
+      id: 'py-p-02', unit: 'p', kind: 'write', title: '성적 처리기 ② 평균·최고·최저 계산', time: 10,
       lead: '2단계에서는 1단계 코드에 이어서 평균·최고·최저를 구해요. 평균은 함수 average로 만들고, round(값, 1)로 소수 첫째 자리까지 반올림해요.',
       task: '1단계 출력 뒤에 평균(소수 첫째 자리), 최고 점수, 최저 점수를 출력하세요. 같은 입력이면 이렇게 나와요.\n지민 90\n민수 75\n서연 82\n평균 82.3\n최고 90\n최저 75',
       hints: ['def average(lst): 안에서 round(sum(lst) / len(lst), 1)을 돌려주세요.', '최고·최저는 max(scores), min(scores)예요.', 'def average(lst):\n    return round(sum(lst) / len(lst), 1)\n…(1단계 코드)…\nprint("평균", average(scores))\nprint("최고", max(scores))\nprint("최저", min(scores))'],
@@ -404,7 +412,7 @@ export default {
       note: 'round(3.14159, 2) → 3.14'
     },
     {
-      id: 'py-p-03', unit: 'p', kind: 'write', title: '등급표 보고서 출력', time: 12,
+      id: 'py-p-03', unit: 'p', kind: 'write', title: '성적 처리기 ③ 등급표 보고서 출력', time: 12,
       lead: '마지막 3단계예요. 등급 함수를 더해 보기 좋은 성적표를 출력해요. 90 이상 A, 80 이상 B, 70 이상 C, 나머지는 D예요.',
       task: '아래 모양 그대로 출력하세요(같은 입력일 때).\n=== 성적표 ===\n지민 90 A\n민수 75 C\n서연 82 B\n---\n평균 82.3\n최고 90\n최저 75',
       hints: ['def grade(score): 를 만들어 A·B·C·D를 돌려주세요.', '학생 줄은 print(names[i], scores[i], grade(scores[i])) 처럼 써요. 맨 위와 가운데에 "=== 성적표 ===", "---" 줄을 넣으세요.', 'def grade(score):\n    if score >= 90:\n        return "A"\n    elif score >= 80:\n        return "B"\n    elif score >= 70:\n        return "C"\n    else:\n        return "D"\n…\nprint("=== 성적표 ===")\nfor i in range(n):\n    print(names[i], scores[i], grade(scores[i]))\nprint("---")\n…'],
@@ -415,3 +423,5 @@ export default {
     }
   ]
 };
+course.lessons = orderLessons(course.units, [...course.lessons, ...more]);
+export default course;
