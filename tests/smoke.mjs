@@ -905,7 +905,7 @@ check('R: 고른 언어는 새로고침 뒤에도 남고 첫 화면도 R 을 따
   await page.goto(base, { waitUntil: 'load' });
   assert((await page.inputValue('#langSel')) === 'r', '언어: ' + await page.inputValue('#langSel'));
   assert((await page.textContent('#heroLead')).includes('진짜 R을'), '첫 화면 소개: ' + await page.textContent('#heroLead'));
-  assert((await page.textContent('#homeCount')).includes('39개 중'), '진도 막대');
+  assert((await page.textContent('#homeCount')).includes('100개 중'), '진도 막대');
   await page.selectOption('#langSel', 'py');
   assert((await page.textContent('#heroLead')).includes('진짜 Python을'), '다시 Python');
   await page.context().close();

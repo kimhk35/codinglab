@@ -1,13 +1,16 @@
-// MATLAB 과정 데이터(확인-MATLAB-설계.html 「MATLAB 과정 39개」, 2026-12-08 승인)
+// MATLAB 과정 데이터. 1부(39개, 확인-MATLAB-설계.html)는 이 파일, 2부(61개, 확인-100개-설계.html, 2026-12-08)는 m-more.js 에 있고 아래에서 단원 차례대로 합친다.
 // MATLAB 은 브라우저에서 돌릴 수 없어 실행하지 않는다(selfCheck). 학습자가 "모범 답안과 비교"를 보고 스스로 완료한다.
 // cases[0].expected 는 진짜 MATLAB 에서 모범 답안을 돌렸을 때 나오는 결과(입력은 타자 친 값까지 함께 적음),
 // cases[0].stdin 은 그때 넣은 "입력 예"다.
 // 수는 disp 대신 fprintf 로 찍는다(disp 는 수 앞에 빈칸을 붙여 결과를 알아보기 어렵다).
+import more from './m-more.js';
+import { orderLessons } from './order.js';
+
 const L = (...lines) => lines.join('\n');
 
-export default {
+const course = {
   lang: 'm', name: 'MATLAB', josa: '을', ext: 'm', selfCheck: true,
-  heroLead: 'MATLAB 코드를 직접 써 보고 모범 답안과 견주며 배우는 실습실이에요. 6단원과 프로젝트, 39개 실습을 차례로 풀어요.',
+  heroLead: 'MATLAB 코드를 직접 써 보고 모범 답안과 견주며 배우는 실습실이에요. 11단원과 프로젝트, 100개 실습을 차례로 풀어요.',
   units: [
     { id: 'u1', title: '출력과 값', goal: '화면에 글자와 수를 보여 줄 수 있어요' },
     { id: 'u2', title: '변수와 계산', goal: '값에 이름을 붙여 저장하고 다시 쓸 수 있어요' },
@@ -15,7 +18,12 @@ export default {
     { id: 'u4', title: '반복', goal: '같은 일을 여러 번 시킬 수 있어요' },
     { id: 'u5', title: '묶음 자료(행렬)', goal: '여러 값을 한 줄로 담아 한꺼번에 계산할 수 있어요' },
     { id: 'u6', title: '함수', goal: '자주 쓰는 일을 묶어 이름을 붙일 수 있어요' },
-    { id: 'p', title: '성적 처리기', goal: '배운 것을 모두 모아 작은 프로그램을 완성해요' }
+    { id: 'u7', title: '글자 다루기(문자열)', goal: '글자를 자르고 바꾸고 견줄 수 있어요' },
+    { id: 'u8', title: '반복 더 깊게', goal: '반복을 겹치고 멈추고 건너뛸 수 있어요' },
+    { id: 'u9', title: '표 자료(2차원 행렬)', goal: '줄과 칸이 있는 표를 만들고 계산할 수 있어요' },
+    { id: 'u10', title: '찾기와 줄 세우기', goal: '값을 찾고 작은 것부터 줄 세울 수 있어요' },
+    { id: 'u11', title: '이름표 자료(구조체)', goal: '값마다 이름표를 붙여 담고 꺼낼 수 있어요' },
+    { id: 'p', title: '프로젝트 4개', goal: '배운 것을 모두 모아 작은 프로그램 네 개를 완성해요' }
   ],
   lessons: [
     // ---------- 1단원 출력과 값 ----------
@@ -392,8 +400,8 @@ export default {
 
     // ---------- 프로젝트 성적 처리기 ----------
     {
-      id: 'm-p-01', unit: 'p', kind: 'write', title: '학생 수와 점수 입력받기', time: 10,
-      lead: '성적 처리기의 첫 단계예요. 학생 수를 먼저 입력받고, 그 수만큼 점수를 입력받아 묶음에 담아요. zeros(1, n)은 0이 n칸 든 묶음을 미리 만들어요. sprintf()는 fprintf처럼 글자를 만들되 화면에 찍지 않고 돌려줘서, "1번 점수: " 같은 안내 글을 만들 때 써요.',
+      id: 'm-p-01', unit: 'p', kind: 'write', title: '성적 처리기 ① 학생 수와 점수 입력받기', time: 10,
+      lead: '첫 번째 프로젝트 성적 처리기의 첫 단계예요. 학생 수를 먼저 입력받고, 그 수만큼 점수를 입력받아 묶음에 담아요. zeros(1, n)은 0이 n칸 든 묶음을 미리 만들어요. sprintf()는 fprintf처럼 글자를 만들되 화면에 찍지 않고 돌려줘서, "1번 점수: " 같은 안내 글을 만들 때 써요.',
       task: '학생 수와 점수들을 입력받아 마지막에 "입력한 점수: 90 75 62 "처럼 보여 주세요. 입력 예는 3, 90, 75, 62예요.',
       hints: ["n = input('학생 수: '); scores = zeros(1, n);", "for i = 1:n 안에서 scores(i) = input(sprintf('%d번 점수: ', i));", "끝나고 fprintf('입력한 점수: '); fprintf('%d ', scores); fprintf('\\n')"],
       starter: L('% 1) 학생 수 입력', '% 2) 점수를 하나씩 입력받아 묶음에 담기', '% 3) 입력한 점수 보여 주기', ''),
@@ -402,7 +410,7 @@ export default {
       note: 'zeros(1, n) 빈 묶음 만들기 · sprintf 글자 만들기'
     },
     {
-      id: 'm-p-02', unit: 'p', kind: 'write', title: '평균·최고·최저 계산', time: 10,
+      id: 'm-p-02', unit: 'p', kind: 'write', title: '성적 처리기 ② 평균·최고·최저 계산', time: 10,
       lead: '두 번째 단계예요. 이번에는 입력 대신 점수 묶음을 바로 적어 두고 계산에 집중해요. MATLAB에는 mean(평균), max(최고), min(최저) 함수가 있어요.',
       task: '점수 [90 75 62 85]의 평균·최고·최저를 "평균: 78.0", "최고: 90", "최저: 62" 세 줄로 보여 주세요.',
       hints: ['scores = [90 75 62 85]; 로 담아요.', 'mean(scores), max(scores), min(scores)', "평균은 %.1f, 최고·최저는 %d 자리로 찍어요."],
@@ -412,14 +420,17 @@ export default {
       note: 'mean · max · min — 묶음 하나를 넣으면 값 하나를 돌려줘요.'
     },
     {
-      id: 'm-p-03', unit: 'p', kind: 'write', title: '등급표 보고서 출력', time: 12,
-      lead: '마지막 단계예요. 6단원에서 만든 grade 함수를 다시 써서 학생마다 번호·점수·등급을 한 줄씩 보여 주고, 끝에 평균을 붙여요.',
+      id: 'm-p-03', unit: 'p', kind: 'write', title: '성적 처리기 ③ 등급표 보고서 출력', time: 12,
+      lead: '성적 처리기의 마지막 단계예요. 6단원에서 만든 grade 함수를 다시 써서 학생마다 번호·점수·등급을 한 줄씩 보여 주고, 끝에 평균을 붙여요.',
       task: '점수 [90 75 62 85]로 "1번 90점 A"처럼 네 줄을 보여 주고, 마지막 줄에 "평균 78.0점"을 보여 주세요.',
       hints: ['grade 함수는 6단원 마지막 실습과 같아요(90 A, 80 B, 70 C, 그 밖 D).', "for i = 1:length(scores) 안에서 fprintf('%d번 %d점 %s\\n', i, scores(i), grade(scores(i)))", "반복이 끝난 뒤 fprintf('평균 %.1f점\\n', mean(scores))"],
       starter: L('scores = [90 75 62 85];', '% 학생마다 번호·점수·등급을 보여 주고 평균을 붙이세요', '', '% 아래에 function g = grade(s) … end 를 만드세요', ''),
       solution: L('scores = [90 75 62 85];', 'for i = 1:length(scores)', "    fprintf('%d번 %d점 %s\\n', i, scores(i), grade(scores(i)))", 'end', "fprintf('평균 %.1f점\\n', mean(scores))", '', 'function g = grade(s)', '    if s >= 90', "        g = 'A';", '    elseif s >= 80', "        g = 'B';", '    elseif s >= 70', "        g = 'C';", '    else', "        g = 'D';", '    end', 'end'),
       cases: [{ stdin: [], expected: '1번 90점 A\n2번 75점 C\n3번 62점 D\n4번 85점 B\n평균 78.0점' }],
-      note: '과정을 모두 마쳤어요! 학교에 MATLAB이 있다면 코드 저장으로 .m 파일을 받아 직접 돌려 보세요.'
+      note: '첫 프로젝트 완성! 다음은 용돈 기록장이에요.'
     }
   ]
 };
+
+course.lessons = orderLessons(course.units, [...course.lessons, ...more]);
+export default course;

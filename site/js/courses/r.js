@@ -1,6 +1,10 @@
 // R 과정 데이터(확인-R과C-오프라인-설계.html 「R 과정 39개」, 2026-12-06 승인)
 // 단원·소재는 Python 과정과 같고, R 만의 특징(1부터 세기·벡터 한꺼번에 계산·<-)을 짚는 실습이 들어 있다.
-export default {
+// 2부(61개, 2026-12-08)는 r-more.js 에 있고 아래에서 단원 차례대로 합친다.
+import more from './r-more.js';
+import { orderLessons } from './order.js';
+
+const course = {
   lang: 'r', name: 'R', josa: '을', ext: 'R',
   units: [
     { id: 'u1', title: '출력과 값', goal: '화면에 글자와 수를 보여 줄 수 있어요' },
@@ -9,7 +13,12 @@ export default {
     { id: 'u4', title: '반복', goal: '같은 일을 여러 번 시킬 수 있어요' },
     { id: 'u5', title: '묶음 자료(벡터)', goal: '여러 값을 한 이름으로 묶어 한꺼번에 다룰 수 있어요' },
     { id: 'u6', title: '함수', goal: '자주 쓰는 일을 묶어 이름을 붙일 수 있어요' },
-    { id: 'p', title: '성적 처리기', goal: '배운 것을 모두 모아 작은 프로그램을 완성해요' }
+    { id: 'u7', title: '글자 다루기(문자열)', goal: '글자를 세고 자르고 바꿀 수 있어요' },
+    { id: 'u8', title: '반복 더 깊게', goal: '반복 안의 반복, 멈추기·건너뛰기로 더 어려운 문제를 풀어요' },
+    { id: 'u9', title: '표 자료(행렬)', goal: '줄과 칸이 있는 표를 만들고 계산할 수 있어요' },
+    { id: 'u10', title: '찾기와 줄 세우기', goal: '원하는 값을 찾고, 값을 차례대로 정렬할 수 있어요' },
+    { id: 'u11', title: '이름표 자료(이름 붙은 리스트)', goal: '값에 이름표를 붙여 담고 이름으로 꺼낼 수 있어요' },
+    { id: 'p', title: '프로젝트 4개', goal: '배운 것을 모두 모아 작은 프로그램 네 개를 완성해요' }
   ],
   lessons: [
     // ---------- 1단원 출력과 값 ----------
@@ -386,8 +395,8 @@ export default {
 
     // ---------- 마무리 프로젝트: 성적 처리기 ----------
     {
-      id: 'r-p-01', unit: 'p', kind: 'write', title: '이름과 점수 입력받기', time: 10,
-      lead: '이제 배운 것을 모아 작은 성적 처리기를 3단계로 만들어요. 1단계에서는 학생 수와 학생마다 이름·점수를 입력받아 두 벡터에 모아요.',
+      id: 'r-p-01', unit: 'p', kind: 'write', title: '성적 처리기 ① 이름과 점수 입력받기', time: 10,
+      lead: '이제 배운 것을 모아 작은 프로젝트를 만들어요. 첫 번째는 성적 처리기예요. 3단계로 만들어요. 1단계에서는 학생 수와 학생마다 이름·점수를 입력받아 두 벡터에 모아요.',
       task: '첫 줄에 학생 수, 그다음에는 학생마다 이름 한 줄, 점수 한 줄을 입력받아요. 모두 받은 뒤 한 줄에 "이름 점수"씩 출력하세요. 입력이 3, 지민, 90, 민수, 75, 서연, 82이면 이렇게 나와요.\n지민 90\n민수 75\n서연 82',
       hints: ['students <- c(), scores <- c() 두 벡터를 만들고 반복하며 c()로 붙이세요.', '출력은 for (i in 1:n) cat(students[i], scores[i], "\\n") 처럼 같은 자리 번호로 꺼내요.', 'n <- as.numeric(readline())\nstudents <- c()\nscores <- c()\nfor (i in 1:n) {\n  students <- c(students, readline())\n  scores <- c(scores, as.numeric(readline()))\n}\nfor (i in 1:n) {\n  cat(students[i], scores[i], "\\n")\n}'],
       starter: '# 1단계: 이름과 점수를 입력받아 벡터에 모으세요\n',
@@ -396,7 +405,7 @@ export default {
       note: '같은 학생의 이름과 점수는 두 벡터에서 같은 자리 번호에 있어요.'
     },
     {
-      id: 'r-p-02', unit: 'p', kind: 'write', title: '평균·최고·최저 계산', time: 10,
+      id: 'r-p-02', unit: 'p', kind: 'write', title: '성적 처리기 ② 평균·최고·최저 계산', time: 10,
       lead: '2단계에서는 1단계 코드에 이어서 평균·최고·최저를 구해요. 벡터라서 mean, max, min 으로 한 번에 구해요. round(값, 1)은 소수 첫째 자리까지 반올림해요.',
       task: '1단계 출력 뒤에 평균(소수 첫째 자리), 최고 점수, 최저 점수를 출력하세요. 같은 입력이면 이렇게 나와요.\n지민 90\n민수 75\n서연 82\n평균 82.3\n최고 90\n최저 75',
       hints: ['평균은 round(mean(scores), 1) 이에요.', '최고·최저는 max(scores), min(scores)예요.', '…(1단계 코드)…\ncat("평균", round(mean(scores), 1), "\\n")\ncat("최고", max(scores), "\\n")\ncat("최저", min(scores), "\\n")'],
@@ -406,7 +415,7 @@ export default {
       note: 'round(3.14159, 2) → 3.14. R은 79.0을 79로 보여 줘요.'
     },
     {
-      id: 'r-p-03', unit: 'p', kind: 'write', title: '등급표 보고서 출력', time: 12,
+      id: 'r-p-03', unit: 'p', kind: 'write', title: '성적 처리기 ③ 등급표 보고서 출력', time: 12,
       lead: '마지막 3단계예요. 등급 함수를 더해 보기 좋은 성적표를 출력해요. 90 이상 A, 80 이상 B, 70 이상 C, 나머지는 D예요.',
       task: '아래 모양 그대로 출력하세요(같은 입력일 때).\n=== 성적표 ===\n지민 90 A\n민수 75 C\n서연 82 B\n---\n평균 82.3\n최고 90\n최저 75',
       hints: ['grade <- function(score) { … } 를 만들어 A·B·C·D를 돌려주세요.', '학생 줄은 cat(students[i], scores[i], grade(scores[i]), "\\n") 처럼 써요. 맨 위와 가운데에 "=== 성적표 ===", "---" 줄을 넣으세요.', 'grade <- function(score) {\n  if (score >= 90) {\n    "A"\n  } else if (score >= 80) {\n    "B"\n  } else if (score >= 70) {\n    "C"\n  } else {\n    "D"\n  }\n}\n…\ncat("=== 성적표 ===\\n")\nfor (i in 1:n) {\n  cat(students[i], scores[i], grade(scores[i]), "\\n")\n}\ncat("---\\n")\n…'],
@@ -417,3 +426,5 @@ export default {
     }
   ]
 };
+course.lessons = orderLessons(course.units, [...course.lessons, ...more]);
+export default course;

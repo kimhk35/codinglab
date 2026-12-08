@@ -1,11 +1,14 @@
-// C 과정 데이터(확인-R과C-오프라인-설계.html 「C 과정 39개」, 2026-12-06 승인)
+// C 과정 데이터(확인-R과C-오프라인-설계.html 「C 과정 39개」, 2026-12-06 승인) + 2부 61개는 c-more.js(확인-100개-설계.html, 2026-12-08)
 // 단원·소재는 Python 과정과 같고, C 만의 특징(겉봉투 틀·종류 먼저 말하기·%d 자리·정수 나눗셈·0부터 세는 정해진 칸)을 짚는다.
 // 첫 실습에서 틀을 설명하고, 그 뒤 실습은 틀을 미리 채워 둔다. picoc 은 변수 길이 배열을 못 쓰므로 배열 크기는 수로 쓴다.
 const TOP = '#include <stdio.h>\n\n';
 const M = body => TOP + 'int main() {\n' + body + '\n  return 0;\n}';
 const F = (defs, body) => TOP + defs + '\n\n' + M(body).slice(TOP.length);
 
-export default {
+import more from './c-more.js';
+import { orderLessons } from './order.js';
+
+const course = {
   lang: 'c', name: 'C', josa: '를', ext: 'c',
   units: [
     { id: 'u1', title: '출력과 값', goal: '화면에 글자와 수를 보여 줄 수 있어요' },
@@ -14,7 +17,12 @@ export default {
     { id: 'u4', title: '반복', goal: '같은 일을 여러 번 시킬 수 있어요' },
     { id: 'u5', title: '묶음 자료(배열)', goal: '여러 값을 정해진 칸에 담아 차례로 다룰 수 있어요' },
     { id: 'u6', title: '함수', goal: '자주 쓰는 일을 묶어 이름을 붙일 수 있어요' },
-    { id: 'p', title: '성적 처리기', goal: '배운 것을 모두 모아 작은 프로그램을 완성해요' }
+    { id: 'u7', title: '글자 다루기(문자열)', goal: '영어 단어를 글자 하나하나까지 다룰 수 있어요' },
+    { id: 'u8', title: '반복 더 깊게', goal: '반복을 겹치고, 멈추고, 건너뛸 수 있어요' },
+    { id: 'u9', title: '표 자료(2차원 배열)', goal: '줄과 칸이 있는 표 자료를 다룰 수 있어요' },
+    { id: 'u10', title: '찾기와 줄 세우기', goal: '원하는 값을 찾고 차례대로 줄 세울 수 있어요' },
+    { id: 'u11', title: '이름표 자료(구조체)', goal: '여러 정보를 이름표 붙은 한 묶음(구조체)에 담을 수 있어요' },
+    { id: 'p', title: '프로젝트 4개', goal: '배운 것을 모두 모아 작은 프로그램 네 개를 완성해요' }
   ],
   lessons: [
     // ---------- 1단원 출력과 값 ----------
@@ -391,7 +399,7 @@ export default {
 
     // ---------- 프로젝트 성적 처리기 ----------
     {
-      id: 'c-p-01', unit: 'p', kind: 'write', title: '학생 수와 점수 입력받기', time: 10,
+      id: 'c-p-01', unit: 'p', kind: 'write', title: '성적 처리기 ① 학생 수와 점수 입력받기', time: 10,
       lead: '성적 처리기를 세 단계로 완성해요. 1단계는 학생 수와 점수를 배열에 담는 거예요. 배열은 넉넉히 int s[100];으로 만들고, 번호는 1번부터 보여 주되 칸은 0부터 쓰는 점에 주의하세요.',
       task: '첫 줄에 학생 수, 그다음 줄부터 점수를 입력받아 배열에 담은 뒤, 한 줄에 "번호번 점수"씩 출력하세요. 입력이 3, 90, 75, 82이면 이렇게 나와요.\n1번 90\n2번 75\n3번 82',
       hints: ['int s[100]; int n, i; 를 만들고 scanf("%d", &n); 으로 학생 수를 읽어요.', 'for로 scanf("%d", &s[i]); 해서 담고, 다시 for로 출력해요.', 'int s[100];\nint n, i;\nscanf("%d", &n);\nfor (i = 0; i < n; i++) {\n  scanf("%d", &s[i]);\n}\nfor (i = 0; i < n; i++) {\n  printf("%d번 %d\\n", i + 1, s[i]);\n}'],
@@ -401,7 +409,7 @@ export default {
       note: '보여 주는 번호는 i + 1, 꺼내는 칸은 s[i]'
     },
     {
-      id: 'c-p-02', unit: 'p', kind: 'write', title: '평균·최고·최저 계산', time: 10,
+      id: 'c-p-02', unit: 'p', kind: 'write', title: '성적 처리기 ② 평균·최고·최저 계산', time: 10,
       lead: '2단계예요. 1단계 코드에 평균·최고·최저 계산을 더해요. 최고·최저 상자는 첫 학생 점수 s[0]으로 시작하면 편해요.',
       task: '1단계 출력 뒤에 평균(소수 첫째 자리), 최고 점수, 최저 점수를 출력하세요. 같은 입력이면 이렇게 나와요.\n1번 90\n2번 75\n3번 82\n평균 82.3\n최고 90\n최저 75',
       hints: ['합계 sum을 구하고 평균은 sum / (double) n, 보여 줄 때는 %.1f예요.', 'int best = s[0], worst = s[0]; 로 시작해 더 크면 best, 더 작으면 worst를 바꿔요.', '1단계 코드 뒤에:\nint sum = 0, best = s[0], worst = s[0];\nfor (i = 0; i < n; i++) {\n  sum += s[i];\n  if (s[i] > best) best = s[i];\n  if (s[i] < worst) worst = s[i];\n}\nprintf("평균 %.1f\\n", sum / (double) n);\nprintf("최고 %d\\n", best);\nprintf("최저 %d\\n", worst);'],
@@ -411,7 +419,7 @@ export default {
       note: '%.1f는 소수 둘째 자리에서 반올림해 첫째 자리까지 보여 줘요.'
     },
     {
-      id: 'c-p-03', unit: 'p', kind: 'write', title: '등급표 보고서 출력', time: 12,
+      id: 'c-p-03', unit: 'p', kind: 'write', title: '성적 처리기 ③ 등급표 보고서 출력', time: 12,
       lead: '마지막 단계예요. 6단원의 등급 함수를 main 위에 두고, 점수 옆에 등급을 붙여 보고서 모양으로 출력해요. 등급은 90 이상 A, 80 이상 B, 70 이상 C, 나머지 D예요.',
       task: '아래 모양 그대로 출력하세요(같은 입력일 때).\n=== 성적표 ===\n1번 90 A\n2번 75 C\n3번 82 B\n---\n평균 82.3\n최고 90\n최저 75',
       hints: ['char grade(int s)를 main 위에 만들어 A·B·C·D를 돌려주게 해요.', '학생 줄은 printf("%d번 %d %c\\n", i + 1, s[i], grade(s[i]));예요.', '제목 printf("=== 성적표 ===\\n");와 구분선 printf("---\\n");을 알맞은 곳에 넣어요.'],
@@ -422,3 +430,5 @@ export default {
     }
   ]
 };
+course.lessons = orderLessons(course.units, [...course.lessons, ...more]);
+export default course;
