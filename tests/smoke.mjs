@@ -35,7 +35,7 @@ async function open(opts = {}) {
 }
 
 // ---------- Task 1 ----------
-check('첫 화면: 오류 없음·움직이는 미리보기·언어 메뉴 4개·Python·R·C 활성', async () => {
+check('첫 화면: 오류 없음·움직이는 미리보기·언어 메뉴 4개 모두 활성', async () => {
   const page = await open({ home: true });
   await page.waitForTimeout(300);
   const c1 = await page.textContent('#demoCount');
@@ -47,7 +47,7 @@ check('첫 화면: 오류 없음·움직이는 미리보기·언어 메뉴 4개�
   assert(cards[0].t.includes('Python') && !cards[0].dis, 'Python 이 활성이 아님');
   assert(cards[1].t === 'R' && !cards[1].dis, 'R 이 활성이 아님');
   assert(cards[2].t === 'C' && !cards[2].dis, 'C 가 활성이 아님');
-  assert(cards[3].t.includes('준비 중') && cards[3].dis, 'MATLAB 에 준비 중 표시 없음');
+  assert(cards[3].t === 'MATLAB' && !cards[3].dis, 'MATLAB 이 활성이 아님');
   assert(page.errors.length === 0, '콘솔 오류: ' + page.errors.join(' | '));
   await page.context().close();
 });
@@ -919,6 +919,69 @@ check('C 과정: 모든 실습의 정답이 모든 검사 사례를 통과', asy
   const page = await open();
   const bad = await courseSolutions(page, './js/courses/c.js', './js/runtime/c.js', 'createCRunner');
   assert(bad.length === 0, bad.join(' / '));
+  await page.context().close();
+});
+
+// ---------- MATLAB: 실행 대신 모범 답안과 비교 ----------
+async function toMatlab(page) {
+  await page.selectOption('#langSel', 'm');
+  await page.waitForFunction(() => document.getElementById('guide').dataset.lesson?.startsWith('m-'));
+}
+check('MATLAB: 실행 단추 대신 비교 단추, 읽기 실습은 예상 결과가 처음부터 보임', async () => {
+  const page = await open(); await ready(page);
+  await toMatlab(page);
+  assert((await page.textContent('#filename')) === 'u1-01.m', '파일 이름: ' + await page.textContent('#filename'));
+  for (const id of ['#runBtn', '#stopBtn', '#stepBtn', '#stdin']) assert(await page.isHidden(id), id + ' 가 보임');
+  assert(await page.isVisible('#cmpBtn'), '비교 단추가 안 보임');
+  assert((await page.textContent('#runState')) === '예상 결과', '상태: ' + await page.textContent('#runState'));
+  assert((await page.textContent('#out')).trim() === '안녕하세요!', '예상 결과: ' + await page.textContent('#out'));
+  assert(await page.isHidden('#selfDone'), '비교 전에 완료 단추가 보임');
+  const syms = await page.$$eval('#symbolBar .sym', b => b.map(x => x.dataset.sym));
+  assert(syms.includes(';') && syms.includes("'") && syms.includes('end'), 'MATLAB 기호 줄: ' + syms.join(' '));
+  assert(page.errors.length === 0, '콘솔 오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('MATLAB: 고치기 실습은 비교 뒤에 예상 결과·다른 줄·스스로 완료', async () => {
+  const page = await open(); await ready(page);
+  await toMatlab(page);
+  await page.click('#mapBtn');
+  await page.click('#unitMap [data-lesson="m-u4-03"]');
+  await page.waitForFunction(() => document.getElementById('guide').dataset.lesson === 'm-u4-03');
+  assert(!(await page.textContent('#out')).includes('5050'), '비교 전에 예상 결과가 보임');
+  await page.click('#cmpBtn');
+  assert((await page.textContent('#cmpVerdict')).includes('1개'), '다른 줄 안내: ' + await page.textContent('#cmpVerdict'));
+  assert((await page.$$('#diff .cmp-table tr.bad')).length === 1, '노란 줄 수');
+  assert((await page.textContent('#out')).includes('합계: 5050'), '비교 뒤 예상 결과: ' + await page.textContent('#out'));
+  const code = await page.inputValue('#editor');
+  await page.fill('#editor', code.replace('1:10', '1:100'));
+  await page.keyboard.press('Control+Enter');
+  assert((await page.textContent('#cmpVerdict')).includes('같아요'), '같을 때 안내: ' + await page.textContent('#cmpVerdict'));
+  await page.click('#selfDone');
+  assert((await page.textContent('#position')).includes('✓'), '완료 표시 없음');
+  assert(await page.isVisible('#diff .cmp-table'), '완료 뒤에도 비교 표가 남아야 함');
+  assert(await page.isVisible('#passNext'), '축하 카드의 다음 실습 단추');
+  await page.click('#checkBtn');
+  const heads = await page.$$eval('.check-lang h3', h => h.map(x => x.textContent));
+  assert(heads.some(h => h.includes('MATLAB') && h.includes('자기 확인')), '확인 화면 표시: ' + heads.join(' / '));
+  assert(page.errors.length === 0, '콘솔 오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('MATLAB: 빈칸이 남으면 비교하지 않음, 입력 실습은 입력 예를 보여 줌, Python 으로 돌아오면 실행 단추', async () => {
+  const page = await open(); await ready(page);
+  await toMatlab(page);
+  await page.click('#mapBtn');
+  await page.click('#unitMap [data-lesson="m-u1-04"]');
+  await page.click('#cmpBtn');
+  assert((await page.textContent('#feedback')).includes('빈칸'), '빈칸 안내: ' + await page.textContent('#feedback'));
+  assert(await page.isHidden('#selfDone'), '빈칸인데 완료 단추가 보임');
+  await page.click('#mapBtn');
+  await page.click('#unitMap [data-lesson="m-u2-05"]');
+  await page.click('#cmpBtn');
+  assert((await page.textContent('#runState')).includes('입력 예: 15'), '입력 예: ' + await page.textContent('#runState'));
+  await page.selectOption('#langSel', 'py');
+  await page.waitForFunction(() => document.getElementById('guide').dataset.lesson?.startsWith('py-'));
+  await ready(page);
+  assert(await page.isVisible('#runBtn') && await page.isHidden('#cmpBtn'), 'Python 화면에 실행 단추가 돌아오지 않음');
   await page.context().close();
 });
 

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코딩랩 — MATLAB 과정 설계 확인</title>
+<style>
+  :root { --ink:#1d2a36; --mute:#5d6b78; --line:#d9e0e6; --bg:#f6f8fa; --m:#b85c23; --ok:#2a7f62; --hi:#e0742b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.65 "Pretendard", "Malgun Gothic", sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: #fff; border-bottom: 1px solid var(--line); padding: 22px 28px 0; }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  .sub { color: var(--mute); margin: 0 0 14px; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav button { border: 0; background: none; padding: 10px 16px; font: inherit; color: var(--mute); border-bottom: 3px solid transparent; cursor: pointer; }
+  nav button[aria-selected="true"] { color: var(--ink); font-weight: 700; border-color: var(--hi); }
+  main { max-width: 1060px; margin: 0 auto; padding: 24px 28px 60px; }
+  section[hidden] { display: none; }
+  h2 { font-size: 20px; margin: 28px 0 10px; }
+  h2:first-child { margin-top: 0; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 12px 0; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .steps .card { margin: 0; }
+  .steps b.n { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; margin-right: 8px; font-size: 14px; }
+  .q { border-left: 4px solid var(--hi); }
+  .q h3 { margin: 0 0 6px; font-size: 17px; }
+  .opt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .opt div { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+  .opt .rec { border: 2px solid var(--hi); background: #fff8f2; }
+  .tag { display: inline-block; font-size: 13px; padding: 1px 8px; border-radius: 99px; background: var(--hi); color: #fff; margin-left: 6px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; font-size: 15px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.k { white-space: nowrap; }
+  .kind { font-size: 12.5px; padding: 1px 7px; border-radius: 4px; background: #eef2f5; color: var(--mute); }
+  tr.unit td { background: #f2f5f8; font-weight: 700; padding-top: 12px; }
+  .diff { color: var(--m); font-size: 14px; }
+  code { background: #eef2f5; padding: 1px 5px; border-radius: 4px; font-size: 14px; }
+  .note { color: var(--mute); font-size: 14.5px; }
+  /* 실습 화면 시안 */
+  .mock { background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .mock .top { display: flex; gap: 10px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .mock .top b { color: var(--m); }
+  .mock .top .self { margin-left: auto; font-size: 13px; padding: 2px 9px; border-radius: 99px; background: #fbeee4; color: var(--m); }
+  .work { display: grid; grid-template-columns: 300px 1fr; }
+  .lessonText { padding: 16px; border-right: 1px solid var(--line); font-size: 15px; }
+  .lessonText h3 { margin: 0 0 6px; font-size: 17px; }
+  .pane { padding: 14px; display: grid; gap: 10px; }
+  .sym { display: flex; gap: 4px; flex-wrap: wrap; }
+  .sym span { font: 14px ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-radius: 5px; padding: 1px 8px; background: #fafbfc; }
+  textarea { width: 100%; min-height: 150px; font: 14.5px/1.55 ui-monospace, Consolas, monospace; border: 1px solid var(--line); border-radius: 8px; padding: 10px; resize: vertical; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btns button { font: inherit; font-size: 15px; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .btns .main { background: var(--m); border-color: var(--m); color: #fff; }
+  .btns .done { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .btns button:disabled { opacity: .45; cursor: default; }
+  .expect { border: 1px dashed var(--m); border-radius: 8px; padding: 10px 12px; background: #fffaf6; }
+  .expect small { color: var(--m); font-weight: 700; }
+  .expect pre { margin: 4px 0 0; font: 14.5px ui-monospace, Consolas, monospace; }
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cmp div { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .cmp h4 { margin: 0; font-size: 13px; padding: 4px 10px; background: #eef2f5; }
+  .cmp pre { margin: 0; padding: 8px 10px; font: 14px/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; }
+  .cmp .d { background: #fff1c9; display: block; }
+  .verdict { font-size: 15px; padding: 8px 12px; border-radius: 8px; background: #eef2f5; }
+  .verdict.same { background: #e8f3ee; color: var(--ok); }
+  .doneMsg { color: var(--ok); font-weight: 700; }
+  .chk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .chk div { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .chk b { font-size: 26px; }
+  .chk .s { font-size: 13px; color: var(--m); }
+  @media (max-width: 800px) { .steps, .opt, .work, .cmp, .chk { grid-template-columns: 1fr; } .lessonText { border-right: 0; border-bottom: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>코딩랩 — MATLAB 과정 설계</h1>
+  <p class="sub">위 탭을 하나씩 눌러 보세요. 고칠 곳이 없으면 "추천대로"라고 답해 주시면 돼요.</p>
+  <nav role="tablist">
+    <button role="tab" aria-selected="true" data-t="t1">한눈에</button>
+    <button role="tab" data-t="t2">실습 화면 (눌러 보기)</button>
+    <button role="tab" data-t="t3">MATLAB 과정 39개</button>
+    <button role="tab" data-t="t4">정할 것 2가지</button>
+  </nav>
+</header>
+<main>
+
+<section id="t1">
+  <h2>무엇을 만드나요</h2>
+  <div class="card">
+    <p>MATLAB은 회사(매스웍스) 프로그램이라 브라우저 안에서 진짜로 돌릴 수 없어요. 그래서 설계서에서 정한 대로 <b>실행 대신 "보고, 써 보고, 맞춰 보는" 과정</b>으로 만들어요.</p>
+    <ul>
+      <li><b>▶ 실행 단추 자리에 "모범 답안과 비교" 단추</b>가 있어요. 누르면 내 코드와 모범 답안이 나란히 나오고, 다른 줄에 노란 표시가 붙어요.</li>
+      <li><b>"실행하면 이렇게 나와요" 칸</b>이 진짜 MATLAB에서 나올 결과를 보여 줘요. 진짜 MATLAB에서 돌린 그대로 적어요.</li>
+      <li>비교를 본 뒤 <b>"맞게 썼어요" 단추로 스스로 완료</b>해요. 확인 화면에는 "자기 확인"이라고 따로 적혀요.</li>
+      <li>단원·소재는 Python·R·C와 같아요. MATLAB만의 특징(세미콜론으로 결과 숨기기, 1부터 세는 칸, <code>end</code>로 닫기, 행렬 계산)을 짚어요.</li>
+      <li>받을 실행기가 없어서 처음부터 오프라인으로 돼요. <code>.m</code> 파일 내려받기도 돼요. 학교에 MATLAB이 있으면 그대로 열어 돌려 볼 수 있어요.</li>
+    </ul>
+  </div>
+  <h2>만드는 순서</h2>
+  <div class="steps">
+    <div class="card"><b class="n">1</b><b>실습 화면</b><p class="note">비교 단추, 예상 결과 칸, 스스로 완료, 확인 화면의 "자기 확인" 표시. 다른 언어 화면은 그대로 둬요.</p></div>
+    <div class="card"><b class="n">2</b><b>과정 39개</b><p class="note">실습마다 모범 답안과 예상 결과를 넣고, 자동 시험으로 빠진 칸이 없는지 검사해요.</p></div>
+    <div class="card"><b class="n">3</b><b>미리보기 → 운영</b><p class="note">내 컴퓨터 미리보기를 드리고, 확인되면 "올려줘" 신호로 실제 사이트에 올려요.</p></div>
+  </div>
+</section>
+
+<section id="t2" hidden>
+  <h2>실습 화면 시안 — 「1부터 100까지 더하기」</h2>
+  <p class="note">코드를 고쳐 보고 "모범 답안과 비교"를 눌러 보세요. 고치지 않고 눌러도 돼요.</p>
+  <div class="mock">
+    <div class="top"><b>M</b> MATLAB · 4단원 반복 · 3번째 실습 <span class="self">실행 대신 비교로 확인해요</span></div>
+    <div class="work">
+      <div class="lessonText">
+        <h3>1부터 100까지 더하기</h3>
+        <p><code>for i = 1:10</code>은 i를 1, 2, …, 10으로 바꿔 가며 <code>end</code>까지를 되풀이해요. MATLAB은 반복이 끝나는 곳을 <code>end</code>로 닫아요.</p>
+        <p><b>과제</b> 1부터 100까지 더한 값이 나오게 한 곳을 고치세요.</p>
+        <p class="note">힌트 1 · 2 · 3 (단계별로 열려요 — 지금과 같아요)</p>
+      </div>
+      <div class="pane">
+        <div class="sym"><span>;</span><span>( )</span><span>[ ]</span><span>'</span><span>:</span><span>=</span><span>%</span><span>end</span></div>
+        <textarea id="ed" spellcheck="false">total = 0;
+for i = 1:10
+    total = total + i;
+end
+disp(total)</textarea>
+        <div class="btns">
+          <button class="main" id="cmpBtn">⇆ 모범 답안과 비교</button>
+          <button>↓ .m 내려받기</button>
+          <button id="resetBtn">처음 코드로</button>
+        </div>
+        <div id="out"></div>
+      </div>
+    </div>
+  </div>
+  <p class="note">실습 종류별로 "실행하면 이렇게 나와요" 칸이 나오는 때가 달라요 — 「정할 것 2가지」 탭의 첫 질문이에요.</p>
+
+  <h2>확인 화면에서는</h2>
+  <div class="chk">
+    <div>Python<br><b>12</b> / 39</div>
+    <div>C<br><b>5</b> / 39</div>
+    <div>MATLAB<br><b>8</b> / 39<br><span class="s">자기 확인</span></div>
+  </div>
+</section>
+
+<section id="t3" hidden>
+  <h2>MATLAB 과정 — 6단원 + 프로젝트, 39개</h2>
+  <p class="note">제목은 다른 언어와 거의 같아요. 주황 글씨는 MATLAB만의 특징을 짚는 곳이에요. 입력 받는 실습은 "입력 예"를 함께 보여 줘요(예: 나이에 15를 넣으면 …).</p>
+  <table id="mTable"></table>
+</section>
+
+<section id="t4" hidden>
+  <div class="card q">
+    <h3>① "실행하면 이렇게 나와요" 칸은 언제 보일까요?</h3>
+    <div class="opt">
+      <div class="rec"><b>읽기·따라 하기는 처음부터, 나머지는 비교 뒤에</b><span class="tag">추천</span><p class="note">읽기·따라 하기는 결과를 보며 배우는 실습이에요. 고치기·빈칸·직접 짜기는 결과를 먼저 보면 스스로 생각할 몫이 줄어서, 비교 단추를 누른 뒤에 보여 줘요.</p></div>
+      <div><b>모든 실습에서 처음부터</b><p class="note">무엇을 만들어야 하는지 눈에 잘 보여요. 대신 답을 거의 미리 보는 셈이에요.</p></div>
+    </div>
+  </div>
+  <div class="card q">
+    <h3>② 스스로 완료는 어떻게 누르게 할까요?</h3>
+    <div class="opt">
+      <div class="rec"><b>비교를 한 번 본 뒤에만 "맞게 썼어요"가 눌려요</b><span class="tag">추천</span><p class="note">모범 답안과 똑같으면 "모범 답안과 같아요"라고 초록으로 알려 줘요. 달라도 뜻이 같으면 완료해도 돼요(예: 변수 이름이 다름).</p></div>
+      <div><b>언제든 완료를 누를 수 있어요</b><p class="note">가장 간단하지만, 써 보지 않고 넘어가기 쉬워요.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 6px;font-size:17px">하지 않을 것</h3>
+    <ul class="tight">
+      <li>MATLAB 코드를 진짜로 돌리기(흉내 실행기도 만들지 않아요 — 결과가 틀릴 수 있어서요).</li>
+      <li>내 코드의 결과를 짐작해 채점하기. 판단은 학습자가 비교를 보고 해요.</li>
+    </ul>
+    <p class="note">이 다음 후보: C의 한 줄씩 보기, codinglab.mathmckay.kr 주소 연결.</p>
+  </div>
+</section>
+</main>
+
+<script>
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('main section').forEach(s => s.hidden = s.id !== b.dataset.t);
+});
+
+const START = document.getElementById('ed').value;
+const MODEL = 'total = 0;\nfor i = 1:100\n    total = total + i;\nend\ndisp(total)';
+const norm = s => s.split('\n').map(l => l.trim().replace(/\s+/g, ' ')).filter(l => l);
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const out = document.getElementById('out');
+document.getElementById('resetBtn').onclick = () => { document.getElementById('ed').value = START; out.innerHTML = ''; };
+document.getElementById('cmpBtn').onclick = () => {
+  const mine = document.getElementById('ed').value;
+  const a = norm(mine), b = norm(MODEL);
+  const n = Math.max(a.length, b.length);
+  let diffs = 0, L = '', R = '';
+  for (let i = 0; i < n; i++) {
+    const d = a[i] !== b[i];
+    if (d) diffs++;
+    L += d ? `<span class="d">${esc(a[i] ?? ' ')}</span>` : esc(a[i]) + '\n';
+    R += d ? `<span class="d">${esc(b[i] ?? ' ')}</span>` : esc(b[i]) + '\n';
+  }
+  out.innerHTML = `
+    <div class="verdict ${diffs ? '' : 'same'}">${diffs ? `다른 줄이 ${diffs}개 있어요. 노란 줄을 견주어 보세요. 뜻이 같으면 완료해도 돼요.` : '모범 답안과 같아요!'}</div>
+    <div class="cmp"><div><h4>내 코드</h4><pre>${L}</pre></div><div><h4>모범 답안</h4><pre>${R}</pre></div></div>
+    <div class="expect"><small>실행하면 이렇게 나와요 (모범 답안)</small><pre>        5050</pre></div>
+    <div class="btns"><button class="done" id="doneBtn">✓ 맞게 썼어요 (완료)</button></div>`;
+  document.getElementById('doneBtn').onclick = e => { e.target.disabled = true; e.target.insertAdjacentHTML('afterend', ' <span class="doneMsg">완료! 확인 화면에 "자기 확인"으로 적혔어요.</span>'); };
+};
+
+const U = [
+  ['1단원 출력과 값', [
+    ['read', '첫 인사 출력하기', 'disp(\'안녕하세요!\') — 글자는 작은따옴표로 감싸요'],
+    ['follow', '자기소개 카드 만들기', ''],
+    ['change', '용돈 계산하기', ''],
+    ['blank', '사과 값 계산하기', 'fprintf(\'사과 값: %d\\n\', 1200*3) — 글자와 수 섞기'],
+    ['change', '세미콜론을 빼면 값이 보여요', '줄 끝 ; 은 "결과를 숨겨요". 빼면 x = 5 처럼 바로 보여 줘요'],
+    ['write', '분식집 영수증 만들기', '']]],
+  ['2단원 변수와 계산', [
+    ['read', '변수에 용돈 담기', ''],
+    ['follow', '장바구니 합계 구하기', ''],
+    ['change', '할인가 계산하기', ''],
+    ['blank', '사탕을 똑같이 나누기', '7/2는 3.5예요. 몫은 floor, 나머지는 mod로 구해요'],
+    ['change', '나이를 입력받아 내년 나이 알려 주기', 'input(\'나이: \') — 입력 예와 함께 보여 줘요'],
+    ['write', '두 과목 평균 구하기', '']]],
+  ['3단원 조건', [
+    ['read', '비 오면 우산 챙기기', 'if … end 로 닫아요'],
+    ['follow', '통과 / 재도전 알려 주기', ''],
+    ['change', '놀이기구 키 제한', ''],
+    ['blank', '점수로 등급 매기기', 'elseif 는 붙여 쓴 한 단어예요'],
+    ['change', '청소년 요금 할인', '"그리고"는 &&, "같지 않다"는 ~= 예요'],
+    ['write', '택배비 계산기', '']]],
+  ['4단원 반복', [
+    ['read', '응원 문구 다섯 번', 'for i = 1:5 — 1부터 5까지'],
+    ['follow', '구구단 한 단 출력', ''],
+    ['change', '1부터 100까지 더하기', ''],
+    ['blank', '목표 금액까지 저금하기', 'while … end'],
+    ['change', '3의 배수만 세기', 'mod(i, 3) == 0'],
+    ['write', '걷기 기록 합계와 최고 기록', '']]],
+  ['5단원 묶음 자료(행렬)', [
+    ['read', '일주일 기온 담기', 't = [18 21 19 …] — 대괄호에 띄어 써서 담아요'],
+    ['follow', '첫째·마지막 날 꺼내기', '칸은 1부터 세요. t(1), t(end)'],
+    ['change', '기록 하나 더 붙이기', 't(end+1) = 22'],
+    ['blank', '장보기 수량 하나씩 출력', 'for 안에서 length(v)까지'],
+    ['change', '일주일 기온 평균', 'sum(t) / length(t) 와 mean(t)는 같아요'],
+    ['write', '평균보다 높은 점수 세기', 'sum(s > mean(s)) — 반복 없이 한 줄로도 돼요']]],
+  ['6단원 함수', [
+    ['read', '인사 함수 만들기', '함수는 파일 맨 아래에 function … end 로 둬요'],
+    ['follow', '몇 번째 손님인지 인사하기', ''],
+    ['change', '넓이 돌려주기', 'function a = area(w, h) — 돌려줄 이름을 맨 앞에 써요'],
+    ['blank', '섭씨를 화씨로 바꾸는 함수', ''],
+    ['change', '함수를 여러 번 부르기', ''],
+    ['write', '점수 → 등급 함수', '']]],
+  ['프로젝트 성적 처리기', [
+    ['write', '학생 수와 점수 입력받기', '입력 예와 함께'],
+    ['write', '평균·최고·최저 계산', 'mean, max, min'],
+    ['write', '등급표 보고서 출력', 'fprintf로 줄 맞추기']]]
+];
+const KIND = { read: '개념 읽기', follow: '따라 하기', change: '한 줄 바꾸기', blank: '빈칸 채우기', write: '처음부터 짜기' };
+document.getElementById('mTable').innerHTML = '<tr><th>#</th><th>실습</th><th>종류</th><th>MATLAB만의 점</th></tr>' +
+  U.map(([u, ls]) => `<tr class="unit"><td colspan="4">${u}</td></tr>` + ls.map((l, i) =>
+    `<tr><td class="k">${i + 1}</td><td>${l[1]}</td><td class="k"><span class="kind">${KIND[l[0]]}</span></td><td class="diff">${esc(l[2])}</td></tr>`).join('')).join('');
+</script>
+</body>
+</html>

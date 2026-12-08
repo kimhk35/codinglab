@@ -361,3 +361,16 @@ nav .help-btn{align-self:center;display:block;border:1px solid #f0c48f;backgroun
 @media(max-width:720px){header .bar{position:relative}.net-badge,.net-badge.off{position:absolute;right:3px;top:3px;font-size:0;padding:0;width:9px;height:9px;margin:0;background:none}.net-badge::before{content:'';display:block;width:9px;height:9px;border-radius:50%;background:currentColor}.dl-row{grid-template-columns:1fr 90px}.dl-row .meter{grid-column:1/-1;grid-row:2}}
 /* 휴대폰 폭: 실습 화면 위쪽 메뉴가 넘치지 않게(첫 화면 단추는 화살표만, 언어 칸은 좁게) */
 @media(max-width:480px){.home-link{font-size:0!important;padding:0 2px}.home-link::before{content:'←';font-size:17px}.lang-pick select{max-width:84px}}
+/* 실행하지 않는 과정(MATLAB): 비교 단추와 비교표 */
+#cmpBtn{display:none}
+.mode-self #runBtn,.mode-self #stopBtn,.mode-self #stepBtn,.mode-self .shortcut,.mode-self .stdin-row{display:none}
+.mode-self #cmpBtn{display:inline-flex;align-items:center;gap:8px;background:#f0a46a;color:#1f3042;font-weight:750;border-radius:7px;font-size:14px;padding:7px 13px}
+.cmp-verdict{margin:4px 0 8px;color:#ffd7ad;font-size:14px}
+.cmp-verdict.same{color:#8fd3b0;font-weight:700}
+.cmp-table{width:100%;border-collapse:collapse;font:14px/1.5 'IBM Plex Mono',Consolas,'Malgun Gothic',monospace;table-layout:fixed}
+.cmp-table th{text-align:left;font:600 13px system-ui;color:#b6c7d8;padding:3px 8px;border-bottom:1px solid #374958}
+.cmp-table td{padding:2px 8px;color:#dfe9f0;white-space:pre-wrap;word-break:break-all}
+.cmp-table tr.bad td{background:#5b4a1c;color:#ffe9a8}
+.self-done{margin-top:10px;background:#2f8a64;color:#fff;font-weight:700;border-radius:7px;padding:7px 14px;font-size:14px}
+.self-done:disabled{opacity:.6;cursor:default}
+.self-tag{font-size:13px;color:#b85c23;font-weight:600}

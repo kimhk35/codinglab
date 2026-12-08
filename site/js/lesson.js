@@ -12,6 +12,9 @@ export const KIND = {
   write: { label: '처음부터 짜기', guide: '과제를 보고 직접 짜요' }
 };
 
+// 실행하지 않는 과정(MATLAB)에서 "실행"이 들어간 안내를 바꿔 쓴다
+const SELF_GUIDE = { read: '읽고 예상 결과와 맞춰 봐요', follow: '예제를 그대로 따라 써요' };
+
 // 안내 칸을 그린다. ctx: { course, lesson, index, done, onPrev, onNext, onShowSolution }
 export function renderGuide(ctx) {
   const { course, lesson: l, index, done } = ctx, g = $('guide');
@@ -21,7 +24,8 @@ export function renderGuide(ctx) {
   const kind = node('span', 'kind kind-' + l.kind, KIND[l.kind].label); kind.id = 'lessonKind';
   meta.append(kind, node('span', '', unit.title), node('span', '', '약 ' + l.time + '분'));
   const mission = node('div', 'mission');
-  mission.append(node('span', 'mission-label', '✧  ' + KIND[l.kind].guide), node('p', 'task', l.task));
+  const guide = (course.selfCheck && SELF_GUIDE[l.kind]) || KIND[l.kind].guide;
+  mission.append(node('span', 'mission-label', '✧  ' + guide), node('p', 'task', l.task));
   const hints = node('div', 'hints');
   const list = node('ol'); list.id = 'hintList';
   const next = node('button', 'hint-next', '힌트 보기 (1/3)'); next.id = 'hintNext';
@@ -85,8 +89,9 @@ export function mismatchMessage(m) {
 }
 
 // 맞혔을 때 축하 카드. onNext() 는 다음 실습 열기
-export function renderPass(course, progress, lesson, onNext) {
-  const box = $('diff'); box.replaceChildren();
+// keep: 앞의 내용(예: 모범 답안 비교표)을 지우지 않고 아래에 붙인다
+export function renderPass(course, progress, lesson, onNext, keep = false) {
+  const box = $('diff'); if (!keep) box.replaceChildren();
   const ui = course.units.findIndex(u => u.id === lesson.unit), unit = course.units[ui];
   const ls = course.lessons.filter(l => l.unit === unit.id);
   const done = ls.filter(l => progress.isDone(course.lang, l.id)).length;
@@ -139,7 +144,9 @@ export function renderCheck(courses, progress) {
   body.append(node('p', 'check-big', st.name || '(이름 없음)'));
   let lastTime = 0;
   for (const c of courses) {
-    const box = node('div', 'check-lang'); box.append(node('h3', '', c.name));
+    const box = node('div', 'check-lang'), h = node('h3', '', c.name);
+    if (c.selfCheck) h.append(node('small', 'self-tag', ' 자기 확인'));
+    box.append(h);
     c.units.forEach((u, ui) => {
       const ls = c.lessons.filter(l => l.unit === u.id);
       const cnt = ls.filter(l => progress.isDone(c.lang, l.id)).length;

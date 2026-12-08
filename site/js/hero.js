@@ -77,7 +77,7 @@ const unitLabel = (course, unitId) => {
 export function mountHero({ course, progress, lang, onPick, onTour }) {
   startDemo();
   const firstOf = unitId => course.lessons.findIndex(l => l.unit === unitId);
-  const lead = () => { $('heroLead').textContent = `설치 없이 진짜 ${course.name}${course.josa || '을'} 실행하며 배우는 실습실이에요. ${course.units.length - 1}단원과 프로젝트, ${course.lessons.length}개 실습을 차례로 풀어요.`; };
+  const lead = () => { $('heroLead').textContent = course.heroLead || `설치 없이 진짜 ${course.name}${course.josa || '을'} 실행하며 배우는 실습실이에요. ${course.units.length - 1}단원과 프로젝트, ${course.lessons.length}개 실습을 차례로 풀어요.`; };
   lead();
 
   function refresh() {

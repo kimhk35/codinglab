@@ -7,6 +7,8 @@ import { renderGuide, gradeLesson, renderDiff, renderMap, renderCheck, renderRou
 import py from './courses/py.js';
 import rCourse from './courses/r.js';
 import cCourse from './courses/c.js';
+import mCourse from './courses/m.js';
+import { compareCode, expectFirst } from './compare.js';
 import { openStepper, closeStepper } from './stepper.js';
 import { checkBlanks } from './grade.js';
 import { createTour, TUTORIAL } from './tour.js';
@@ -19,13 +21,15 @@ const tracks = {
   py: { name: 'Python', mark: 'Py', note: `처음 배우기 쉬운 언어 · ${py.lessons.length}개 실습`, color: '#2d71b3', course: py },
   r: { name: 'R', mark: 'R', note: `데이터와 기초 통계 · ${rCourse.lessons.length}개 실습`, color: '#387d67', course: rCourse },
   c: { name: 'C', mark: 'C', note: `자료형과 연산의 기초 · ${cCourse.lessons.length}개 실습`, color: '#845da6', course: cCourse },
-  m: { name: 'MATLAB', mark: 'M', note: '수치 계산과 벡터 (코드 보기)', color: '#b85c23' }
+  m: { name: 'MATLAB', mark: 'M', note: `수치 계산과 행렬 · ${mCourse.lessons.length}개 실습 (비교로 확인)`, color: '#b85c23', course: mCourse }
 };
 const courses = Object.values(tracks).map(t => t.course).filter(Boolean);
 let storage = null; try { storage = window.localStorage; } catch { /* 막힌 저장소 */ }
 const progress = createProgress(storage);
 let lang = tracks[progress.getLang()]?.course ? progress.getLang() : 'py', course = tracks[lang].course, idx = 0, touring = false;
 const lesson = () => touring ? TUTORIAL : course.lessons[idx];
+// 실행하지 않는 과정(MATLAB): 실행 단추 대신 "모범 답안과 비교"로 스스로 확인한다
+const selfMode = () => !touring && Boolean(course.selfCheck);
 let hero = null;
 
 // 위쪽 언어 메뉴: 열린 과정만 고를 수 있다
@@ -55,6 +59,7 @@ function numbers() { $('gutter').textContent = editor.value.split('\n').map((_, 
 editor.addEventListener('scroll', () => { $('gutter').scrollTop = editor.scrollTop; positionErr(); });
 editor.addEventListener('input', () => {
   numbers(); if (!touring) progress.setDraft(lang, lesson().id, editor.value); if (lastErr) placeErrMark(null);
+  if (selfMode()) { if (compared) $('feedback').textContent = '고친 뒤에는 다시 비교해 보세요.'; return; }
   if ($('runState').textContent !== '대기') { $('runState').textContent = '수정 후 실행 필요'; $('feedback').textContent = ''; }
 });
 function insertAtCursor(text) {
@@ -68,7 +73,8 @@ const chars = s => s.split('').map(c => [c, c, c]);
 const SYMS = {
   py: [['tab', 'Tab', '    '], ...chars('()[]{}"\':=,#')],
   r: [['tab', 'Tab', '  '], ['<-', '<-', ' <- '], ...chars('()[]{}"=,#$'), ['%%', '%%', '%%']],
-  c: [['tab', 'Tab', '  '], ...chars(';()[]{}"&%=,#')]
+  c: [['tab', 'Tab', '  '], ...chars(';()[]{}"&%=,#')],
+  m: [['tab', 'Tab', '    '], ...chars(";()[]':=,%"), ['end', 'end', 'end']]
 };
 function paintSymbols(l) {
   $('symbolBar').replaceChildren(...(SYMS[l] || SYMS.py).map(([key, label, text]) => {
@@ -108,6 +114,7 @@ const runner = () => runnerFor(activeLang());
 let readyFor = null;
 const READS = { py: 'input()', r: 'readline()', c: 'scanf()' };
 function markReady() {
+  if (selfMode()) return; // 실행기가 없는 과정
   const l = activeLang(), r = runnerFor(l);
   $('stdinHint').textContent = `${READS[l]}이 읽을 값을 한 줄에 하나씩`;
   if (readyFor !== l) { readyFor = l; $('runBtn').dataset.ready = '0'; $('runLabel').textContent = '준비 중…'; }
@@ -232,9 +239,50 @@ async function onStep() {
 $('stepBtn').onclick = onStep;
 $('stepExit').onclick = () => { exitStep(); editor.focus(); };
 
+// ---------- 모범 답안과 비교(MATLAB) ----------
+let compared = false;
+const inputNote = l => l.cases[0].stdin.length ? ` · 입력 예: ${l.cases[0].stdin.join(', ')}` : '';
+function showExpected(l) { $('runState').textContent = '예상 결과' + inputNote(l); $('out').textContent = l.cases[0].expected; }
+// 실습을 열 때: 읽기·따라 하기는 예상 결과를 처음부터, 나머지는 비교한 뒤에 보여 준다
+function paintSelf(l) {
+  compared = false;
+  if (expectFirst(l.kind)) showExpected(l);
+  else { $('runState').textContent = '비교 전'; $('out').textContent = '코드를 다 썼으면 ⇆ 모범 답안과 비교를 눌러 보세요. 실행하면 나오는 결과도 그때 보여 드려요.'; }
+}
+function onCompare() {
+  if (!selfMode()) return;
+  const l = lesson();
+  if (!checkBlanks(editor.value)) { $('feedback').textContent = '빈칸(___)을 먼저 채워 주세요.'; return; }
+  const r = compareCode(editor.value, l.solution);
+  compared = true; showExpected(l);
+  const box = $('diff'); box.replaceChildren();
+  const verdict = node('p', 'cmp-verdict' + (r.same ? ' same' : ''), r.same ? '모범 답안과 같아요!' : `모범 답안과 다른 줄이 ${r.diffCount}개 있어요. 노란 줄을 견주어 보세요. 이름만 다르고 뜻이 같다면 완료해도 돼요.`);
+  verdict.id = 'cmpVerdict';
+  const t = node('table', 'cmp-table');
+  const head = node('tr'); head.append(node('th', '', '내 코드'), node('th', '', '모범 답안')); t.append(head);
+  for (const row of r.rows) {
+    const tr = node('tr', row.diff ? 'bad' : 'ok');
+    tr.append(node('td', '', row.mine ?? '(없음)'), node('td', '', row.model ?? '(없음)'));
+    t.append(tr);
+  }
+  const done = progress.isDone(lang, l.id);
+  const btn = node('button', 'self-done', done ? '✓ 완료한 실습이에요' : '✓ 맞게 썼어요 (완료)'); btn.id = 'selfDone'; btn.disabled = done;
+  btn.onclick = () => {
+    progress.markDone(lang, l.id); btn.disabled = true; btn.textContent = '✓ 완료한 실습이에요';
+    $('feedback').textContent = '✓ 완료! 확인 화면에는 "자기 확인"으로 적혀요.';
+    paintRoute(); $('position').textContent = `${idx + 1} / ${course.lessons.length}  ✓`;
+    renderPass(course, progress, l, () => { select(idx + 1); $('guide').scrollIntoView({ block: 'nearest' }); }, true);
+  };
+  box.append(verdict, t, btn);
+  $('feedback').textContent = '';
+}
+$('cmpBtn').onclick = onCompare;
+// 실행하지 않는 과정이면 실행·중지·한 줄씩 보기·입력칸을 숨기고 비교 단추를 보인다
+function paintMode() { document.body.classList.toggle('mode-self', selfMode()); }
+
 $('runBtn').onclick = () => { exitStep(); onRun(); };
 $('stopBtn').onclick = () => { if (running) { runner().stop(); $('runBtn').dataset.ready = '0'; $('runLabel').textContent = '준비 중…'; } };
-editor.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); exitStep(); onRun(); } });
+editor.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); if (selfMode()) { onCompare(); return; } exitStep(); onRun(); } });
 $('download').onclick = () => {
   const u = URL.createObjectURL(new Blob([editor.value + '\n'], { type: 'text/plain;charset=utf-8' }));
   const a = node('a'); a.href = u; a.download = $('filename').textContent; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000);
@@ -263,6 +311,7 @@ function select(i) {
   editor.value = progress.getDraft(lang, l.id) ?? l.starter; editor.scrollTop = 0; numbers();
   $('stdin').value = l.cases[0].stdin.join('\n');
   clearResult();
+  paintMode(); if (selfMode()) paintSelf(l);
   paintRoute();
   markReady();
 }
@@ -335,7 +384,7 @@ const tour = createTour({
     if (running) { $('feedback').textContent = '실행이 끝난 뒤 사용법 연습을 열 수 있어요.'; return false; }
     exitStep();
     if (!touring) tourBack = idx;
-    touring = true;
+    touring = true; paintMode();
     renderTutorialGuide();
     $('filename').textContent = 'practice.py';
     editor.value = TUTORIAL.starter; editor.scrollTop = 0; numbers(); markReady();
