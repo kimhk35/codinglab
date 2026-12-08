@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코딩랩 — Python 100개 완성 확인</title>
+<style>
+  body { margin: 0; font: 16px/1.65 "Pretendard", "Malgun Gothic", sans-serif; color: #1d2a36; background: #f6f8fa; }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 19px; margin: 30px 0 10px; }
+  .note { color: #5d6b78; }
+  .go { display: inline-block; margin: 10px 0; padding: 10px 18px; border-radius: 8px; background: #2d71b3; color: #fff; text-decoration: none; font-weight: 700; }
+  .card { background: #fff; border: 1px solid #d9e0e6; border-radius: 10px; padding: 16px 20px; margin: 12px 0; }
+  li { margin: 4px 0; }
+  .shots { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; align-items: start; }
+  figure { margin: 0; background: #fff; border: 1px solid #d9e0e6; border-radius: 10px; padding: 8px; }
+  figure img { width: 100%; display: block; border-radius: 6px; }
+  figcaption { font-size: 14px; color: #5d6b78; padding: 6px 4px 0; }
+  @media (max-width: 760px) { .shots { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Python 실습 100개 완성 — 미리보기 확인</h1>
+  <p class="note">내 컴퓨터 미리보기예요. 아직 실제 사이트에는 올리지 않았어요(MATLAB도 함께 대기 중).</p>
+  <a class="go" href="http://127.0.0.1:5173/#work" target="_blank">미리보기 열기 →</a>
+
+  <div class="card">
+    <b>이렇게 눌러 보세요</b>
+    <ol>
+      <li>위쪽 길 지도에 정류장이 12개(11단원 + 프로젝트) 보여요. 새 단원 7~11을 눌러 실습 목록을 보세요.</li>
+      <li>「10단원 → 거품 정렬」을 열어 빈칸을 채우고 <b>한 줄씩 보기</b>를 눌러 보세요. 수가 자리를 바꾸는 모습이 보여요.</li>
+      <li>「11단원 → 단어마다 몇 번 나왔나」처럼 사전(이름표 자료)도 한 줄씩 보기로 볼 수 있어요.</li>
+      <li>맨 끝 ★ 프로젝트에는 성적 처리기 · 용돈 기록장 · 단어 퀴즈 · 가게 재고 관리가 3단계씩 있어요.</li>
+    </ol>
+  </div>
+
+  <h2>화면</h2>
+  <div class="shots">
+    <figure><img src="tests/out/route-pc-work.png" alt="PC 실습 화면의 12단원 길 지도"><figcaption>PC — 정류장 12개가 한 줄에 다 들어가요</figcaption></figure>
+    <figure><img src="tests/out/route-phone-work.png" alt="휴대폰 길 지도"><figcaption>휴대폰 — 지금 단원으로 밀어 둬요</figcaption></figure>
+  </div>
+
+  <h2>검사한 것</h2>
+  <div class="card">
+    <ul>
+      <li>100개가 승인한 목록·순서와 같은지, 진도 번호가 그대로인지 — 단위 시험 148개 모두 통과</li>
+      <li>진짜 Python으로 100개 정답이 모든 검사 사례를 통과, 고치기 실습은 고치기 전 코드가 틀리는지까지 확인</li>
+      <li>100개 정답 모두 한 줄씩 보기로 기록해도 오류 없음</li>
+      <li>브라우저 시험 74개 모두 통과(오프라인 항목은 전체를 한꺼번에 돌릴 때 가끔 시간이 모자라는 기존 현상)</li>
+    </ul>
+    <p class="note">제가 정한 것: 프로젝트 실습 이름 앞에 "성적 처리기 ①"처럼 프로젝트 이름을 붙였고, 길 지도에는 괄호 풀이를 뺀 짧은 단원 이름(예: "표 자료")을 보여 줘요.</p>
+  </div>
+</main>
+</body>
+</html>
