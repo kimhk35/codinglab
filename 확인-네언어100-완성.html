@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코딩랩 — 네 언어 모두 100개 완성 확인</title>
+<style>
+  body { margin: 0; font: 16px/1.65 "Pretendard", "Malgun Gothic", sans-serif; color: #1d2a36; background: #f6f8fa; }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 19px; margin: 30px 0 10px; }
+  .note { color: #5d6b78; }
+  .go { display: inline-block; margin: 10px 0; padding: 10px 18px; border-radius: 8px; background: #1d3046; color: #fff; text-decoration: none; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #d9e0e6; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #e6ebef; vertical-align: top; }
+  th { background: #eef2f5; }
+  .card { background: #fff; border: 1px solid #d9e0e6; border-radius: 10px; padding: 16px 20px; margin: 12px 0; }
+  li { margin: 4px 0; }
+  figure { margin: 0; background: #fff; border: 1px solid #d9e0e6; border-radius: 10px; padding: 8px; }
+  figure img { width: 100%; display: block; border-radius: 6px; }
+  figcaption { font-size: 14px; color: #5d6b78; padding: 6px 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>네 언어 모두 실습 100개 — 미리보기 확인</h1>
+  <p class="note">내 컴퓨터 미리보기예요. 아직 실제 사이트에는 올리지 않았어요.</p>
+  <a class="go" href="http://127.0.0.1:5173/#work" target="_blank">미리보기 열기 →</a>
+
+  <h2>언어별 결과</h2>
+  <table>
+    <tr><th>언어</th><th>실습</th><th>어떻게 검사했나</th><th>그 언어에 맞게 바꾼 곳</th></tr>
+    <tr><td><b>Python</b></td><td>100개</td><td>진짜 Python으로 정답 100개 통과, 한 줄씩 보기 기록도 모두 오류 없음</td><td>—</td></tr>
+    <tr><td><b>R</b></td><td>100개</td><td>진짜 R(webR)로 정답 100개 통과</td><td>「건너뛰기(next)」. 큰 수가 2e+05처럼 찍히지 않게 했고, 칸은 1부터 세요.</td></tr>
+    <tr><td><b>C</b></td><td>100개</td><td>진짜 C 실행기(picoc)로 정답 100개 통과</td><td>11단원은 구조체로 하고 이름을 「새 기록 더하기」·「모든 기록 훑기」로 바꿨어요. 글자 단원은 영어 단어로 연습해요. 순위표는 정렬을 직접 짜요.</td></tr>
+    <tr><td><b>MATLAB</b></td><td>100개</td><td>실행할 수 없어 예상 결과를 하나씩 계산해 맞췄고, 까다로운 12개는 다시 읽어 확인했어요. 수는 모두 fprintf로 찍었어요.</td><td>「목록에서 값 찾기」. 구조체 이름표는 영어(apple, pencil)로 썼어요.</td></tr>
+  </table>
+
+  <h2>함께 바뀐 것</h2>
+  <div class="card">
+    <ul>
+      <li>네 언어 모두 단원 12개(기존 6단원은 8개씩, 새 단원 5개, 프로젝트 4개 12실습)예요.</li>
+      <li>기존 39개의 번호는 그대로라서 학생들이 쌓은 진도와 코드가 남아요.</li>
+      <li>위쪽 길 지도는 12칸이 PC 한 줄에 들어가고, 휴대폰에서는 지금 단원으로 밀어 둬요.</li>
+      <li>MATLAB 비교 과정(지난번에 만든 것)도 아직 올리지 않은 상태라 함께 올라가요.</li>
+    </ul>
+  </div>
+  <figure><img src="tests/out/route-pc-work.png" alt="C 과정 11단원 화면"><figcaption>C 과정 11단원 「값 고치기」 — 83 / 100</figcaption></figure>
+
+  <h2>검사</h2>
+  <div class="card">
+    <ul>
+      <li>단위 시험 167개 모두 통과</li>
+      <li>브라우저 시험 74개 모두 통과(한 번에 돌릴 때 시간이 모자란 오프라인 항목은 따로 돌려 통과, 옛 「39개」 기대값 하나는 100개로 고침)</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>
