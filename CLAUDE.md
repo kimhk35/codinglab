@@ -26,4 +26,4 @@
 - 책 『처음 만나는 파이썬』: 원고 `book/src/*.md`, 만들기 `node book/build.mjs <바탕화면/Codingbook>` → `site/book/`(HTML·PDF·DOCX)와 그 폴더.
   코드는 만들 때 진짜 Python으로 돌려 결과를 붙인다(틀리면 멈춤). PDF 마무리는 PyMuPDF, 워드 쪽 번호는 Word가 채운다.
   2026-12-18 책은 완성, **사이트 메뉴 링크(NEW 표시)와 운영 배포는 아직**. 3D(plan6-3d)는 공개 허락 전이므로 책만 main에 얹어 배포할 것.
-  남은 흠: 워드판 코드 글꼴이 Consolas가 아니라 맑은 고딕으로 나옴.
+  워드판 함정: 기본 언어(w:lang val)를 ko-KR로 두면 영문·코드가 모두 한글 글꼴로 나온다 → en-US로 둘 것.

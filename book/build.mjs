@@ -65,7 +65,7 @@ figure{margin:24px 0;padding:18px 14px 12px;background:#f4f7fb;border-radius:14p
 .box>:last-child{margin-bottom:0}
 .q{margin:18px 0;padding:14px 20px;border:2px solid #d5e0ec;border-radius:13px}.q>p,.a>p{display:flex;gap:13px;margin:0}.q>p>b,.a>p>b{flex:none;width:32px;height:32px;border-radius:9px;background:#ffb45f;box-shadow:0 3px 0 #b86d1c;color:#2b1c08;text-align:center;line-height:32px}
 summary{cursor:pointer;color:#1c5aa8;font-weight:700;margin:10px 0 0 45px}.a{margin:22px 0}.only-print{display:none}
-@media(max-width:640px){html{font-size:17px}.toc,.ch{padding:26px 20px}.open{margin:-26px -20px 24px;padding:26px 20px 22px}.open h1{font-size:28px}pre{font-size:15px}.ln{padding-left:40px;text-indent:-40px}.ln i{width:40px;padding-right:12px}summary{margin-left:0}}
+@media(max-width:640px){html{font-size:17px;scroll-padding-top:10px}.bar{position:static}.toc,.ch{padding:26px 20px}.open{margin:-26px -20px 24px;padding:26px 20px 22px}.open h1{font-size:28px}pre{font-size:15px}.ln{padding-left:40px;text-indent:-40px}.ln i{width:40px;padding-right:12px}summary{margin-left:0}}
 @page{size:A4;margin:19mm 20mm 20mm}
 @media print{html{font-size:11.2pt}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;line-height:1.8}.bar,.copy,.q details{display:none!important}.only-print{display:block}
 main{max-width:none;padding:0}.cover{height:296.5mm;padding:62mm 20mm 0}.cover h1{font-size:46pt}.cover p{font-size:16pt}.cover svg{width:130mm;margin-top:24mm}
@@ -73,7 +73,7 @@ main{max-width:none;padding:0}.cover{height:296.5mm;padding:62mm 20mm 0}.cover h
 .open{margin:0 0 20pt;padding:20pt 22pt 18pt;border-radius:12pt 12pt 0 0}.open h1{font-size:25pt}.open span{font-size:13pt}h2{font-size:16.5pt;margin:26pt 0 8pt;break-after:avoid}pre{font-size:10.8pt;line-height:1.65}
 .run,figure,tr,.q,.box:not(.miss),.goal{break-inside:avoid}thead{display:table-header-group}.q{margin:9pt 0;padding:8pt 13pt}.run{box-shadow:0 4pt 0 #b9c9d7}.box{box-shadow:none}.box h3{break-after:avoid;font-size:13pt}.a>p{break-after:avoid}p{orphans:3;widows:3}figure svg{max-height:88mm}.cap{padding:3pt 12pt;font-size:9.5pt}.res b{font-size:9.5pt}}
 `;
-const JS = `document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='size'){const on=document.body.classList.toggle('big');b.textContent=on?'글자 보통':'글자 크게';document.documentElement.style.fontSize=on?'21px':'';return}if(b.classList.contains('copy')){const t=[...b.closest('.run').querySelectorAll('.code .ln')].map(l=>[...l.childNodes].slice(1).map(n=>n.textContent).join('').trimEnd()).join('\\n');const ok=()=>{b.textContent='복사했어요';setTimeout(()=>b.textContent='복사',1500)};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,()=>{b.textContent='직접 골라 복사해 주세요'});else b.textContent='직접 골라 복사해 주세요'}});`;
+const JS = `document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='size'){const on=document.body.classList.toggle('big');b.textContent=on?'글자 보통':'글자 크게';document.documentElement.style.fontSize=on?'21px':'';return}if(b.classList.contains('copy')){const t=[...b.closest('.run').querySelectorAll('.code .ln')].map(l=>[...l.childNodes].slice(1).map(n=>n.textContent).join('').trimEnd()).join('\\n');const ok=()=>{b.textContent='복사했어요';setTimeout(()=>b.textContent='복사',1500)};const old=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const y=document.execCommand('copy');a.remove();y?ok():b.textContent='직접 골라 복사해 주세요'};if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,old);else old()}});`;
 const page = ({ home, file, pages }) => `<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${TITLE} | Coding Lab</title><meta name="description" content="컴퓨터를 처음 배우는 사람을 위한 파이썬 책. 코딩랩 실습과 같은 순서로 읽어요."><style>${CSS}</style></head>
 <body><div class="bar"><a href="${home}">코딩랩에서 해 보기</a><a href="#toc">차례</a><a href="${file}.pdf" download="${NAME}.pdf">PDF 받기</a><a href="${file}.docx" download="${NAME}.docx">워드 받기</a><button type="button" id="size">글자 크게</button></div>
@@ -97,7 +97,7 @@ await view.addStyleTag({ content: '@media print{.cover{display:none}}' });
 const body = await pdf(); if (sheets(body) !== at - 2) throw new Error(`쪽 수가 안 맞음: ${sheets(body)} ≠ ${at - 2}`);
 writeFileSync(join(tmp, 'body.pdf'), body);
 execFileSync(python, [join(root, 'book/finish-pdf.py'), join(tmp, 'body.pdf'), join(tmp, 'cover.pdf'), join(site, 'first-python.pdf'), TITLE]);
-writeFileSync(join(site, 'index.html'), page({ home: '../#work', file: 'first-python' }));
+writeFileSync(join(site, 'index.html'), page({ home: '/#work', file: '/book/first-python' }));
 
 // 워드에 넣을 그림: 표지와 본문 그림을 PNG 로
 const shot = await browser.newPage({ deviceScaleFactor: 2.5 }), png = new Map();
