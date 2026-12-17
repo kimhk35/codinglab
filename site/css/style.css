@@ -441,10 +441,10 @@ body:not(.has-3d) #frontBtn{display:none}
 .has-3d .hero-copy{position:static;transform:none;width:auto}
 .has-3d.view-home .view-tools{position:static;border-radius:0;justify-content:flex-start;padding:4px 20px 22px}
 }
-.has-3d header{background:linear-gradient(#1b3a6e,#122a52);border-bottom:0;box-shadow:0 5px 0 #0b1f40,0 10px 18px #0005;position:relative;z-index:3}
-.has-3d .brand{color:#fff}.has-3d .brand-icon{background:#ffb45f;color:#1f3042;box-shadow:0 4px 0 #b86d1c}
-.has-3d nav>button,.has-3d .lang-pick select{box-shadow:0 4px 0 #8fa5b8}
-.has-3d.view-home footer{background:#122a52;color:#cfe0f2;border-color:#0b1f40}.has-3d.view-home footer *{color:inherit}
+body header{background:linear-gradient(#1b3a6e,#122a52);border-bottom:0;box-shadow:0 5px 0 #0b1f40,0 10px 18px #0005;position:relative;z-index:3}
+body .brand{color:#fff}body .brand-icon{background:#ffb45f;color:#1f3042;box-shadow:0 4px 0 #b86d1c}
+body nav>button,body .lang-pick select{box-shadow:0 4px 0 #8fa5b8}
+body footer{background:#122a52;color:#cfe0f2;border-color:#0b1f40}body footer *{color:inherit}
 nav>button,.net-badge{white-space:nowrap}
 @media(max-width:480px){#brandLink{font-size:0;gap:0}}
 
@@ -502,3 +502,56 @@ nav>button,.net-badge{white-space:nowrap}
 .has-3d:not(.work-3d).view-work #slot3d #stage3d{display:block;inset:0;height:100%}
 .has-3d:not(.work-3d).view-work #frontBtn{display:none}
 @media(max-width:720px){.has-3d #stage3d{top:61px}}
+
+/* ---------- 학습 지도·확인 화면 3D 방 ---------- */
+.in-room{overflow:hidden}
+.in-room #home,.in-room footer,.in-room .view-tools label{display:none}
+.has-3d.in-room #stage3d{height:calc(100dvh - 73px);min-height:0}
+.in-room .view-tools{display:none!important}
+.room-map #mapBtn,.room-check #checkBtn{transform:translateY(3px);background:#ffb45f;box-shadow:0 1px 0 #b86d1c!important}
+.sheet3d{overflow:auto;border-radius:8px;background:#fff;color:#23384c;padding:16px 18px;opacity:.999;scrollbar-width:thin}
+.sheet3d .dialog-head{position:sticky;top:-16px;z-index:2;background:#fff;margin:-16px -18px 10px;padding:14px 18px 12px;border-bottom:1px solid #d9e1e6}
+.sheet3d .unit{margin:0}
+.stair{width:270px;height:100px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;color:#1d3046;border-radius:12px}
+.stair b{font-size:46px}.stair span{font-size:35px;font-weight:700;letter-spacing:-.04em;white-space:nowrap}
+.stair.full{color:#0b2a1b}.stair.half{color:#2b1c08}
+.stair:hover{background:#ffffff40}
+.stair[aria-pressed=true]{outline:6px solid #d9513f;outline-offset:-2px}
+.stair:focus-visible{outline:7px solid #ffcf8f}
+
+/* ---------- 3D를 끈 화면과 창: 두께 있는 판과 눌리는 단추 ---------- */
+body{background:#1f427a}
+body footer{border-top-color:#0b1f40}
+.view-tools{color:#dce8f7}
+body:not(.has-3d) .hero{box-shadow:0 12px 0 #0b1f40,0 26px 40px #0005;border-radius:20px;background:linear-gradient(#1b3a6e,#142e59)}
+body:not(.has-3d) .demo{border:10px solid #22364a;box-shadow:0 10px 0 #0c1824,0 22px 30px #0006}
+body:not(.has-3d) #demoNext{background:linear-gradient(#ffd09b,#ffb45f);border:0;color:#2b1c08;font-weight:800;box-shadow:0 4px 0 #b86d1c}
+body:not(.has-3d) #demoNext:active{transform:translateY(3px);box-shadow:0 1px 0 #b86d1c}
+.dval{box-shadow:0 5px 0 #0a1622}
+#work{padding-bottom:26px}
+#work .route{margin:14px 0 22px;border:0;box-shadow:0 9px 0 #9db0c1,0 18px 24px #0004}
+#work .route .node{border-radius:10px;box-shadow:0 4px 0 #b3c2cf}
+#work .route .done .node{box-shadow:0 4px 0 #081a36}
+#work .route .current .node{background:#ffb45f;border-color:#ffb45f;color:#2b1c08;box-shadow:0 4px 0 #b86d1c}
+#work .bench{background:none;border:0;gap:22px;overflow:visible;border-radius:0}
+#work .guide{background:#fff;border-radius:15px;box-shadow:0 10px 0 #b9c9d7,0 15px 0 #ffab4d,0 26px 30px #0005}
+#work .ide{border:11px solid #22364a;border-radius:17px;overflow:hidden;box-shadow:0 14px 0 #0c1824,0 26px 30px #0006}
+#work .mission{border-left:0;box-shadow:0 4px 0 #f0cfa2}
+#work .run-row{flex-wrap:wrap;padding-bottom:16px}
+#work .run-row button:not(.download),.step-ctrl button,#work #stepExit,.sym{border:0;border-radius:9px;background:linear-gradient(#fff,#e1e9f0);color:#1d2c3c;font-weight:700;box-shadow:0 5px 0 #7f95a8;transition:transform .09s,box-shadow .09s}
+#work #runBtn,#work #cmpBtn,.step-ctrl button.go{background:linear-gradient(#ffd09b,#ffb45f);color:#2b1c08;box-shadow:0 5px 0 #b86d1c}
+#work #stopBtn.urgent{background:#c2453a;color:#fff;box-shadow:0 5px 0 #7d241c}
+#work .run-row button:not(.download):active:not(:disabled),.step-ctrl button:active:not(:disabled),#work #stepExit:active,.sym:active{transform:translateY(4px);box-shadow:0 1px 0 #7f95a8}
+.box .val{box-shadow:0 6px 0 #0a1622}.box .type{margin-top:8px}.cell .cv{box-shadow:0 4px 0 #0a1622;margin-bottom:5px}
+.box.changed .val,.cell.new .cv{box-shadow:0 6px 0 #0f2a1f}
+#work .step-nav button,#work .hint-next,#work .show-solution,#work .solution button,dialog button:not(.hero-btn):not(#tourNo),.sheet3d button,.check-files .import,.pass-next,.self-done,.coach-btns button{border:0;border-radius:9px;background:linear-gradient(#fff,#e6edf3);color:#172f50;font-weight:700;box-shadow:0 4px 0 #9db0c1;transition:transform .09s,box-shadow .09s}
+#work .step-nav button:active,#work .hint-next:active,#work .show-solution:active,#work .solution button:active,dialog button:not(.hero-btn):not(#tourNo):active,.sheet3d button:active,.check-files .import:active,.pass-next:active,.self-done:active,.coach-btns button:active{transform:translateY(3px);box-shadow:0 1px 0 #9db0c1}
+.pass-next,.coach-btns #coachNext{background:linear-gradient(#ffd09b,#ffb45f);color:#2b1c08;box-shadow:0 4px 0 #b86d1c}
+.self-done{background:linear-gradient(#5cc293,#3d9c70);color:#06281a;box-shadow:0 4px 0 #1f5a3e}
+.pass-card{box-shadow:0 6px 0 #0d231b;margin-bottom:10px}
+dialog{border:0;border-radius:17px;box-shadow:0 10px 0 #9db0c1,0 15px 0 #ffab4d,0 34px 60px #0008}
+dialog button.map-row,.sheet3d button.map-row{margin:0 0 9px;padding:8px 14px;font-weight:400;border-radius:10px}
+.map-row .badge{white-space:nowrap}
+#coach{box-shadow:0 9px 0 #9db0c1,0 24px 40px #0008}
+.dl-row .meter{box-shadow:inset 0 2px 3px #0003}
+@media(max-width:720px){#work .ide{border-width:7px}#work .bench{gap:26px}}

@@ -215,6 +215,36 @@ check('3D 실습: 좁은 화면은 편집기는 평면, 한 줄씩 볼 때만 �
   await page.done();
 });
 
+// ---------- 고도화 5 조각 3: 학습 지도·확인 화면 3D 방 ----------
+const inView = (page, sel) => page.evaluate(q => [...document.querySelectorAll(q)].every(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }), sel);
+check('3D 방: 학습 지도 계단을 골라 실습을 열고, Esc로 닫으면 원래 화면', async () => {
+  const page = await openWork3d();
+  await page.click('#mapBtn'); await page.waitForTimeout(400);
+  assert(await page.locator('.stair').count() === 12 && await inView(page, '.stair'), '계단 12개가 화면 안에 다 안 보임');
+  await page.locator('.stair').nth(2).click(); await page.waitForTimeout(300);
+  assert(await page.locator('.sheet3d section.unit:visible').count() === 1, '고른 단원만 보여야 함');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  assert(await page.locator('#mapPanel #unitMap').count() === 1 && await page.isVisible('#editor'), '닫은 뒤 내용이 창으로 안 돌아감');
+  await page.click('#mapBtn'); await page.locator('.stair').nth(1).click(); await page.waitForTimeout(300);
+  await page.locator('.sheet3d .map-row:visible').first().click(); await page.waitForTimeout(300);
+  assert((await page.textContent('#filename')).startsWith('u2-01') && await page.isVisible('#editor'), '2단원 첫 실습이 안 열림: ' + await page.textContent('#filename'));
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | ')); await page.done();
+});
+check('3D 방: 확인 화면에서 이름을 쓰고, 좁히거나 3D를 끄면 창으로 이어짐', async () => {
+  const page = await openWork3d();
+  await page.click('#checkBtn'); await page.waitForTimeout(400);
+  assert(await page.locator('.sheet3d #checkName').isVisible(), '확인 판 없음');
+  await page.fill('#checkName', '홍길동'); await page.setViewportSize({ width: 700, height: 900 }); await page.waitForTimeout(500);
+  assert(await page.evaluate(() => document.getElementById('checkScreen').open) && await page.inputValue('#checkName') === '홍길동', '창으로 안 이어짐');
+  await page.locator('#checkScreen [data-close]').first().click(); await page.setViewportSize(WIDE); await page.waitForTimeout(500);
+  await page.click('#mapBtn'); await page.waitForTimeout(300);
+  await page.click('#checkBtn'); await page.waitForTimeout(300);
+  assert(await page.locator('#mapPanel #unitMap').count() === 1 && await page.locator('.sheet3d #checkName').isVisible(), '방에서 방으로 못 감');
+  await page.evaluate(() => { const s = document.getElementById('mode3d'); s.value = 'off'; s.dispatchEvent(new Event('change')); });
+  assert(await page.evaluate(() => document.getElementById('checkScreen').open && !document.querySelector('.sheet3d') && !document.body.classList.contains('in-room')), '3D를 끈 뒤 창이 아님');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | ')); await page.done();
+});
+
 // ---------- Task 3: Python 실행기 ----------
 const DONE_STATES = ['실행 완료', '실행 오류', '멈춤'];
 async function runCode(page, code, stdin = '') {

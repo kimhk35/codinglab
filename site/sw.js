@@ -38,6 +38,7 @@ const SHELL = [
   'js/world/cubes.js',
   'js/world/home3d.js',
   'js/world/quality.js',
+  'js/world/rooms.js',
   'js/world/view3d.js',
   'js/world/work3d.js',
   'js/world/world.js'

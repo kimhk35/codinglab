@@ -119,10 +119,12 @@ export function mountHero({ course, progress, lang, onPick: pickNow, onTour }) {
   $('tourLink').onclick = () => onTour();
   refresh();
   view = createView3d({
-    host: $('stage3d'), slot: $('slot3d'), demo: $('demo'), next: $('demoNext'), select: $('mode3d'), frontBtn: $('frontBtn'),
+    host: $('stage3d'), slot: $('slot3d'), demo: $('demo'), next: $('demoNext'), select: $('mode3d'), frontBtn: $('frontBtn'), dialogs: { map: $('mapPanel'), check: $('checkScreen') },
     onUnit: i => onPick(firstOf(course.units[i].id)), paint(scene) { stepTo3d(scene); unitsTo3d(scene); }
   });
   watchBoxes(f => view.boxes(f));
   // 위쪽 메뉴에서 언어를 바꾸면 소개 문장·시작 단추·진도 막대가 그 언어를 따라간다
-  return { refresh, show(on) { view.show(on ? 'home' : 'work'); schedule(); }, cheer() { view.cheer(); }, setCourse(c, l) { course = c; lang = l; lead(); refresh(); } };
+  return { refresh, show(on) { view.show(on ? 'home' : 'work'); schedule(); }, cheer() { view.cheer(); },
+    // 3D 방(학습 지도·확인 화면). 못 열면 false
+    openRoom: (name, data) => view.open(name, data), closeRoom: () => view.close(), get room() { return view.room; }, setCourse(c, l) { course = c; lang = l; lead(); refresh(); } };
 }

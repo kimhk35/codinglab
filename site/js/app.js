@@ -319,10 +319,7 @@ function select(i) {
 function paintRoute() {
   hero?.refresh();
   if (touring) { const r = $('route'); r.replaceChildren(node('p', 'route-tut', '사용법 연습 · 1분')); return; }
-  renderRoute(course, progress, lesson().id, unitId => {
-    openMap();
-    document.querySelector(`#unitMap section[data-unit="${unitId}"]`)?.scrollIntoView({ block: 'start' });
-  });
+  renderRoute(course, progress, lesson().id, openMap);
 }
 $('reset').onclick = () => {
   const l = lesson();
@@ -332,8 +329,19 @@ $('reset').onclick = () => {
 };
 
 // ---------- 창 ----------
-const openMap = () => { renderMap(course, progress, lesson().id, i => { select(i); $('mapPanel').close(); goWork(); }); if (!$('mapPanel').open) $('mapPanel').showModal(); };
-$('mapBtn').onclick = openMap;
+const unitData = (c, l) => c.units.map((u, i) => {
+  const flags = c.lessons.filter(x => x.unit === u.id).map(x => progress.isDone(l, x.id));
+  return { id: u.id, last: u.id === 'p', short: u.title.replace(/\s*\(.*\)$/, ''), label: u.id === 'p' ? u.title : `${i + 1}단원 ${u.title}`, flags, done: flags.filter(Boolean).length, total: flags.length };
+});
+// unitId: 처음에 보여 줄 단원(없으면 지금 실습의 단원)
+function openMap(unitId) {
+  const id = lesson().id;
+  renderMap(course, progress, id, i => { select(i); $('mapPanel').close(); goWork(); });
+  if (hero.openRoom('map', { units: unitData(course, lang), at: unitId || course.lessons[idx].unit })) return;
+  if (!$('mapPanel').open) $('mapPanel').showModal();
+  if (unitId) document.querySelector(`#unitMap section[data-unit="${unitId}"]`)?.scrollIntoView({ block: 'start' });
+}
+$('mapBtn').onclick = () => openMap();
 function setLang(next) {
   if (!tracks[next]?.course || next === lang) return;
   exitStep();
@@ -342,13 +350,17 @@ function setLang(next) {
   paintSymbols(next); paintTracks(); hero?.setCourse(course, lang);
   const last = course.lessons.findIndex(l => l.id === progress.getLast(lang));
   select(last >= 0 ? last : 0);
+  if (hero?.room === 'map') openMap();
 }
 $('langSel').onchange = () => {
   const next = $('langSel').value;
   if (running) { $('langSel').value = lang; $('feedback').textContent = '실행이 끝난 뒤 언어를 바꿀 수 있어요. 멈추려면 ■ 중지를 누르세요.'; return; }
   setLang(next);
 };
-const openCheck = () => { $('checkName').value = progress.load().name; renderCheck(courses, progress); renderOfflinePanel($('offlineBox')); $('importMsg').textContent = ''; if (!$('checkScreen').open) $('checkScreen').showModal(); };
+const openCheck = () => { $('checkName').value = progress.load().name; renderCheck(courses, progress); renderOfflinePanel($('offlineBox')); $('importMsg').textContent = '';
+  const langs = Object.entries(tracks).map(([l, t]) => { const units = unitData(t.course, l); return { name: t.name, units, done: units.reduce((a, u) => a + u.done, 0), total: t.course.lessons.length }; });
+  if (!hero.openRoom('check', { langs }) && !$('checkScreen').open) $('checkScreen').showModal();
+};
 $('checkBtn').onclick = openCheck;
 $('checkName').addEventListener('input', () => { progress.setName($('checkName').value.trim()); renderCheck(courses, progress); });
 $('exportBtn').onclick = () => {
@@ -362,7 +374,7 @@ $('importInput').onchange = async e => {
   $('importMsg').textContent = r.message; e.target.value = '';
   if (r.ok) { openCheck(); $('importMsg').textContent = r.message; select(idx); }
 };
-document.querySelectorAll('dialog [data-close]').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
+document.querySelectorAll('dialog [data-close]').forEach(b => { b.onclick = () => { if (!hero.closeRoom()) b.closest('dialog').close(); }; });
 
 registerOffline();
 paintTracks();

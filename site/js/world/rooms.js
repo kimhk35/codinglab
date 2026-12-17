@@ -1,0 +1,134 @@
+// 학습 지도 방(두 층 계단)과 확인 화면 방(진도 기둥 도시).
+// 글이 많은 판은 카메라를 똑바로 보게 세워 100px 이 화면 100px 이 되게 한다(글자가 흐려지지 않게).
+import { Group, Mesh, BoxGeometry, ConeGeometry, RoundedBoxGeometry, Raycaster, Vector2 } from '../lib/three-kit.js';
+import { V, ease } from './world.js';
+
+const EDGE = 16, FLOOR = -2;
+const node = (tag, cls, txt) => { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; };
+
+// 창(dialog) 안의 내용을 통째로 옮겨 담는 판
+function createSheet(w, parent, name) {
+  const g = new Group(), el = node('div', 'sheet3d'), pin = w.pin(el, 0, 0, 0, g, true);
+  parent.add(g); el.setAttribute('role', 'region'); el.setAttribute('aria-label', name);
+  let back = null, tray = null, held = [];
+  return {
+    el,
+    hold(dialog) { if (held.length) return; held = [...dialog.childNodes].map(n => { const mark = document.createComment('3D'); n.replaceWith(mark); el.append(n); return [n, mark]; }); },
+    release() { for (const [n, mark] of held) mark.replaceWith(n); held = []; },
+    // seat 에서 볼 때 화면의 (l, t) 자리에 pw×ph 크기로
+    place(seat, l, t, pw, ph) {
+      const W = w.host.clientWidth, H = w.host.clientHeight, D = H / 100 / (2 * Math.tan(w.cam.fov * Math.PI / 360)), c = w.cam.clone();
+      c.position.copy(seat.p); c.lookAt(seat.t); g.quaternion.copy(c.quaternion);
+      g.position.copy(V((l + pw / 2 - W / 2) / 100, (H / 2 - t - ph / 2) / 100, -D).applyQuaternion(c.quaternion).add(seat.p));
+      el.style.width = pw + 'px'; el.style.height = ph + 'px';
+      for (const o of [back, tray]) if (o) { o.geometry.dispose(); o.removeFromParent(); }
+      back = new Mesh(new RoundedBoxGeometry((pw + EDGE * 2) / 100, (ph + EDGE * 2) / 100, .34, 3, .14), w.mat.white); back.position.z = -.19;
+      tray = new Mesh(new RoundedBoxGeometry((pw + EDGE * 2) / 100, .2, .7, 3, .08), w.mat.orange); tray.position.set(0, -ph / 200 - .24, -.05);
+      g.add(back, tray);
+    },
+    dispose() { this.release(); w.unpin(pin); for (const o of [back, tray]) o?.geometry.dispose(); g.removeFromParent(); }
+  };
+}
+
+// 마우스가 가리키는 물건 찾기
+function createPicker(w) {
+  const ray = new Raycaster(), at = new Vector2();
+  return (e, list) => {
+    const r = w.dom.getBoundingClientRect(); at.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
+    ray.setFromCamera(at, w.cam); return ray.intersectObjects(list)[0]?.object || null;
+  };
+}
+const sheetBox = (w, right) => {
+  const W = w.host.clientWidth, H = w.host.clientHeight, pw = Math.round(Math.max(340, Math.min(440, W * .33)) / 2) * 2, ph = Math.round((H - 24 - EDGE * 2 - 22) / 2) * 2;
+  return { W, H, pw, ph, t: 12 + EDGE, l: right ? W - pw - EDGE - 26 : EDGE + 26, taken: pw + EDGE * 2 + 40 };
+};
+
+// ---------- 학습 지도 ----------
+export function createMapRoom(w) {
+  const { mat } = w, room = new Group(), stairs = new Group(), sheet = createSheet(w, room, '고른 단원의 실습');
+  w.scene.add(room); room.add(stairs); stairs.position.y = FLOOR;
+  let steps = [], cur = -1, data = null;
+
+  const flag = new Group(); w.box(.09, 1.9, .09, mat.white, 0, .95, 0, .04, flag);
+  const cloth = new Mesh(new ConeGeometry(.42, 1.05, 4), mat.red); cloth.rotation.z = -Math.PI / 2; cloth.position.set(.55, 1.6, 0); cloth.scale.z = .2; cloth.castShadow = true; flag.add(cloth); stairs.add(flag);
+
+  function clear() { for (const s of steps) { w.unpin(s.pin); s.g.traverse(o => o.geometry?.dispose?.()); s.g.removeFromParent(); } steps = []; }
+  function build() {
+    clear();
+    steps = data.units.map((u, i) => {
+      const low = i < 6, k = i % 6, h = low ? 1.3 + k * .45 : 4.55 + k * .45, g = new Group();
+      g.position.set((low ? k - 2.5 : 2.5 - k) * 2.95, 0, low ? 2 : -1.6); stairs.add(g); // 윗층은 되돌아 올라간다
+      const full = u.done === u.total, m = full ? mat.green : u.done ? mat.orange : mat.white;
+      w.box(2.8, h, 2.9, m, 0, h / 2, 0, .12, g);
+      const n = u.flags.length, tw = 2.4 / n;
+      u.flags.forEach((d, j) => w.box(tw * .74, .16, .34, d ? mat.green : full || u.done ? mat.white : mat.edge, -1.2 + tw * (j + .5), h + .08, .95, .04, g));
+      const btn = node('button', 'stair' + (full ? ' full' : u.done ? ' half' : '')); btn.type = 'button';
+      btn.append(node('b', '', u.last ? '★' : String(i + 1)), node('span', '', u.short));
+      btn.setAttribute('aria-label', `${u.label}, ${u.total}개 중 ${u.done}개 완료`); btn.onclick = () => pick(i);
+      return { g, h, btn, pin: w.pin(btn, 0, h - .56, 1.46, g) };
+    });
+  }
+  function pick(i, quiet) {
+    cur = i; steps.forEach((s, k) => s.btn.setAttribute('aria-pressed', String(k === i)));
+    for (const s of sheet.el.querySelectorAll('section.unit')) s.hidden = s.dataset.unit !== data.units[i].id;
+    sheet.el.scrollTop = 0;
+    const s = steps[i], a = flag.position.clone(), b = V(s.g.position.x - .95, s.h, s.g.position.z - .3);
+    w.tween(quiet ? 0 : 620, k => { const e = ease(k); flag.position.lerpVectors(a, b, e); flag.position.y += Math.sin(e * Math.PI) * 2.2; });
+  }
+  function seat() {
+    const { W, taken } = sheetBox(w, true), d = w.fit(22.4 * W / (W - taken), 12.6), shift = taken / 2 / (w.host.clientHeight / (2 * d * Math.tan(w.cam.fov * Math.PI / 360)));
+    const dir = V(0, .3, 1).normalize();
+    return { t: V(shift, 2.1, 0), p: V(shift, 2.1, 0).add(dir.multiplyScalar(d)), turn: .5, up: [.9, 1.45] };
+  }
+  return {
+    group: room, name: 'map', sheet,
+    open(d) { const same = data && steps.length; data = d; build(); pick(Math.max(0, d.units.findIndex(u => u.id === d.at)), !same); },
+    layout() { const b = sheetBox(w, true); sheet.place(seat(), b.l, b.t, b.pw, b.ph); },
+    sit: (ms = 0) => w.fly(seat(), ms),
+    arrive() { const s = seat(); w.fly({ t: s.t, p: s.p.clone().add(V(-5, 5, 7)) }, 0); w.fly(s, 900); },
+    focus: () => steps[cur]?.btn.focus({ preventScroll: true }),
+    leave() { for (const s of sheet.el.querySelectorAll('section.unit')) s.hidden = false; },
+    dispose() { clear(); sheet.dispose(); room.removeFromParent(); }
+  };
+}
+
+// ---------- 확인 화면 ----------
+export function createCheckRoom(w) {
+  const { mat, host } = w, room = new Group(), city = new Group(), sheet = createSheet(w, room, '완료 확인'), pickAt = createPicker(w);
+  w.scene.add(room); room.add(city); city.position.y = FLOOR;
+  w.box(21.4, .4, 13.2, mat.navy, 0, .2, 0, .15, city);
+  let towers = [], made = [];
+
+  function clear() { for (const m of made) { m.geometry.dispose(); m.removeFromParent(); } made = []; towers = []; host.title = ''; }
+  function open(d) {
+    clear();
+    d.langs.forEach((lang, r) => {
+      const z = -4.7 + r * 3.12;
+      // 언어 이름 팻말: 카메라 쪽으로 비스듬히 누운 판
+      const text = w.face(`${lang.name}  ${lang.done} / ${lang.total}`, '#f3f7fb', '#142e59', 92, 900, 220), plain = mat.edge;
+      const sign = new Mesh(new BoxGeometry(4.1, 1, .16), [plain, plain, plain, plain, text, plain]); sign.position.set(-8.4, .85, z + .2); sign.rotation.x = -.85; sign.castShadow = true; city.add(sign); made.push(sign);
+      lang.units.forEach((u, i) => {
+        const full = u.done === u.total, c = full ? '#4fb383' : u.done ? '#ffab4d' : '#d5e0e9', side = full ? mat.green : u.done ? mat.orange : mat.white;
+        const m = new Mesh(new BoxGeometry(1.06, 1, 1.4), [side, side, w.face(String(u.done), c, '#13283f', 140), side, side, side]);
+        m.castShadow = m.receiveShadow = true; m.position.set(-5.4 + i * 1.3, .4, z); city.add(m); made.push(m);
+        towers.push({ m, h: .25 + u.done / u.total * 2.1, i, r, label: `${lang.name} ${u.label} · ${u.done} / ${u.total}` });
+      });
+    });
+    w.tween(1300, k => { for (const t of towers) { const h = Math.max(.05, t.h * ease(Math.max(0, Math.min(1, k * 2.1 - t.i * .07 - t.r * .1)))); t.m.scale.y = h; t.m.position.y = .4 + h / 2; } });
+  }
+  const onMove = e => { if (!room.visible || e.buttons || w.flying) return; const o = pickAt(e, towers.map(t => t.m)); host.title = towers.find(t => t.m === o)?.label || ''; };
+  w.dom.addEventListener('pointermove', onMove);
+  function seat() {
+    const { W, taken } = sheetBox(w, false), d = w.fit(26.5 * W / (W - taken), 14.5), shift = -taken / 2 / (host.clientHeight / (2 * d * Math.tan(w.cam.fov * Math.PI / 360)));
+    return { t: V(shift, -1, .2), p: V(shift, -1, .2).add(V(0, .95, 1).normalize().multiplyScalar(d)), turn: .5, up: [.35, 1.35] };
+  }
+  return {
+    group: room, name: 'check', sheet, open,
+    layout() { const b = sheetBox(w, false); sheet.place(seat(), b.l, b.t, b.pw, b.ph); },
+    sit: (ms = 0) => w.fly(seat(), ms),
+    arrive() { const s = seat(); w.fly({ t: s.t, p: s.p.clone().add(V(6, 3, 8)) }, 0); w.fly(s, 900); },
+    focus: () => sheet.el.querySelector('#checkName')?.focus({ preventScroll: true }),
+    leave() { host.title = ''; },
+    dispose() { w.dom.removeEventListener('pointermove', onMove); clear(); sheet.dispose(); room.removeFromParent(); }
+  };
+}
