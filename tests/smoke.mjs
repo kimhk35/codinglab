@@ -35,6 +35,19 @@ async function open(opts = {}) {
 }
 
 // ---------- Task 1 ----------
+check('책: 첫 화면과 메뉴에서 열리고, 세 파일을 받고, 오프라인 첫 화면을 바꾸지 않음', async () => {
+  const page = await open({ home: true });
+  assert(await page.isVisible('#bookLink') && await page.isVisible('#bookHome'), '책 단추 없음');
+  await page.evaluate(() => navigator.serviceWorker?.ready); await page.waitForTimeout(800);
+  await page.click('#bookHome'); await page.waitForSelector('.cover h1');
+  assert(await page.locator('section.ch').count() === 16 && await page.locator('.q').count() === 48, '장·문제 수');
+  for (const [f, head] of [['first-python.pdf', '%PDF'], ['first-python.docx', 'PK']]) { const r = await page.request.get(new URL('/book/' + f, base).href); assert(r.ok() && (await r.body()).toString('latin1').startsWith(head), f); }
+  await page.waitForTimeout(500);
+  const t = await page.evaluate(async () => { const r = await caches.match(new URL('/', location).href); return r ? r.text() : ''; });
+  assert(!t || t.includes('id="startBtn"'), '첫 화면 저장본이 책으로 바뀜');
+  await page.click('.bar a'); await page.waitForSelector('#editor', { state: 'visible' });
+  assert(page.errors.length === 0, page.errors.join(' | ')); await page.context().close();
+});
 check('첫 화면: 오류 없음·움직이는 미리보기·언어 메뉴 4개 모두 활성', async () => {
   const page = await open({ home: true });
   await page.waitForTimeout(300);
@@ -812,6 +825,7 @@ check('오프라인: 한 번 열고 실행하면 인터넷이 끊겨도 열리�
   assert(/오프라인에서도 열림/.test(await page.textContent('#netBadge')) && await page.isVisible('#netBadge'), '저장됨 표시 없음');
   // 한 번 실행한 실행기는 저장소에 들어가야 한다(첫 방문엔 일꾼이 서비스 워커보다 먼저 떠도)
   await page.waitForFunction(async () => (await (await caches.open('coding-lab-runtime-v1')).keys()).length >= 5, null, { timeout: 30000, polling: 500 });
+  await page.waitForTimeout(4000); // 이름이 먼저 보이고 내용(12MB)은 뒤이어 저장된다. 다 저장되기 전에 끊으면 원래 안 된다
   await page.context().setOffline(true);
   await page.reload({ waitUntil: 'load' }); await ready(page);
   r = await runCode(page, 'print(6 * 7)');

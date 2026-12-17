@@ -52,7 +52,7 @@ self.addEventListener('fetch', e => {
   if (req.method === 'HEAD' && path.startsWith('vendor/')) { e.respondWith(headFromCache(req)); return; }
   if (req.method !== 'GET') return;
   if (path.startsWith('vendor/')) { e.respondWith(runtimeFirst(req)); return; }
-  e.respondWith(networkFirst(req, req.mode === 'navigate' ? './' : null));
+  e.respondWith(networkFirst(req, req.mode === 'navigate' && !path.startsWith('book') ? './' : null));
 });
 
 async function headFromCache(req) {
