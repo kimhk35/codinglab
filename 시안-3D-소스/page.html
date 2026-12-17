@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코딩랩 진짜 3D 시안</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#1a3868;color:#1d3046;font:16px/1.55 'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:4px solid #ffcf8f;outline-offset:3px}
+p,h1,h2{margin:0}
+#stage{position:fixed;inset:0}
+#stage canvas,.css3d{position:absolute!important;inset:0;display:block}
+.css3d{cursor:grab;touch-action:none}.css3d:active{cursor:grabbing}
+header{position:fixed;inset:0 0 auto;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 24px;pointer-events:none}
+header>*{pointer-events:auto}
+.brand{font-weight:800;font-size:19px;color:#fff;margin-right:auto;background:none}
+.key{border-radius:10px;background:linear-gradient(#fff,#e4ecf2);padding:6px 15px;font-size:15px;font-weight:700;box-shadow:0 5px 0 #8fa5b8;transition:transform .09s,box-shadow .09s}
+.key:hover{transform:translateY(-2px);box-shadow:0 7px 0 #8fa5b8}
+.key:active,.key[aria-current=page],.key[aria-pressed=true]{transform:translateY(4px);box-shadow:0 1px 0 #8fa5b8}
+.key[aria-current=page],.key[aria-pressed=true]{background:#ffb45f}
+.key.go{background:linear-gradient(#ffd09b,#ffb45f);box-shadow:0 5px 0 #b86d1c;color:#2b1c08}
+.key.go:hover{box-shadow:0 7px 0 #b86d1c}.key.go:active{box-shadow:0 1px 0 #b86d1c}
+.over{position:fixed;z-index:4;display:none}
+[data-view=home] #oHome,[data-view=map] #oMap,[data-view=check] #oCheck{display:block}
+#oHome{left:max(28px,5vw);top:50%;transform:translateY(-54%);width:min(40vw,520px);color:#fff;pointer-events:none}
+#oHome button{pointer-events:auto;font-size:19px;padding:11px 24px;margin-top:22px}
+[data-view=home] #stage::after{content:'';position:absolute;inset:0 45% 0 0;background:linear-gradient(90deg,#142e5cf2 45%,#142e5c00);pointer-events:none}
+.stepb,.plate,#task{visibility:hidden}[data-view=map] .stepb,[data-view=check] .plate,[data-view=work] #task{visibility:visible}
+[data-view=work] #tip{display:none}
+#oHome h1{font-size:clamp(30px,3.4vw,50px);line-height:1.2;letter-spacing:-.06em;text-shadow:0 3px 14px #0a1a35aa}
+#oHome p{color:#dce8f7;margin-top:14px;text-shadow:0 1px 8px #0a1a35}
+#oMap,#oCheck{left:50%;bottom:64px;transform:translateX(-50%);width:min(620px,calc(100% - 32px));background:#fff;border-radius:15px;padding:15px 22px 17px;box-shadow:0 8px 0 #8fa5b8,0 20px 34px #0006}
+#oMap>div{display:flex;gap:18px;align-items:center;justify-content:space-between}
+#oMap b,#oCheck b{font-size:19px}.sm{font-size:14px;color:#465a6c}
+#tools{position:fixed;z-index:5;left:24px;right:24px;bottom:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:#dce8f7;font-size:14px;pointer-events:none}
+#tools button{pointer-events:auto;padding:3px 12px;font-size:14px;color:#1d3046}
+/* 3D 물건에 붙는 글 */
+.screen{width:840px;height:430px;padding:20px 24px;color:#e4eef6;background:#122130;border-radius:8px}
+.code{font:24px/1.62 Consolas,'Malgun Gothic',monospace;white-space:pre}
+.ln{display:block;border-left:6px solid transparent;padding:0 10px}.ln i{font-style:normal;color:#8ba2b6;display:inline-block;width:40px}
+.ln.now{background:#54421f;border-color:#ffb45f}
+.say{margin-top:20px;font-size:23px;color:#ffe0b8}.outv{font:700 30px Consolas,monospace;margin-top:4px}
+#task{width:610px;height:540px;padding:6px 14px;font-size:20px;line-height:1.55}
+#task h2{font-size:33px;letter-spacing:-.05em;margin-bottom:6px}
+.mission{background:#fff0db;border-radius:10px;padding:10px 16px;margin:14px 0 18px}
+#task .key{font-size:19px}
+#talk,#pass{margin-top:16px;border-radius:10px;padding:10px 16px;background:#e3edf7}#pass{background:#d3f0e0;font-weight:700}
+.cap{width:215px;height:56px;background:none;font-size:25px;font-weight:800;color:#1d2c3c}
+.tag{font-size:27px;font-weight:800;color:#fff;background:#122a52;border-radius:9px;padding:1px 14px}
+.stepb{width:262px;height:100px;background:none;color:#1d3046;display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.stepb b{font-size:46px}.stepb span{font-size:32px;font-weight:700}
+.plate{width:290px;color:#fff;text-align:right;line-height:1.2}.plate b{display:block;font-size:46px}.plate span{font-size:27px}
+#sheet{display:none}
+#fail{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#1a3868;color:#fff;font-size:20px;padding:30px}
+@media(max-width:859px){
+ [data-view=home] #stage::after{display:none}
+ #stage{inset:104px 0 auto;height:calc(52vh - 40px)}
+ header{background:#122a52;height:104px;padding:8px 14px;gap:8px}.brand{width:100%;text-align:left;padding:0}.key{padding:4px 11px;font-size:14px}
+ #sheet{display:none;position:fixed;inset:calc(52vh + 64px) 0 0;background:#eef3f7;overflow:auto;padding:16px 16px 70px;z-index:3}
+ [data-view=work] #sheet{display:block}
+ #sheetKeys{position:sticky;top:-16px;order:-1}
+ #sheetWork{display:flex;flex-direction:column;gap:14px}
+ #sheetKeys{display:flex;gap:8px;background:#eef3f7;padding:6px 0 10px}
+ #sheet .cap{width:auto;height:auto;flex:1;background:#fff;border-radius:10px;padding:7px 4px;font-size:15px;box-shadow:0 5px 0 #8fa5b8}#sheet #run{background:#ffb45f}
+ #sheet .screen{width:auto;height:auto;padding:12px 8px;order:-1}#sheet .code{font-size:15px;overflow-x:auto}#sheet .ln i{width:24px}#sheet .say{font-size:15px;margin-top:8px}#sheet .outv{font-size:20px}
+ #sheet #task{width:auto;height:auto;padding:0;font-size:16px}#sheet #task h2{font-size:24px}#sheet #task .key{font-size:15px}
+ #oHome{left:20px;right:20px;width:auto;top:calc(52vh + 74px);transform:none}#oHome h1{font-size:30px}#oHome button{margin-top:14px}
+ #tools{background:#122a52;left:0;right:0;bottom:0;padding:7px 14px;gap:8px}#tip{display:none}
+}
+</style>
+</head>
+<body data-view="home">
+<header><button class="brand" data-go="home">Coding Lab</button><button class="key" data-go="home">첫 화면</button><button class="key" data-go="work">실습하기</button><button class="key" data-go="map">학습 지도</button><button class="key" data-go="check">확인 화면</button></header>
+<main>
+<div id="stage"></div>
+<section class="over" id="oHome"><h1>코드가 한 줄씩<br>움직이는 걸 보며 배워요</h1><p>설치 없이 진짜 Python을 실행하며 배우는 실습실이에요.</p><button class="key go" data-go="work">이어서 하기</button></section>
+<section class="over" id="oMap" aria-live="polite"><div><span><b id="uTitle"></b><p class="sm" id="uGoal"></p></span><button class="key go" id="uGo" data-go="work">이어서 하기</button></div></section>
+<section class="over" id="oCheck"><b>홍길동</b><p class="sm">왼쪽부터 1단원이에요. 높을수록 많이 마쳤고, 초록은 다 마친 단원입니다.</p></section>
+<div id="sheet"><div id="sheetWork"><div id="sheetKeys"></div></div></div>
+</main>
+<article id="task"><h2>1부터 4까지 더하기</h2><p>for는 같은 일을 여러 번 시켜요. total 상자에 수를 하나씩 더하면 합이 만들어져요.</p><p class="mission"><b>과제</b><br>1부터 4까지 더한 값 10을 출력하세요.</p><button class="key" id="ask">AI 선생님에게 묻기</button><p id="pass" hidden>맞았어요! 4단원 8개 중 4개를 마쳤어요.</p><p id="talk" hidden>i가 어떤 값을 지나가는지 "한 줄씩 보기"로 확인해 볼까요? (제가 쓴 예시 대답)</p></article>
+<div id="tools"><button class="key" id="lite" aria-pressed="false">가벼운 화면</button><button class="key" id="speed">이 PC 속도 재기</button><span id="speedOut" role="status"></span><span id="tip">시안이에요. 빈 곳을 끌면 돌아가고, 휠로 다가갈 수 있어요.</span></div>
+<p id="fail" hidden>이 기기에서는 3D를 켤 수 없어요. 실제 사이트에서는 이럴 때 입체 그림 화면으로 바꿔 보여 드립니다.</p>
+<script>/*BUNDLE*/</script>
+</body>
+</html>

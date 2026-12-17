@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코딩랩 고도화 시안</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f5;color:#1d3046;font:16px/1.65 'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.step:focus-visible{outline:3px solid #f89134;outline-offset:3px}
+main{width:min(1192px,calc(100% - 40px));margin:auto;padding:34px 0 70px}
+h1{font-size:34px;letter-spacing:-.05em;margin:0 0 6px}
+h2{font-size:24px;letter-spacing:-.04em;margin:52px 0 4px}
+p{margin:0}
+.sub{color:#4a5d6e;max-width:68ch}
+.panel{background:#fff;border:1px solid #d4dee5;border-radius:15px;margin-top:16px;overflow:hidden}
+.code{font:15px/1.7 Consolas,'Malgun Gothic',monospace;white-space:pre}
+/* 입체 메뉴 */
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:18px 24px 24px;background:linear-gradient(#fff,#eaf0f5);border-bottom:1px solid #cfdae3}
+.brand{font-weight:800;font-size:19px;margin-right:auto;display:flex;gap:10px;align-items:center}
+.brand i{font:700 16px Consolas,monospace;color:#fff;background:linear-gradient(#31598a,#1c3c60);border-radius:8px;width:36px;height:34px;display:grid;place-items:center;box-shadow:0 5px 0 #10263f,0 9px 12px #1c3c6040}
+.key{border:1px solid #c3d0da;border-radius:10px;background:linear-gradient(#fff,#e9eff4);padding:7px 15px;font-size:15px;font-weight:700;box-shadow:inset 0 1px 0 #fff,0 5px 0 #b3c3d0,0 9px 12px #1c3c6026;transition:transform .09s,box-shadow .09s}
+.key:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 7px 0 #b3c3d0,0 13px 16px #1c3c6030}
+.key:active,.key.on{transform:translateY(4px);box-shadow:inset 0 2px 4px #1c3c6022,0 1px 0 #b3c3d0}
+.key.on{background:linear-gradient(#244a76,#31598a);color:#fff;border-color:#1c3c60;box-shadow:inset 0 2px 5px #0006,0 1px 0 #10263f}
+.key.go{background:linear-gradient(#ffd09b,#ffb45f);border-color:#e39a45;box-shadow:inset 0 1px 0 #fff8,0 5px 0 #c67a24,0 9px 12px #c67a2440}
+.key.go:active{box-shadow:0 1px 0 #c67a24}
+.flat .key,.flat .brand i{box-shadow:none;transform:none;background:none;border-color:transparent;color:#526273}
+.flat .brand i{background:#1c3c60;color:#fff}
+.flat.top{background:#fff}
+/* 계단 지도 */
+.mapwrap{background:linear-gradient(#f7fafc,#dfe8ef);overflow-x:auto;padding:6px 12px 0}
+.mapwrap svg{display:block;width:100%;min-width:1060px;height:auto}
+.step{cursor:pointer}
+.step .blk{transition:transform .16s}
+.step:hover .blk,.step.sel .blk{transform:translateY(-9px)}
+.step text{font-family:'Malgun Gothic',sans-serif;text-anchor:middle}
+.unit{padding:16px 24px 20px;border-top:1px solid #d4dee5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;min-height:96px}
+.unit b{font-size:18px}
+.pills{display:flex;gap:6px;margin-top:8px}
+.pills span{width:26px;height:13px;border-radius:4px;background:#e2e9ee;box-shadow:0 3px 0 #bccad5}
+.pills .d{background:#62b98d;box-shadow:0 3px 0 #35805b}
+.pills .c{background:#ffb45f;box-shadow:0 3px 0 #c67a24}
+.two{display:grid;grid-template-columns:1fr 1fr}
+.dark{background:#182839;color:#e0eaf1;padding:20px 24px}
+.light{padding:20px 24px}
+.ln{display:block;padding:0 10px;border-left:4px solid transparent}
+.ln.now{background:#3b3523;border-color:#ffb45f}
+.ln.bad{background:#4b2630;border-color:#ff8c8c}
+.small{font-size:14px;color:#4a5d6e}
+.dark .small{color:#b6c7d8}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.talk{background:#eef4fa;border-radius:12px;padding:14px 16px;margin-top:14px;min-height:112px}
+.boxes{display:flex;gap:14px;margin-top:14px}
+.box{border:2px solid #4d6479;border-radius:9px;min-width:92px;text-align:center;font:700 20px Consolas,monospace;padding:4px 10px 8px}
+.box small{display:block;font-size:13px;color:#b6c7d8;font-weight:400}
+.box.new{border-color:#8fd8ae;background:#1c3b2d}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:11px 16px;border-top:1px solid #dfe6eb;vertical-align:top}
+thead th{border-top:0;background:#f3f7fa;font-size:14px}
+@media(max-width:800px){.two{grid-template-columns:1fr}.brand{width:100%}table{font-size:14px}th,td{padding:9px 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>코딩랩 고도화 시안</h1>
+<p class="sub">아직 실제 사이트는 바뀌지 않았어요. 눌러 보시고 마음에 드는 것과 고칠 것을 말씀해 주세요. 진도 표시는 모두 보기용 예시예요.</p>
+
+<h2>1. 입체 메뉴와 계단 지도</h2>
+<p class="sub">위 메뉴는 키보드 자판처럼 눌리고, 12단원 길은 한 칸씩 올라가는 계단이 됩니다. 계단을 눌러 보세요.</p>
+<div class="row"><button class="key on" id="vNew">새 모습</button><button class="key" id="vOld">지금 메뉴와 비교</button></div>
+<div class="panel">
+  <div class="top" id="top"><span class="brand"><i>&gt;_</i>Coding Lab</span>
+    <span id="langs" style="display:flex;gap:10px;flex-wrap:wrap"></span>
+    <button class="key">학습 지도</button><button class="key">확인 화면</button><button class="key go">사용법</button></div>
+  <div class="mapwrap" id="mapwrap"><svg id="map" viewBox="0 0 1170 330" role="group" aria-label="12단원 계단 지도"></svg></div>
+  <div class="unit" id="unit" aria-live="polite"></div>
+</div>
+
+<h2>2. AI 선생님</h2>
+<p class="sub">막혔을 때 내 코드를 보고 알려 줍니다. 정답 코드는 주지 않고, 어디를 봐야 하는지만 말하게 합니다. 아래 대답은 제가 쓴 예시이고 실제 AI의 대답이 아니에요.</p>
+<div class="panel two">
+  <div class="dark"><p class="small">1부터 4까지 더하기. 기대한 출력은 10, 내 출력은 6</p>
+<div class="code" style="margin-top:10px"><span class="ln">total = 0</span><span class="ln bad">for i in range(1, 4):</span><span class="ln">    total = total + i</span><span class="ln">print(total)</span></div></div>
+  <div class="light"><b>AI 선생님에게 묻기</b>
+    <div class="row" id="asks"></div>
+    <p class="talk" id="talk" aria-live="polite">위 단추를 눌러 보세요.</p></div>
+</div>
+
+<h2>3. C도 한 줄씩 보기</h2>
+<p class="sub">지금 C에서 이 단추를 누르면 "준비 중"이라고 나옵니다. Python처럼 변수 상자가 바뀌는 모습을 보여 줍니다.</p>
+<div class="panel dark">
+  <div class="code" id="ccode"></div>
+  <div class="boxes" id="cbox"></div>
+  <p id="csay" style="margin-top:12px" aria-live="polite"></p>
+  <div class="row" style="color:#1d3046"><button class="key" id="cprev">이전</button><button class="key go" id="cnext">한 줄씩</button></div>
+</div>
+
+<h2>4. 오늘의 복습</h2>
+<p class="sub">지금은 한 번 맞히면 끝이에요. 틀렸거나 정답을 보고 푼 실습을 며칠 뒤 다시 꺼내 줍니다. 첫 화면에 이렇게 나옵니다.</p>
+<div class="panel"><table><thead><tr><th>다시 풀 실습</th><th>까닭</th><th></th></tr></thead><tbody>
+<tr><td><b>거스름돈을 동전으로 나누기</b></td><td>정답을 보고 풀었어요 (3일 전)</td><td><button class="key">풀기</button></td></tr>
+<tr><td><b>사과 값 계산하기</b></td><td>네 번 만에 맞혔어요 (7일 전)</td><td><button class="key">풀기</button></td></tr>
+</tbody></table></div>
+
+<h2>5. 자유 실습장</h2>
+<p class="sub">과제 없이 마음대로 쓰고 저장하는 공간입니다. 지금은 100개 실습 안에서만 코드를 쓸 수 있어요. 수업 중 선생님이 즉석에서 예제를 보여 줄 때도 씁니다.</p>
+<div class="panel two">
+  <div class="light"><b>내 파일</b><div class="row"><button class="key on">구구단.py</button><button class="key">주사위.py</button><button class="key go">새 파일</button></div></div>
+  <div class="dark"><div class="code">for i in range(1, 10):
+    print(7, "x", i, "=", 7 * i)</div></div>
+</div>
+
+<h2>AI 비용</h2>
+<p class="sub">질문 한 번에 읽기 1,500토큰, 쓰기 600토큰(토큰은 AI가 글을 세는 단위), 1달러 1,400원으로 잡은 어림값이에요. 실제 비용은 시험해 봐야 정확해집니다.</p>
+<div class="panel"><table><thead><tr><th>방법</th><th>질문 1번</th><th>30명이 5번씩</th></tr></thead><tbody>
+<tr><td><b>gpt-6.3-astra</b> (말씀하신 모델)</td><td>약 50원</td><td>약 7,600원</td></tr>
+<tr><td><b>gpt-6-luna</b> (가벼운 모델)</td><td>1원 미만</td><td>약 100원</td></tr>
+</tbody></table></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+// 언어 자판
+['Python','R','C','MATLAB'].forEach((n,i)=>{const b=el('button','key'+(i?'':' on'),n);b.onclick=()=>{[...$('langs').children].forEach(k=>k.classList.toggle('on',k===b))};$('langs').append(b)});
+function view(old){$('top').classList.toggle('flat',old);$('mapwrap').hidden=old;$('unit').hidden=old;$('unit').style.display=old?'none':'';$('vOld').classList.toggle('on',old);$('vNew').classList.toggle('on',!old)}
+$('vNew').onclick=()=>view(false);$('vOld').onclick=()=>view(true);
+// 계단 지도
+const U=[['출력과 값','화면에 글자와 수를 보여 줄 수 있어요'],['변수와 계산','값에 이름을 붙여 저장하고 다시 쓸 수 있어요'],['조건','상황에 따라 다른 일을 하게 만들 수 있어요'],['반복','같은 일을 여러 번 시킬 수 있어요'],['묶음 자료','여러 값을 한 이름으로 묶어 다룰 수 있어요'],['함수','자주 쓰는 일을 묶어 이름을 붙일 수 있어요'],['글자 다루기','글자를 세고 자르고 바꿀 수 있어요'],['반복 더 깊게','반복 안의 반복으로 더 어려운 문제를 풀어요'],['표 자료','줄과 칸이 있는 표를 만들고 계산할 수 있어요'],['찾기와 정렬','원하는 값을 찾고 차례대로 줄 세울 수 있어요'],['이름표 자료','값에 이름표를 붙여 담고 꺼낼 수 있어요'],['프로젝트','배운 것을 모아 작은 프로그램 네 개를 완성해요']];
+const done=[8,8,8,3,0,0,0,0,0,0,0,0];
+const tot=i=>i===11?12:8;
+const C={d:['#8ad6ae','#4fa67a','#35805b','#123b27'],c:['#ffd09b','#f0a04b','#c67a24','#3d2508'],n:['#fff','#c5d2dd','#a3b5c4','#40566a']};
+const S='http://www.w3.org/2000/svg',sv=(t,a,x)=>{const e=document.createElementNS(S,t);for(const k in a)e.setAttribute(k,a[k]);if(x)e.textContent=x;return e};
+let cur=3;
+U.forEach((u,i)=>{
+  const cx=54+i*96.5,base=270,h=26+i*13,w=43,d=21,top=base-h-d;
+  const c=C[done[i]===tot(i)?'d':done[i]?'c':'n'];
+  const g=sv('g',{class:'step',tabindex:0,role:'button','aria-label':`${i+1}단원 ${u[0]}`});
+  g.append(sv('ellipse',{cx:cx+4,cy:base+3,rx:w+3,ry:d,fill:'#1c3c60',opacity:.13}));
+  const b=sv('g',{class:'blk'});
+  b.append(sv('polygon',{points:`${cx-w},${top} ${cx},${top+d} ${cx},${base+d} ${cx-w},${base}`,fill:c[1]}),
+    sv('polygon',{points:`${cx+w},${top} ${cx},${top+d} ${cx},${base+d} ${cx+w},${base}`,fill:c[2]}),
+    sv('polygon',{points:`${cx},${top-d} ${cx+w},${top} ${cx},${top+d} ${cx-w},${top}`,fill:c[0],stroke:'#fff','stroke-width':1}),
+    sv('text',{x:cx,y:top+7,'font-size':20,'font-weight':800,fill:c[3]},i===11?'★':String(i+1)));
+  if(i===3){b.append(sv('path',{d:`M${cx+20} ${top-4}V${top-52}`,stroke:'#1c3c60','stroke-width':3}),sv('path',{d:`M${cx+20} ${top-52}l-58 11 58 13z`,fill:'#e8622c'}));
+    b.append(sv('text',{x:cx-8,y:top-60,'font-size':13,'font-weight':700,fill:'#9c3a10'},'지금 여기'))}
+  g.append(b,sv('text',{x:cx,y:314,'font-size':13.5,'font-weight':700,fill:'#1d3046'},u[0]));
+  g.onclick=()=>{cur=i;paint()};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();cur=i;paint()}};
+  $('map').append(g)});
+function paint(){
+  [...$('map').children].forEach((g,i)=>g.classList.toggle('sel',i===cur));
+  const l=el('div');l.append(el('b','',(cur===11?'프로젝트':`${cur+1}단원 ${U[cur][0]}`)),el('p','small',`${U[cur][1]}. ${tot(cur)}개 중 ${done[cur]}개 완료`));
+  const p=el('div','pills');for(let k=0;k<tot(cur);k++)p.append(el('span',k<done[cur]?'d':k===done[cur]&&cur===3?'c':''));l.append(p);
+  $('unit').replaceChildren(l,el('button','key go',done[cur]===tot(cur)?'다시 보기':done[cur]?'이어서 하기':'시작하기'))}
+paint();
+// AI 선생님 예시
+[['왜 틀렸어요?','2번째 줄을 볼까요? range(1, 4)는 1부터 시작해서 4가 되기 바로 앞에서 멈춰요. i가 어떤 값들을 지나갔는지 하나씩 적어 보세요.'],['힌트 하나만','더해야 할 마지막 수가 정말 더해졌는지 확인해 보세요. "한 줄씩 보기"에서 i 상자의 마지막 값을 보면 돼요.'],['더 쉽게 말해 주세요','range(1, 4)는 "4번 문 앞까지만 가기"와 같아요. 4번 문은 열지 않아요. 4번 문까지 열려면 어디까지 간다고 말해야 할까요?']].forEach(([q,a])=>{const b=el('button','key',q);b.onclick=()=>{$('talk').textContent=a};$('asks').append(b)});
+// C 한 줄씩
+const cc=['int total = 0;','for (int i = 1; i <= 2; i++) {','  total = total + i;','}','printf("%d", total);'];
+const cs=[[0,0,null,'total 상자를 만들고 0을 넣어요.','total'],[1,0,1,'i 상자를 만들고 1을 넣어요. 1은 2보다 작거나 같으니 안으로 들어가요.','i'],[2,1,1,'0 + 1 = 1을 total에 넣어요.','total'],[1,1,2,'i가 2로 커졌어요. 아직 들어갈 수 있어요.','i'],[2,3,2,'1 + 2 = 3을 total에 넣어요.','total'],[1,3,3,'i가 3이 됐어요. 2보다 크니 반복을 끝내요.','i'],[4,3,null,'total을 출력해요. 결과는 3이에요.','']];
+let k=0;function cp(){const s=cs[k];$('ccode').replaceChildren(...cc.map((t,i)=>el('span','ln'+(i===s[0]?' now':''),t)));
+ const bx=[['total',s[1]]];if(s[2]!==null)bx.push(['i',s[2]]);
+ $('cbox').replaceChildren(...bx.map(([n,v])=>{const b=el('div','box'+(n===s[4]?' new':''));b.append(el('small','',n),document.createTextNode(v));return b}));
+ $('csay').textContent=s[3];$('cprev').disabled=!k;$('cnext').textContent=k===cs.length-1?'처음부터':'한 줄씩'}
+$('cnext').onclick=()=>{k=(k+1)%cs.length;cp()};$('cprev').onclick=()=>{k=Math.max(0,k-1);cp()};cp();
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>코딩랩 전체 입체 시안</title>
+<style>
+:root{--ink:#1d3046;--navy:#142e59;--edge:#b3c3d0;--or:#ffb45f;--ord:#c67a24}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif;word-break:keep-all;background:linear-gradient(#f6f9fb,#d9e4ec) fixed}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,.step:focus-visible{outline:3px solid #f89134;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.note{background:#fff3df;text-align:center;font-size:14px;padding:6px 14px;color:#6b3c0c}
+header{background:linear-gradient(#fff,#e8eff4);box-shadow:0 6px 0 #c3d0da,0 14px 22px #1c3c6026;position:relative;z-index:5}
+.bar,main{width:min(1192px,calc(100% - 40px));margin:auto}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 0 18px}
+.brand{font-weight:800;font-size:19px;margin-right:auto;display:flex;gap:10px;align-items:center;background:none;border:0}
+.brand i{font:700 16px Consolas,monospace;color:#fff;background:linear-gradient(#31598a,#1c3c60);border-radius:8px;width:36px;height:34px;display:grid;place-items:center;box-shadow:0 5px 0 #10263f}
+.key{border:1px solid #c3d0da;border-radius:10px;background:linear-gradient(#fff,#e9eff4);padding:7px 14px;font-size:15px;font-weight:700;box-shadow:inset 0 1px 0 #fff,0 5px 0 var(--edge),0 9px 12px #1c3c6026;transition:transform .09s,box-shadow .09s}
+.key:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 #fff,0 7px 0 var(--edge),0 13px 16px #1c3c6030}
+.key:active,.key.on{transform:translateY(4px);box-shadow:inset 0 2px 4px #1c3c6022,0 1px 0 var(--edge)}
+.key.on{background:linear-gradient(#244a76,#31598a);color:#fff;border-color:#1c3c60;box-shadow:inset 0 2px 5px #0006,0 1px 0 #10263f}
+.key.go{color:#2b1c08;background:linear-gradient(#ffd09b,var(--or));border-color:#e39a45;box-shadow:inset 0 1px 0 #fff8,0 6px 0 var(--ord),0 11px 14px #0003}
+.key.go:hover{box-shadow:inset 0 1px 0 #fff8,0 8px 0 var(--ord),0 15px 18px #0003}
+.key.go:active{transform:translateY(5px);box-shadow:0 1px 0 var(--ord)}
+.key.big{font-size:19px;padding:12px 24px;border-radius:13px}
+.key.dk{background:linear-gradient(#3a5269,#283d51);color:#eaf2f8;border-color:#4b6379;box-shadow:inset 0 1px 0 #ffffff26,0 5px 0 #0c1823}
+.key.dk:hover{box-shadow:inset 0 1px 0 #ffffff26,0 7px 0 #0c1823}
+.key.dk:active{box-shadow:0 1px 0 #0c1823}
+main{padding:26px 0 50px}
+.view{display:none}.view.show{display:block}
+/* 두께가 있는 판 */
+.slab{background:#fff;border-radius:16px;border:1px solid #d4dee5;box-shadow:0 9px 0 var(--edge),0 22px 30px #1c3c602b}
+/* 첫 화면 */
+.hero{position:relative;overflow:hidden;border-radius:22px;background:linear-gradient(#1b3d72,#122a52);color:#fff;box-shadow:0 12px 0 #0a1a35,0 28px 40px #0a1a3555;display:grid;grid-template-columns:1fr 1.06fr;gap:34px;align-items:center;padding:38px 44px 46px;perspective:1300px}
+.floor{position:absolute;left:-30%;right:-30%;bottom:-120px;height:330px;transform:rotateX(64deg);transform-origin:50% 100%;background:repeating-linear-gradient(90deg,#ffffff17 0 2px,transparent 2px 64px),repeating-linear-gradient(#ffffff17 0 2px,transparent 2px 64px);-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
+.hero>div:not(.floor){position:relative}
+h1{font-size:clamp(32px,3.9vw,50px);line-height:1.2;letter-spacing:-.06em;text-shadow:0 2px 0 #0a1a35,0 4px 0 #0a1a35}
+.hero p.lead{color:#d3e0f0;margin:14px 0 24px}
+.dev{background:linear-gradient(#24394d,#182839);border:1px solid #46607a;border-radius:18px;padding:18px 20px 20px;transform-style:preserve-3d;transform:rotateY(-15deg) rotateX(7deg);box-shadow:1px 2px 0 #0d1a27,3px 4px 0 #0d1a27,5px 6px 0 #0d1a27,7px 8px 0 #0d1a27,9px 10px 0 #0d1a27,11px 12px 0 #0d1a27,30px 40px 46px #0007;transition:transform .18s}
+.code{font:15px/1.75 Consolas,'Malgun Gothic',monospace;white-space:pre;overflow-x:auto}
+.ln{display:block;padding:0 10px;border-left:4px solid transparent}
+.ln.now{background:#54421f;border-color:var(--or)}
+.say{min-height:27px;margin-top:10px;color:#ffe0b8}
+.cubes{display:flex;gap:6px;min-height:104px;align-items:end}
+.cubes svg{width:112px;height:104px;flex:none}
+.pop{animation:pop .32s}
+@keyframes pop{0%{transform:translateY(-16px)}60%{transform:translateY(3px)}100%{transform:none}}
+.review{margin-top:34px;padding:16px 22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+/* 실습 화면 */
+.map{background:linear-gradient(#f4f8fb,#d5e1ea);border-radius:15px;overflow-x:auto;padding:4px 10px 0}
+.map svg{display:block;width:100%;min-width:1000px;height:auto}
+.step{cursor:pointer}.step .blk{transition:transform .16s}
+.step:hover .blk,.step.sel .blk{transform:translateY(-8px)}
+svg text{font-family:'Malgun Gothic',sans-serif;text-anchor:middle}
+.bench{display:grid;grid-template-columns:.8fr 1.2fr;gap:24px;margin-top:28px;align-items:stretch}
+.guide{padding:22px 24px}
+.kind{display:inline-block;background:#31598a;color:#fff;font-weight:700;font-size:14px;border-radius:7px;padding:2px 11px;box-shadow:0 4px 0 #1a365a}
+.guide h2{font-size:26px;letter-spacing:-.05em;margin:14px 0 6px}
+.mission{background:#fff4e5;border:1px solid #f0cfa0;border-radius:11px;padding:12px 15px;margin:16px 0 18px;box-shadow:0 5px 0 #e8c08b}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ide{background:linear-gradient(#34495d,#22364a);border-radius:18px;padding:14px;box-shadow:0 11px 0 #0c1823,0 24px 32px #0c182355;color:#e0eaf1;display:flex;flex-direction:column;gap:14px}
+.screen{background:#122130;border-radius:11px;padding:13px 10px;box-shadow:inset 0 5px 12px #000a,inset 0 0 0 1px #0a141e,0 1px 0 #ffffff22}
+.out{padding:11px 16px;min-height:92px}
+.small{font-size:14px;color:#4a5d6e}.ide .small{color:#b9cad9}
+.pass{display:flex;gap:14px;align-items:center;background:linear-gradient(#256a49,#1d5439);border-radius:11px;padding:10px 16px;margin-top:8px;box-shadow:0 5px 0 #0d3321}
+.talk{background:#eef4fa;border-radius:11px;padding:12px 15px;margin-top:16px;box-shadow:inset 0 3px 7px #1c3c6022}
+/* 확인 화면 */
+.check{padding:24px 28px}
+.who{font-size:30px;font-weight:800;letter-spacing:-.04em}
+.lang{display:grid;grid-template-columns:128px 1fr;align-items:center;border-top:1px solid #dfe6eb;padding:8px 0}
+.lang svg{width:100%;height:auto;max-height:112px}
+.unit{padding:16px 24px 20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border-top:1px solid #d4dee5}
+h2.t{font-size:27px;letter-spacing:-.05em;margin-bottom:14px}
+@media(max-width:860px){.hero,.bench{grid-template-columns:1fr}.hero{padding:26px 20px 36px}.dev{transform:none}.brand{width:100%}.key{padding:6px 11px;font-size:14px}.lang{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<p class="note">확인용 시안이에요. 실제 사이트는 바뀌지 않았고, 진도와 이름은 예시입니다. 위 메뉴를 눌러 네 화면을 둘러보세요.</p>
+<header><div class="bar"><button class="brand" data-go="home"><i>&gt;_</i>Coding Lab</button>
+<button class="key" data-go="home">첫 화면</button><button class="key" data-go="work">실습하기</button><button class="key" data-go="map">학습 지도</button><button class="key" data-go="check">확인 화면</button></div></header>
+<main>
+<section class="view" id="home">
+  <div class="hero" id="hero"><div class="floor" aria-hidden="true"></div>
+    <div><h1>코드가 한 줄씩<br>움직이는 걸 보며 배워요</h1><p class="lead">설치 없이 진짜 Python을 실행하며 배우는 실습실이에요. 11단원과 프로젝트, 100개 실습을 차례로 풀어요.</p><button class="key go big" data-go="work">이어서 하기</button></div>
+    <div><div class="dev" id="dev"><div class="code" id="hcode"></div><p class="say" id="hsay"></p><div class="cubes" id="hcubes"></div></div></div>
+  </div>
+  <div class="slab review"><div><b>오늘의 복습 2개</b><p class="small">거스름돈을 동전으로 나누기, 사과 값 계산하기</p></div><div class="row"><button class="key">복습 시작</button><button class="key">자유 실습장</button></div></div>
+</section>
+<section class="view" id="work">
+  <div class="slab map"><svg id="mini" viewBox="0 0 1170 158" role="group" aria-label="12단원 길"></svg></div>
+  <div class="bench">
+    <article class="slab guide"><span class="kind">처음부터 짜기</span><h2>1부터 4까지 더하기</h2><p>for는 같은 일을 여러 번 시켜요. total 상자에 수를 하나씩 더해 가면 합이 만들어져요.</p>
+      <div class="mission"><b>과제</b><br>1부터 4까지 더한 값 10을 출력하세요.</div>
+      <div class="row"><button class="key">힌트 보기</button><button class="key" id="ask">AI 선생님에게 묻기</button></div><p class="talk" id="talk" hidden>range(1, 5)는 5 바로 앞에서 멈춰요. i가 어떤 값을 지나가는지 "한 줄씩 보기"로 확인해 볼까요? (제가 쓴 예시 대답)</p></article>
+    <div class="ide"><div class="screen code" id="wcode"></div>
+      <div class="row"><button class="key go" id="run">코드 실행</button><button class="key dk" id="one">한 줄씩 보기</button><button class="key dk" id="again">처음 코드로</button></div>
+      <div class="screen out"><p class="small">실행 결과</p><div id="out" aria-live="polite">코드를 실행하면 결과가 여기에 나타납니다.</div></div></div>
+  </div>
+</section>
+<section class="view" id="map"><h2 class="t">Python 학습 지도</h2><div class="slab"><div class="map"><svg id="big" viewBox="0 0 1170 330" role="group" aria-label="12단원 계단 지도"></svg></div><div class="unit" id="unit" aria-live="polite"></div></div></section>
+<section class="view" id="check"><h2 class="t">완료 확인 화면</h2><div class="slab check"><p class="who">홍길동</p><p class="small">기둥이 높을수록 그 단원을 많이 마친 거예요. 초록은 다 마친 단원입니다.</p><div id="langs" style="margin-top:14px"></div></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const sv=(t,a,x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e};
+const C={d:['#8ad6ae','#4fa67a','#35805b','#123b27'],c:['#ffd09b','#f0a04b','#c67a24','#3d2508'],n:['#eaf1f6','#c5d2dd','#a3b5c4','#40566a']};
+// 기둥 하나: 윗면·왼면·오른면
+function pillar(cx,base,h,w,d,c,label,fs){const top=base-h-d,b=sv('g',{class:'blk'});
+  b.append(sv('polygon',{points:`${cx-w},${top} ${cx},${top+d} ${cx},${base+d} ${cx-w},${base}`,fill:c[1]}),sv('polygon',{points:`${cx+w},${top} ${cx},${top+d} ${cx},${base+d} ${cx+w},${base}`,fill:c[2]}),sv('polygon',{points:`${cx},${top-d} ${cx+w},${top} ${cx},${top+d} ${cx-w},${top}`,fill:c[0],stroke:'#fff','stroke-width':1}));
+  if(label)b.append(sv('text',{x:cx,y:top+fs*.36,'font-size':fs,'font-weight':800,fill:c[3]},label));return b}
+// 값이 담긴 상자
+function cube(name,val,hot){const s=sv('svg',{viewBox:'0 0 112 104',role:'img','aria-label':`${name} 상자에 ${val}`}),c=hot?['#a9e6c5','#2f8a5f','#1d6344']:['#9db9d6','#3f6490','#294a70'];
+  s.append(sv('polygon',{points:'6,36 26,18 104,18 84,36',fill:c[0]}),sv('polygon',{points:'84,36 104,18 104,78 84,98',fill:c[2]}),sv('rect',{x:6,y:36,width:78,height:62,fill:c[1]}),sv('text',{x:45,y:77,'font-size':28,'font-weight':800,fill:'#fff'},String(val)),sv('text',{x:45,y:13,'font-size':14,'font-weight':700,fill:'#e6eef6'},name));
+  if(hot)s.setAttribute('class','pop');return s}
+const U=[['출력과 값','화면에 글자와 수를 보여 줄 수 있어요'],['변수와 계산','값에 이름을 붙여 저장하고 다시 쓸 수 있어요'],['조건','상황에 따라 다른 일을 하게 만들 수 있어요'],['반복','같은 일을 여러 번 시킬 수 있어요'],['묶음 자료','여러 값을 한 이름으로 묶어 다룰 수 있어요'],['함수','자주 쓰는 일을 묶어 이름을 붙일 수 있어요'],['글자 다루기','글자를 세고 자르고 바꿀 수 있어요'],['반복 더 깊게','반복 안의 반복으로 더 어려운 문제를 풀어요'],['표 자료','줄과 칸이 있는 표를 만들고 계산할 수 있어요'],['찾기와 정렬','원하는 값을 찾고 차례대로 줄 세울 수 있어요'],['이름표 자료','값에 이름표를 붙여 담고 꺼낼 수 있어요'],['프로젝트','배운 것을 모아 작은 프로그램 네 개를 완성해요']];
+const done=[8,8,8,3,0,0,0,0,0,0,0,0],tot=i=>i===11?12:8;let cur=3;
+function stairs(svg,base,h0,dh,ty,pick){U.forEach((u,i)=>{const cx=54+i*96.5,c=C[done[i]===tot(i)?'d':done[i]?'c':'n'],d=h0<15?15:21,w=h0<15?38:43;
+  const g=sv('g',{class:'step',tabindex:0,role:'button','aria-label':`${i+1}단원 ${u[0]}`});
+  g.append(sv('ellipse',{cx:cx+4,cy:base+3,rx:w+3,ry:d,fill:'#1c3c60',opacity:.13}),pillar(cx,base,h0+i*dh,w,d,c,i===11?'★':String(i+1),h0<15?17:20),sv('text',{x:cx,y:ty,'font-size':13.5,'font-weight':700,fill:'#1d3046'},u[0]));
+  const f=()=>{cur=i;paint();pick()};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}};svg.append(g)})}
+stairs($('mini'),104,10,3,147,()=>go('map'));stairs($('big'),270,26,13,314,()=>{});
+function paint(){for(const s of ['mini','big'])[...$(s).children].forEach((g,i)=>g.classList.toggle('sel',i===cur));
+  const l=el('div');l.append(el('b','',cur===11?'프로젝트':`${cur+1}단원 ${U[cur][0]}`),el('p','small',`${U[cur][1]}. ${tot(cur)}개 중 ${done[cur]}개 완료`));
+  const b=el('button','key go',done[cur]===tot(cur)?'다시 보기':done[cur]?'이어서 하기':'시작하기');b.onclick=()=>go('work');$('unit').replaceChildren(l,b)}
+paint();
+[['Python',done],['R',[8,5,0,0,0,0,0,0,0,0,0,0]],['C',[2,0,0,0,0,0,0,0,0,0,0,0]],['MATLAB',[0,0,0,0,0,0,0,0,0,0,0,0]]].forEach(([n,a])=>{const r=el('div','lang'),t=el('div');t.append(el('b','',n),el('p','small',`100개 중 ${a.reduce((x,y)=>x+y,0)}개`));
+  const s=sv('svg',{viewBox:'0 0 900 100',role:'img','aria-label':n+' 단원별 완료'});a.forEach((v,i)=>s.append(pillar(44+i*73,80,4+v*5.4,30,12,C[v===tot(i)?'d':v?'c':'n'],String(v),14)));r.append(t,s);$('langs').append(r)});
+// 한 줄씩 움직이는 예제
+const src=['total = 0','for i in range(1, 5):','    total = total + i','print(total)'],st=[[0,0,null,'total 상자를 만들고 0을 넣어요.','total']];
+for(let i=1,t=0;i<5;i++){st.push([1,t,i,`i 상자에 ${i}${i%2?"을":"를"} 넣어요.`,'i']);st.push([2,t+i,i,`${t} + ${i} = ${t+i}, total이 바뀌어요.`,'total']);t+=i}st.push([3,10,4,'total을 출력해요. 결과는 10이에요.','']);
+const show=(box,k)=>box.replaceChildren(...src.map((t,i)=>el('span','ln'+(i===k?' now':''),t)));
+const cubes=s=>{const a=[cube('total',s[1],s[4]==='total')];if(s[2]!==null)a.push(cube('i',s[2],s[4]==='i'));return a};
+let h=0;function hp(){const s=st[h];show($('hcode'),s[0]);$('hsay').textContent=s[3];$('hcubes').replaceChildren(...cubes(s))}hp();
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setInterval(()=>{if($('home').classList.contains('show')){h=(h+1)%st.length;hp()}},1700);
+$('hero').onpointermove=e=>{if(e.pointerType!=='mouse'||innerWidth<=860)return;const r=$('hero').getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;$('dev').style.transform=`rotateY(${-13+x*14}deg) rotateX(${6-y*10}deg)`};
+$('hero').onpointerleave=()=>{$('dev').style.transform=''};
+let k=-1;const idle='코드를 실행하면 결과가 여기에 나타납니다.';
+function reset(){k=-1;show($('wcode'),-1);$('out').textContent=idle;$('one').textContent='한 줄씩 보기'}reset();
+$('again').onclick=reset;
+$('run').onclick=()=>{reset();const p=el('div','pass pop');p.append(el('b','','맞았어요! 4단원 8개 중 4개를 마쳤어요.'));$('out').replaceChildren(el('div','code','10'),p)};
+$('one').onclick=()=>{k=(k+1)%st.length;const s=st[k];show($('wcode'),s[0]);const c=el('div','cubes');c.append(...cubes(s));$('out').replaceChildren(el('p','say',s[3]),c);$('one').textContent=k===st.length-1?'처음부터 보기':'다음 줄'};
+$('ask').onclick=()=>{$('talk').hidden=!$('talk').hidden};
+function go(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('show',s.id===v));document.querySelectorAll('.key[data-go]').forEach(b=>{if(b.closest('header'))b.classList.toggle('on',b.dataset.go===v)});scrollTo(0,0)}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));go('home');
+</script>
+</body>
+</html>
