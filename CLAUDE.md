@@ -23,3 +23,7 @@
   함정: 3D에 붙인 판 안에 스크롤이 생기면 크롬이 다른 판을 그리지 않는다 → `opacity:.999`를 지우지 말 것. 사진은 `tools/shot-work3d.mjs`.
 - 학습 지도·확인 화면 3D(조각 3): `js/world/rooms.js`. 방은 창(dialog)의 내용을 빌려 쓰고 닫을 때 돌려놓는다. 좁거나 3D가 꺼지면 원래 창으로 이어진다.
   사진은 `tools/shot-rooms.mjs`(3D를 끈 화면도 함께 찍음).
+- 책 『처음 만나는 파이썬』: 원고 `book/src/*.md`, 만들기 `node book/build.mjs <바탕화면/Codingbook>` → `site/book/`(HTML·PDF·DOCX)와 그 폴더.
+  코드는 만들 때 진짜 Python으로 돌려 결과를 붙인다(틀리면 멈춤). PDF 마무리는 PyMuPDF, 워드 쪽 번호는 Word가 채운다.
+  2026-12-18 책은 완성, **사이트 메뉴 링크(NEW 표시)와 운영 배포는 아직**. 3D(plan6-3d)는 공개 허락 전이므로 책만 main에 얹어 배포할 것.
+  남은 흠: 워드판 코드 글꼴이 Consolas가 아니라 맑은 고딕으로 나옴.
