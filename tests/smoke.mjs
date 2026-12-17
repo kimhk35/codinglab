@@ -37,6 +37,19 @@ async function open(opts = {}) {
 }
 
 // ---------- Task 1 ----------
+check('책: 첫 화면과 메뉴에서 열리고, 세 파일을 받고, 오프라인 첫 화면을 바꾸지 않음', async () => {
+  const page = await open({ home: true });
+  assert(await page.isVisible('#bookLink') && await page.isVisible('#bookHome'), '책 단추 없음');
+  await page.evaluate(() => navigator.serviceWorker?.ready); await page.waitForTimeout(800);
+  await page.click('#bookHome'); await page.waitForSelector('.cover h1');
+  assert(await page.locator('section.ch').count() === 16 && await page.locator('.q').count() === 48, '장·문제 수');
+  for (const [f, head] of [['first-python.pdf', '%PDF'], ['first-python.docx', 'PK']]) { const r = await page.request.get(new URL('/book/' + f, base).href); assert(r.ok() && (await r.body()).toString('latin1').startsWith(head), f); }
+  await page.waitForTimeout(500);
+  const t = await page.evaluate(async () => { const r = await caches.match(new URL('/', location).href); return r ? r.text() : ''; });
+  assert(!t || t.includes('id="startBtn"'), '첫 화면 저장본이 책으로 바뀜');
+  await page.click('.bar a'); await page.waitForSelector('#editor', { state: 'visible' });
+  assert(page.errors.length === 0, page.errors.join(' | ')); await page.context().close();
+});
 check('첫 화면: 오류 없음·움직이는 미리보기·언어 메뉴 4개 모두 활성', async () => {
   const page = await open({ home: true });
   await page.waitForTimeout(300);
