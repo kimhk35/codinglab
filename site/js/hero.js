@@ -1,5 +1,6 @@
 // 대문: 저절로 움직이는 「한 줄씩 보기」 미리보기, 이어서 하기 카드, 과정 길 미리보기.
 import { createView3d } from './world/view3d.js';
+import { watchBoxes } from './stepper.js';
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
 
@@ -118,9 +119,10 @@ export function mountHero({ course, progress, lang, onPick: pickNow, onTour }) {
   $('tourLink').onclick = () => onTour();
   refresh();
   view = createView3d({
-    host: $('stage3d'), demo: $('demo'), next: $('demoNext'), select: $('mode3d'), frontBtn: $('frontBtn'),
+    host: $('stage3d'), slot: $('slot3d'), demo: $('demo'), next: $('demoNext'), select: $('mode3d'), frontBtn: $('frontBtn'),
     onUnit: i => onPick(firstOf(course.units[i].id)), paint(scene) { stepTo3d(scene); unitsTo3d(scene); }
   });
+  watchBoxes(f => view.boxes(f));
   // 위쪽 메뉴에서 언어를 바꾸면 소개 문장·시작 단추·진도 막대가 그 언어를 따라간다
-  return { refresh, show(on) { view.show(on); schedule(); }, setCourse(c, l) { course = c; lang = l; lead(); refresh(); } };
+  return { refresh, show(on) { view.show(on ? 'home' : 'work'); schedule(); }, cheer() { view.cheer(); }, setCourse(c, l) { course = c; lang = l; lead(); refresh(); } };
 }

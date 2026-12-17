@@ -130,6 +130,91 @@ check('3D: 느린 기기는 자동으로 화질을 낮추거나 끔', async () =
   await page.done();
 });
 
+// ---------- 고도화 5 조각 2: 실습 화면 3D ----------
+const WIDE = { width: 1280, height: 760 };
+async function openWork3d(opts = {}) {
+  const page = await open3d({ mode: 'lite', calm: true, size: WIDE, ...opts }); await on3d(page);
+  await page.goto(base.replace(/#.*$/, '') + '#work'); await page.waitForFunction(() => document.body.classList.contains('view-work'));
+  await ready(page); return page;
+}
+// 문서 안 요소의 차례(3D를 껐을 때 원래대로 돌아왔는지 본다)
+const order = page => page.evaluate(() => [...document.querySelectorAll('#home [id],#work [id],.ide > *,.run-row > *')].map(e => e.id || e.className).filter(x => !/^(stage3d|selfDone|passNext)$/.test(x)).join());
+// 화면에 실제로 그려진 점의 색
+async function pixel(page, x, y) {
+  const b64 = (await page.screenshot()).toString('base64');
+  return page.evaluate(async ([d, x, y]) => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); return [...g.getImageData(x, y, 1, 1).data]; }, [b64, x, y]);
+}
+check('3D 실습: 실행해 맞히고, 한 줄씩 보고, 끄면 원래 차례 그대로', async () => {
+  const page = await openWork3d();
+  assert(await page.evaluate(() => document.body.classList.contains('work-3d')), '넓은 화면인데 3D 방이 아님');
+  const r = await runCode(page, 'print("안녕하세요!")');
+  assert(r.out.trim() === '안녕하세요!' && await page.isVisible('#passNext'), '실행 결과: ' + r.out);
+  // 결과 칸에 스크롤이 생겨도 위쪽 표지판이 그려져 있어야 한다(2026-12-17 브라우저가 안 그리던 문제)
+  await page.waitForTimeout(300);
+  const n = await page.evaluate(() => { const b = document.querySelector('#route .current .node').getBoundingClientRect(); return [Math.round(b.left + 5), Math.round(b.top + 6)]; }), c = await pixel(page, ...n);
+  assert(c[0] > 200 && c[2] < 150, '표지판의 지금 단원이 안 보임: ' + c);
+  await page.fill('#editor', 'total = 0\nfor i in range(1, 5):\n    total = total + i\nprint(total)');
+  await page.click('#stepBtn'); await page.waitForSelector('#stepPanel:not([hidden])');
+  for (let i = 0; i < 5; i++) await page.click('#stepNext');
+  assert((await page.textContent('#varBoxes .box[data-name=total] .val')) === '3', 'total 상자');
+  assert(await page.isHidden('#stepBtn') && await page.isVisible('#stepExit') && await page.isHidden('#guide'), '조작대·판이 안 바뀜');
+  await page.click('#stepExit'); await page.waitForSelector('#stepBtn', { timeout: 5000 }); assert(await page.isVisible('#guide'), '편집으로 안 돌아감');
+  await page.evaluate(() => { const s = document.getElementById('mode3d'); s.value = 'off'; s.dispatchEvent(new Event('change')); });
+  const flat = await order(page), st = await page.evaluate(() => ['guide', 'route', 'runBtn', 'stepNext'].map(i => document.getElementById(i).getAttribute('style')).join(''));
+  await page.reload(); await ready(page);
+  assert(flat === await order(page), '3D를 끈 뒤 차례가 다름: ' + flat + ' ≠ ' + await order(page));
+  assert(!st, '남은 스타일: ' + st);
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.done();
+});
+check('3D 실습: 세로가 짧은 노트북에서도 맞힌 뒤 다음 실습 단추가 바로 보임', async () => {
+  const page = await openWork3d({ size: { width: 1366, height: 640 } });
+  await page.click('#runBtn'); await page.waitForSelector('#passNext', { timeout: 60000 }); await page.waitForTimeout(600);
+  const hit = await page.evaluate(() => { const r = document.getElementById('passNext').getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.id; });
+  assert(hit === 'passNext', '단추 자리에 있는 것: ' + hit);
+  await page.done();
+});
+check('3D 실습: 돌려 본 뒤 코드를 쓰면 정면, 글자는 원래 크기', async () => {
+  const page = await openWork3d();
+  const size = () => page.evaluate(() => { const e = document.getElementById('editor'), r = e.getBoundingClientRect(); return [r.width / e.offsetWidth, r.height / e.offsetHeight]; });
+  const near = a => a.every(v => Math.abs(v - 1) < .002);
+  assert(near(await size()), '정면 글자 크기: ' + await size());
+  await page.mouse.move(1272, 500); await page.mouse.down(); await page.mouse.move(1000, 560, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(500);
+  assert(!near(await size()) && await page.isVisible('#frontBtn'), '돌아가지 않음: ' + await size());
+  await page.evaluate(() => document.getElementById('editor').focus()); await page.keyboard.type('#'); await page.waitForTimeout(500);
+  assert(near(await size()) && await page.isHidden('#frontBtn'), '정면으로 안 돌아옴: ' + await size());
+  await page.done();
+});
+check('3D 실습: 사용법 연습 6단계와 MATLAB 비교', async () => {
+  const page = await openWork3d();
+  await page.click('#helpBtn');
+  const next = async () => { await page.waitForSelector('#coachNext:not([disabled])', { timeout: 60000 }); await page.click('#coachNext'); };
+  await next(); await page.fill('#editor', 'a = 20\nb = 10\nprint(a + b)'); await next();
+  await page.click('#runBtn'); await next(); await next(); await page.click('#stepBtn'); await next();
+  await page.click('#stepExit'); await page.click('#hintNext'); await next();
+  assert(await page.isHidden('#coach'), '연습이 안 끝남');
+  await page.selectOption('#langSel', 'm');
+  await page.waitForSelector('#cmpBtn', { timeout: 5000 }); assert(await page.isHidden('#runBtn'), '실행 자판이 남음');
+  await page.click('#cmpBtn'); assert(await page.isVisible('#cmpVerdict'), '비교 결과 없음');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.done();
+});
+check('3D 실습: 좁은 화면은 편집기는 평면, 한 줄씩 볼 때만 값 상자가 3D', async () => {
+  const page = await openWork3d({ size: { width: 700, height: 900 } });
+  assert(!await page.evaluate(() => document.body.classList.contains('work-3d')) && await page.isHidden('#stage3d'), '좁은데 3D 방');
+  await page.fill('#editor', 'a = 1\nb = [1, 2]\nprint(a)'); await page.click('#stepBtn'); await page.waitForSelector('#stepPanel:not([hidden])');
+  await page.click('#stepNext'); await page.click('#stepNext');
+  assert(await page.isVisible('#slot3d canvas'), '값 상자 3D 없음');
+  await page.setViewportSize(WIDE); await page.waitForFunction(() => document.body.classList.contains('work-3d') && !document.querySelector('#slot3d canvas'), null, { timeout: 8000 });
+  await page.waitForSelector('#stepNext', { timeout: 5000 });
+  await page.click('#stepNext'); await page.setViewportSize({ width: 700, height: 900 }); await page.waitForSelector('#slot3d canvas', { timeout: 8000 });
+  assert(await page.isVisible('#slot3d canvas') && await page.isVisible('#stepPanel .step-ctrl #stepPrev'), '다시 좁혔을 때 안 돌아옴');
+  await page.click('#stepExit'); assert(await page.isHidden('#stage3d'), '끝내도 3D가 남음');
+  await page.click('#homeLink'); assert(await page.isVisible('#stage3d canvas'), '첫 화면 3D 없음');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.done();
+});
+
 // ---------- Task 3: Python 실행기 ----------
 const DONE_STATES = ['실행 완료', '실행 오류', '멈춤'];
 async function runCode(page, code, stdin = '') {

@@ -1,13 +1,14 @@
 // 첫 화면의 3D 책상: 모니터(한 줄씩 보기), 값 상자, 눌리는 단추, 단원마다 하나씩 선 진도 기둥.
 import { Group, Mesh, BoxGeometry, Raycaster, Vector2 } from '../lib/three-kit.js';
-import { createWorld, V, ease } from './world.js';
+import { V, ease } from './world.js';
 
 const BOX_X = { total: 1.1, i: 3.9 };
 const narrow = () => innerWidth <= 900;
 
 // demo: 미리보기 요소(모니터에 붙임), next: 다음 줄 단추(자판에 붙임), onUnit: 진도 기둥을 눌렀을 때
-export function createHome3d(host, { demo, next, strict, onLost, onUnit }) {
-  const w = createWorld(host, { strict, onLost }), { box, mat, scene } = w;
+export function createHome3d(w, { demo, next, onUnit }) {
+  const { mat, host } = w, scene = new Group(), box = (...a) => { a[7] ??= .12; a[8] ??= scene; return w.box(...a); };
+  w.scene.add(scene);
 
   // ---------- 책상과 모니터 ----------
   box(21, .5, 8.4, mat.desk, 1, -.25, .6, .16);
@@ -16,14 +17,13 @@ export function createHome3d(host, { demo, next, strict, onLost, onUnit }) {
   box(1.1, 2.6, .5, mat.edge, 3.4, 1.3, -1.9); box(3.6, .22, 1.7, mat.edge, 3.4, .11, -1.8);
   box(5.6, .7, 1.9, mat.dark, 2.5, .35, .35, .12); // 값 상자 받침
 
-  const home = { demo: [demo.parentNode, demo.nextSibling], next: [next.parentNode, next.nextSibling] };
-  const pins = [w.pin(demo, 3.4, 5.1, -1.19)];
+  const pins = [];
 
   // ---------- 눌리는 「다음 줄」 자판 ----------
   const key = new Group(); key.position.set(7.2, 0, .45); scene.add(key);
   box(2.5, .2, 1.5, mat.dark, 0, .1, 0, .07, key);
   const cap = box(2.25, .7, 1.25, mat.orange, 0, .58, 0, .15, key);
-  pins.push(w.pin(next, 0, 0, .64, cap));
+  pins.push(w.pin(next, 0, 0, .64, cap), w.pin(demo, 3.4, 5.1, -1.19, scene)); // 단추가 미리보기 안에 있으니 단추부터 떼고, 되돌릴 때는 거꾸로
   const press = () => w.tween(230, k => { cap.position.y = .58 - Math.sin(k * Math.PI) * .3; });
   next.addEventListener('click', press);
 
@@ -73,14 +73,14 @@ export function createHome3d(host, { demo, next, strict, onLost, onUnit }) {
   }
   const lift = (b, up) => { if (b) { b.up = up; size(b, b.h); w.wake(2); } };
   const onMove = e => {
-    if (e.buttons || w.flying) return;
+    if (e.buttons || w.flying || !scene.visible) return;
     const b = e.target.closest('button') ? null : hit(e); if (b === hover) return;
     lift(hover, 0); lift(b, .22); hover = b; host.title = b ? b.label : ''; w.dom.style.cursor = b ? 'pointer' : '';
   };
   let down = null;
   const onDown = e => { down = [e.clientX, e.clientY]; };
   const onClick = e => {
-    if (e.target.closest('button') || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; // 돌려 보던 중
+    if (!scene.visible || e.target.closest('button') || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return; // 돌려 보던 중
     const b = hit(e); if (b) onUnit(b.i);
   };
   w.dom.addEventListener('pointermove', onMove); w.dom.addEventListener('pointerdown', onDown, true); w.dom.addEventListener('click', onClick);
@@ -91,21 +91,16 @@ export function createHome3d(host, { demo, next, strict, onLost, onUnit }) {
     : { t: V(-1.7, 3, -1), p: V(-6.5, 7, w.fit(22, 11.8)) });
   const far = () => { const s = seat(); return { t: s.t, p: s.p.clone().add(V(-9, 6, 12)) }; };
   function sit(ms = 0) { w.fly(seat(), ms); }
-  const onResize = () => { if (w.resize()) sit(); };
-  addEventListener('resize', onResize);
 
   return {
-    showStep, setUnits, measure: w.measure, quality: w.quality,
-    arrive() { w.resize(); w.fly(far(), 0); sit(1500); },
+    group: scene, showStep, setUnits, sit,
+    arrive() { w.fly(far(), 0); sit(1500); },
     front: () => sit(700),
     // 모니터 속으로 들어간 뒤 end
     dive: end => w.fly({ t: V(3.4, 5.1, -1.2), p: V(3.4, 5.1, 2.4) }, 620, end),
-    show(on) { w.show(on); if (on) sit(); },
     dispose() {
-      removeEventListener('resize', onResize); next.removeEventListener('click', press); host.title = '';
-      pins.forEach(w.unpin); // 원래 자리로 되돌린다
-      home.next[0].insertBefore(next, home.next[1]); home.demo[0].insertBefore(demo, home.demo[1]);
-      w.dispose();
+      next.removeEventListener('click', press); host.title = '';
+      pins.reverse().forEach(w.unpin); // 원래 자리로 되돌린다
     }
   };
 }

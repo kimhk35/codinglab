@@ -5,6 +5,16 @@ import { skippedLines, condTaken, loopIndex, lineCounts, loopBacks, outputSource
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
 
+// 3D 책상이 듣는다: 묶음(바깥·함수)마다 상자 목록. 닫히면 null
+let onBoxes = () => {};
+export const watchBoxes = fn => { onBoxes = fn; };
+const boxData = (fr, prev, title, top) => ({
+  title, top, vars: Object.entries(fr.vars).map(([name, v]) => {
+    const at = v.items && top ? pointerAt(name, fr.func === '<module>' ? null : fr.func) : null;
+    return { name, v: v.v, t: v.t, items: v.items || null, n: v.n ?? 0, at: at ? at.i : -1, before: prev?.[name]?.n ?? v.n ?? 0, changed: !prev || !(name in prev) || prev[name].v !== v.v };
+  })
+});
+
 let steps = [], lines = [], k = 0, traceOk = true, meta = { conds: {}, loops: [] }, graphVar = null;
 
 // 패널을 열고 기록을 보여 준다. trace: runner.trace 결과, code: 추적한 코드
@@ -19,6 +29,7 @@ export function openStepper(trace, code) {
 }
 
 export function closeStepper() {
+  onBoxes(null);
   $('stepPanel').hidden = true; $('lineMark').hidden = true; $('codeMarks').replaceChildren(); $('condEval').hidden = true; $('linkMark').hidden = true;
   $('editor').readOnly = false;
   document.querySelector('.console').hidden = false;
@@ -97,7 +108,7 @@ function show(n) {
   placeLineMark(cur);
   $('stepSay').innerHTML = cur && cur.line === 0 ? '프로그램이 끝났어요. 상자에 남은 값과 실행 결과를 확인해 보세요.' : cur && k === steps.length && !traceOk ? '이 줄에서 오류가 났어요. 아래 오류 풀이를 확인하세요.' : !cur ? '「한 줄씩 ▶」을 눌러 코드가 움직이는 모습을 따라가 보세요.'
     : !state ? '' : describeStep(cur, state, lines[cur.line - 1] || '');
-  const boxes = $('varBoxes'); boxes.replaceChildren();
+  const boxes = $('varBoxes'), frames = []; boxes.replaceChildren();
   if (state && k > 0) {
     // C. 함수 호출 카드: 바깥(모듈) 카드 위로 부른 함수의 카드가 쌓인다. 맨 위 카드가 지금 실행 중인 함수.
     const upto = Math.min(k, steps.length - 1);
@@ -107,12 +118,14 @@ function show(n) {
       const isTop = i === stack.length - 1, mod = fr.func === '<module>';
       const prev = prevStack[i] && prevStack[i].func === fr.func ? prevStack[i].vars : (mod ? cur.globals : {});
       const title = mod ? (stack.length > 1 ? '바깥 상자' : '') : `${fr.func} 안의 상자`;
+      frames.push(boxData(fr, prev, title, isTop));
       const g = boxGroup(title, fr.vars, prev, mod ? null : fr.func, isTop || mod ? upto : -1, isTop);
       g.dataset.func = fr.func;
       if (isTop && stack.length > 1) g.classList.add('top');
       boxes.append(g);
     });
   } else boxes.append(node('span', 'empty', '아직 만든 상자가 없어요.'));
+  onBoxes(frames);
   const ret = $('retArrow'), rets = k > 0 && k < steps.length && state.back ? [state.ret] : null;
   ret.replaceChildren();
   if (rets) {

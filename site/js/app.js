@@ -45,7 +45,7 @@ function setView() {
   const work = location.hash === '#work';
   document.body.classList.toggle('view-work', work);
   document.body.classList.toggle('view-home', !work);
-  hero?.show(!work); // 실습하는 동안 첫 화면의 3D는 쉰다
+  hero?.show(!work); // 3D 장면도 같이 옮겨 간다
   if (work && tour && !course.lessons.some(l => progress.isDone(lang, l.id))) tour.ask();
 }
 function goWork() { if (location.hash !== '#work') history.pushState(null, '', '#work'); setView(); scrollTo(0, 0); }
@@ -205,7 +205,7 @@ async function onRun() {
   }
   else if (g.status === 'wrong') { $('runState').textContent = '실행 완료'; renderDiff(g.mismatch); fb.textContent = mismatchMessage(g.mismatch); }
   else if (g.status === 'pass') {
-    $('runState').textContent = '실행 완료'; fb.textContent = '✓ 도전 과제 완료!';
+    $('runState').textContent = '실행 완료'; fb.textContent = '✓ 도전 과제 완료!'; hero.cheer();
     progress.markDone(lang, l.id); paintRoute(); $('position').textContent = `${idx + 1} / ${course.lessons.length}  ✓`;
     renderPass(course, progress, l, () => { select(idx + 1); $('guide').scrollIntoView({ block: 'nearest' }); });
   }
@@ -269,7 +269,7 @@ function onCompare() {
   const done = progress.isDone(lang, l.id);
   const btn = node('button', 'self-done', done ? '✓ 완료한 실습이에요' : '✓ 맞게 썼어요 (완료)'); btn.id = 'selfDone'; btn.disabled = done;
   btn.onclick = () => {
-    progress.markDone(lang, l.id); btn.disabled = true; btn.textContent = '✓ 완료한 실습이에요';
+    progress.markDone(lang, l.id); hero.cheer(); btn.disabled = true; btn.textContent = '✓ 완료한 실습이에요';
     $('feedback').textContent = '✓ 완료! 확인 화면에는 "자기 확인"으로 적혀요.';
     paintRoute(); $('position').textContent = `${idx + 1} / ${course.lessons.length}  ✓`;
     renderPass(course, progress, l, () => { select(idx + 1); $('guide').scrollIntoView({ block: 'nearest' }); }, true);

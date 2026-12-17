@@ -35,9 +35,11 @@ const SHELL = [
   'js/stepper.js',
   'js/tour.js',
   'js/viz.js',
+  'js/world/cubes.js',
   'js/world/home3d.js',
   'js/world/quality.js',
   'js/world/view3d.js',
+  'js/world/work3d.js',
   'js/world/world.js'
 ];
 

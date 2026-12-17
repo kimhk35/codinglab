@@ -403,13 +403,14 @@ nav .help-btn:active{box-shadow:0 1px 0 #d09a59}
 
 /* ---------- 첫 화면 3D ---------- */
 #stage3d{display:none}
-.view-tools{grid-column:1/-1;display:flex;gap:14px;align-items:center;justify-content:flex-end;font-size:14px;color:#cfe0f2}
+.view-tools{display:flex;gap:14px;align-items:center;justify-content:flex-end;font-size:14px;color:#3f5466;padding:10px 0}
 .view-tools select,.view-tools button{font:inherit;font-weight:700;color:#172f50;border:0;border-radius:8px;background:linear-gradient(#fff,#e6edf3);padding:3px 10px;box-shadow:0 4px 0 #8fa5b8}
 .view-tools button:active{transform:translateY(3px);box-shadow:0 1px 0 #8fa5b8}
 body:not(.has-3d) #frontBtn{display:none}
 .has-3d.view-home main{width:100%;min-height:0;display:block}
-.has-3d .hero{position:relative;display:block;margin:0;padding:0;border-radius:0;overflow:hidden;background:#1a3868;height:calc(100dvh - 73px - 62px);min-height:560px}
-.has-3d #stage3d{display:block;position:absolute;inset:0}
+.has-3d .hero{position:relative;display:block;margin:0;padding:0;border-radius:0;overflow:hidden;background:none;pointer-events:none;height:calc(100dvh - 73px - 62px);min-height:560px}
+.has-3d #stage3d{display:block;position:absolute;left:0;right:0;top:73px;overflow:hidden}
+.has-3d.view-home #stage3d{height:calc(100dvh - 73px - 62px);min-height:560px}
 #stage3d canvas,#stage3d .css3d{position:absolute!important;inset:0;display:block}
 #stage3d .css3d{cursor:grab}#stage3d .css3d:active{cursor:grabbing}
 .has-3d .hero::before{content:'';position:absolute;z-index:1;inset:0 50% 0 0;background:linear-gradient(90deg,#142e5cf2 50%,#142e5c00);pointer-events:none}
@@ -417,7 +418,7 @@ body:not(.has-3d) #frontBtn{display:none}
 .has-3d .hero-copy button{pointer-events:auto}
 .has-3d .hero h1{font-size:clamp(30px,3.3vw,48px);text-shadow:0 3px 14px #0a1a35aa}
 .has-3d .hero .lead{color:#dce8f7}
-.has-3d .view-tools{position:absolute;z-index:2;right:24px;bottom:16px}
+.has-3d.view-home .view-tools,.work-3d.view-work .view-tools{position:absolute;z-index:4;right:24px;bottom:78px;color:#cfe0f2;background:#122a52d9;border-radius:12px;padding:8px 12px 11px}
 /* 모니터에 붙은 미리보기: 크기는 3D 공간의 화면 크기(1 = 100px) */
 #stage3d .demo{width:880px;height:490px;margin:0;padding:22px 28px;border-radius:8px;background:#122130;box-shadow:none;display:flex;flex-direction:column}
 #stage3d .demo-top{font-size:20px}
@@ -433,16 +434,71 @@ body:not(.has-3d) #frontBtn{display:none}
 .tag3d{font:800 30px 'IBM Plex Mono',Consolas,monospace;color:#fff;background:#122a52;border-radius:9px;padding:0 14px;display:none}
 .has-3d .tag3d{display:block}
 @media(max-width:900px){
-.has-3d .hero{height:auto;min-height:0;padding:0 20px 24px}
+.has-3d .hero{height:auto;min-height:0;padding:calc(max(44vh,290px) + 18px) 20px 24px}
+.has-3d.view-home main{background:#1a3868}
 .has-3d .hero::before{display:none}
-.has-3d #stage3d{position:relative;height:44vh;min-height:290px;margin:0 -20px}
-.has-3d .hero-copy{position:static;transform:none;width:auto;margin-top:18px}
-.has-3d .view-tools{position:static;margin-top:20px;justify-content:flex-start}
+.has-3d.view-home #stage3d{height:44vh;min-height:290px;z-index:1}
+.has-3d .hero-copy{position:static;transform:none;width:auto}
+.has-3d.view-home .view-tools{position:static;border-radius:0;justify-content:flex-start;padding:4px 20px 22px}
 }
-.has-3d.view-home header{background:linear-gradient(#1b3a6e,#122a52);border-bottom:0;box-shadow:0 5px 0 #0b1f40,0 10px 18px #0005;position:relative;z-index:3}
-.has-3d.view-home .brand{color:#fff}.has-3d.view-home .brand-icon{background:#ffb45f;color:#1f3042;box-shadow:0 4px 0 #b86d1c}
-.has-3d.view-home nav>button,.has-3d.view-home .lang-pick select{box-shadow:0 4px 0 #8fa5b8}
+.has-3d header{background:linear-gradient(#1b3a6e,#122a52);border-bottom:0;box-shadow:0 5px 0 #0b1f40,0 10px 18px #0005;position:relative;z-index:3}
+.has-3d .brand{color:#fff}.has-3d .brand-icon{background:#ffb45f;color:#1f3042;box-shadow:0 4px 0 #b86d1c}
+.has-3d nav>button,.has-3d .lang-pick select{box-shadow:0 4px 0 #8fa5b8}
 .has-3d.view-home footer{background:#122a52;color:#cfe0f2;border-color:#0b1f40}.has-3d.view-home footer *{color:inherit}
 nav>button,.net-badge{white-space:nowrap}
 @media(max-width:480px){#brandLink{font-size:0;gap:0}}
-.has-3d .view-tools{background:#122a52d9;border-radius:12px;padding:8px 12px 11px}
+
+/* ---------- 실습 화면 3D: 3D 방의 물건에 붙는 판들 ---------- */
+#slot3d{display:none}
+.work-3d.view-work{overflow:hidden}
+.work-3d.view-work footer,.work-3d #work{display:none}
+.work-3d.view-work main{width:100%}
+.work-3d.view-work #stage3d{height:calc(100dvh - 73px)}
+.work-3d.view-work .view-tools{bottom:14px}
+.work-3d.view-work .view-tools label,.work-3d.view-work:not(.turned) .view-tools{display:none}
+.board3d{overflow:auto;border-radius:8px;background:#fff;color:#1d3046;scrollbar-width:thin}
+.board3d .guide{min-height:100%;padding:16px 20px}
+.board3d:has(#stepPanel:not([hidden])) .guide{display:none}
+.board3d .guide h3{font-size:26px;margin:10px 0 6px}
+.board3d .step-panel{min-height:100%;border:0;border-radius:8px;padding:14px 16px}
+.board3d .step-foot{margin-top:auto}
+.board3d .box:not(.list){width:104px}.board3d .box .val{height:40px;font-size:20px}.board3d .box .val.long{font-size:13px}
+.board3d .boxes{gap:8px 12px}
+.board3d .step-nav button,.board3d .hint-next,.board3d .show-solution,.board3d .solution button{background:linear-gradient(#fff,#e6edf3);border:0;font-weight:700;box-shadow:0 4px 0 #9db0c1}
+.board3d .step-nav button:active,.board3d .hint-next:active,.board3d .show-solution:active,.board3d .solution button:active{transform:translateY(3px);box-shadow:0 1px 0 #9db0c1}
+.board3d .step-nav{padding-bottom:5px}
+.board3d .mission{border-left:0;box-shadow:0 4px 0 #f0cfa2,inset 0 2px 0 #fff;margin:14px 0}
+/* 0.999: 안에 스크롤이 생기면 크롬이 앞서 붙인 판(표지판)을 그리지 않는 문제를 막는다. 지우지 말 것 */
+#stage3d .ide,.board3d{opacity:.999}
+#stage3d .ide{border-radius:6px;overflow:hidden}
+#stage3d .editor-head{padding:7px 18px}
+#stage3d .codewrap{flex:1 1 150px;height:auto;min-height:110px}
+#stage3d .stdin-row{flex:none;flex-direction:row;align-items:center;gap:12px;padding:7px 18px}
+#stage3d #stdin{flex:1;height:34px;min-height:34px;resize:none}
+#stage3d .run-row,#stage3d .ide:has(#editor[readonly]) .stdin-row{display:none}
+@media(max-height:720px){#stage3d .codewrap{min-height:84px;padding-top:9px}#stage3d .stdin-row{padding:4px 18px}#stage3d .console{max-height:62%}.board3d .guide h3{margin:6px 0 4px;font-size:23px}.board3d .mission{margin:9px 0;padding:8px 14px}}
+#stage3d .console{flex:0 1 auto;min-height:104px;max-height:56%;overflow:auto;padding:9px 18px;scrollbar-width:thin}
+#stage3d #route{margin:0;border:0;border-radius:8px;background:none;padding:0 6px;overflow:hidden;display:grid;align-items:center}
+#stage3d .route-track,#stage3d .route-track.many{min-width:0;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+#stage3d .route .stop{padding-top:34px;height:58px}
+#stage3d .route .stop:before{top:16px;height:5px;background:#48699e}
+#stage3d .route .stop.done:before{background:#62c596}#stage3d .route .stop.half:before{background:linear-gradient(90deg,#62c596 50%,#48699e 50%)}
+#stage3d .route .node{top:2px;width:30px;height:30px;font-size:14px;border:0;border-radius:8px;background:linear-gradient(#fff,#dfe8f0);color:#172f50;box-shadow:0 3px 0 #0b1f40}
+#stage3d .route .done .node{background:#62c596;color:#0d3322}
+#stage3d .route .current .node{background:#ffb45f;color:#2b1c08;box-shadow:0 3px 0 #b86d1c}
+#stage3d .route h4{color:#dce8f7;font-size:12.5px;font-weight:600;line-height:1.5;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px}
+#stage3d .route .current h4{color:#ffd09b;font-weight:800}
+#stage3d .route .here,#stage3d .route .dots,#stage3d .route p{display:none}
+#stage3d .route-tut{color:#fff}
+#stage3d .k3d{width:calc(var(--w) - 6px);height:42px;padding:0!important;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:none!important;border:0!important;border-radius:8px;color:#1d2c3c!important;font-size:16px!important;font-weight:800;white-space:nowrap;opacity:1!important;animation:none!important}
+#stage3d .k3d:disabled{color:#5f7182!important}
+#stage3d #stopBtn.urgent{color:#fff!important}
+#stage3d #stepNext:not(:disabled){color:#08301f!important}
+#stage3d #runBtn span{font-size:inherit}
+.mode-self #stage3d #runBtn,.mode-self #stage3d #stopBtn,.mode-self #stage3d #stepBtn,body:not(.mode-self) #stage3d #cmpBtn{display:none!important}
+/* 좁은 화면의 실습: 편집기는 평면 그대로, 한 줄씩 볼 때만 값 상자가 3D로 */
+.has-3d:not(.work-3d).view-work #stage3d{display:none}
+.has-3d:not(.work-3d).view-work #slot3d{display:block;position:relative;height:190px;border-radius:12px;overflow:hidden;box-shadow:0 5px 0 #0b1f40}
+.has-3d:not(.work-3d).view-work #slot3d #stage3d{display:block;inset:0;height:100%}
+.has-3d:not(.work-3d).view-work #frontBtn{display:none}
+@media(max-width:720px){.has-3d #stage3d{top:61px}}

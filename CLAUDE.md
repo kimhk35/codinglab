@@ -18,3 +18,6 @@
   `js/lib/three-kit.js`(손으로 고치지 않음 — `tools/three-kit.entry.js`에 이름을 더하고 `npm run build:three`).
   고른 값 = localStorage `coding-lab-3d`(auto·full·lite·off). 3D를 끈 화면이 느린 기기용 화면이므로 둘 다 확인한다.
   smoke의 `open()`은 3D 끔, `open3d()`는 3D 켬. 사진은 `tools/shot-3d.mjs`·`tools/shot-3d-progress.mjs`.
+- 실습 화면 3D(조각 2): `js/world/work3d.js`(방·조작대)·`cubes.js`(값 상자). 진짜 편집기·판·단추를 3D 물건에 옮겨 붙이고(원래 자리는 주석 표시)
+  끄면 되돌린다. 창이 960×600보다 작으면 편집기는 평면이고 한 줄씩 볼 때만 값 상자가 3D. 정면에서는 글자가 1:1 크기(시험이 검사).
+  함정: 3D에 붙인 판 안에 스크롤이 생기면 크롬이 다른 판을 그리지 않는다 → `opacity:.999`를 지우지 말 것. 사진은 `tools/shot-work3d.mjs`.

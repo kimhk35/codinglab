@@ -24,43 +24,54 @@ export function createWorld(host, { strict = true, onLost } = {}) {
   sun.position.set(-9, 22, 15); scene.add(sun, sun.target);
 
   const M = (color, roughness = .55) => new MeshStandardMaterial({ color, roughness });
-  const mat = { white: M('#eef4f9'), edge: M('#b9c9d7'), dark: M('#22364a'), black: M('#0f1c29', .8), orange: M('#ffab4d'), green: M('#4fb383'), floor: M('#274a82', .9), desk: M('#d8b48a', .7), leg: M('#8d6a48') };
+  const mat = { white: M('#eef4f9'), edge: M('#b9c9d7'), dark: M('#22364a'), black: M('#0f1c29', .8), orange: M('#ffab4d'), green: M('#4fb383'), floor: M('#274a82', .9), desk: M('#d8b48a', .7), leg: M('#8d6a48'), navy: M('#1d3f78'), red: M('#d9513f') };
   const floor = new Mesh(new CircleGeometry(90, 48), mat.floor); floor.rotation.x = -Math.PI / 2; floor.position.y = -2; floor.receiveShadow = true;
-  const grid = new GridHelper(180, 90, '#4a72b3', '#33588f'); grid.position.y = -1.99;
+  const grid = new GridHelper(180, 90, '#33588f', '#33588f'); grid.position.y = -1.99;
   scene.add(floor, grid);
 
   function box(w, h, d, m, x, y, z, r = .12, parent = scene) {
     const o = new Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1)), m);
     o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o;
   }
-  // 글자를 그린 상자 면
+  // 글자를 그린 상자 면. w·h 는 무늬 크기(상자 면의 가로세로 비에 맞춘다)
   const faces = new Map();
-  function face(text, bg, fg = '#fff', size = 130) {
-    const key = [text, bg, fg, size].join('|');
+  function face(text, bg, fg = '#fff', size = 130, fw = 256, fh = 256) {
+    const key = [text, bg, fg, size, fw, fh].join('|');
     if (faces.has(key)) return faces.get(key);
-    const c = document.createElement('canvas'); c.width = c.height = 256;
+    if (faces.size > 400) { for (const m of faces.values()) { m.map.dispose(); m.dispose(); } faces.clear(); } // 버린 무늬도 쓰이면 저절로 다시 올라간다
+    const c = document.createElement('canvas'); c.width = fw; c.height = fh;
     const g = c.getContext('2d');
-    g.fillStyle = bg; g.fillRect(0, 0, 256, 256);
-    g.fillStyle = fg; g.font = `800 ${size}px "Malgun Gothic","Apple SD Gothic Neo",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 136);
+    g.fillStyle = bg; g.fillRect(0, 0, fw, fh);
+    g.fillStyle = fg; g.font = `800 ${size}px "Malgun Gothic","Apple SD Gothic Neo",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, fw / 2, fh * .53, fw * .92);
     const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
     const m = new MeshStandardMaterial({ map: t, roughness: .5 }); faces.set(key, m); return m;
   }
   // 진짜 HTML 요소를 3D 물건에 붙인다(1 = 100px). 글자 선택·화면 낭독기·누르기가 그대로 된다.
-  function pin(el, x, y, z, parent = scene) {
+  // solid: 글을 고르고 스크롤하는 판이라 그 위에서는 돌리지 않는다. 원래 자리는 빈 표시로 남겨 unpin 때 되돌린다.
+  function pin(el, x, y, z, parent = scene, solid = false) {
     const o = new CSS3DObject(el); o.position.set(x, y, z); o.scale.setScalar(.01); parent.add(o);
-    el.addEventListener('pointerdown', stopDrag); return o;
+    if (el.parentNode) { o.userData.mark = document.createComment('3D'); el.replaceWith(o.userData.mark); }
+    layer.append(el); // 안 보이는 동안에도 문서 안에 있어야 다른 코드가 찾을 수 있다
+    el.addEventListener('pointerdown', solid ? stopAll : stopDrag); return o;
   }
+  const layer = css.domElement.firstElementChild.firstElementChild;
+  const stopAll = e => e.stopPropagation();
   const stopDrag = e => { if (e.target.closest('button')) e.stopPropagation(); }; // 돌리기가 누르기를 가로채지 않게
-  function unpin(o) { o.removeFromParent(); o.element.removeEventListener('pointerdown', stopDrag); o.element.removeAttribute('style'); o.element.removeAttribute('draggable'); }
+  function unpin(o) {
+    o.removeFromParent(); if (o.userData.mark) o.userData.mark.replaceWith(o.element); else o.element.remove();
+    o.element.removeEventListener('pointerdown', stopDrag); o.element.removeEventListener('pointerdown', stopAll); o.element.removeAttribute('style'); o.element.removeAttribute('draggable');
+  }
 
   // ---------- 카메라 ----------
   const ctl = new OrbitControls(cam, css.domElement);
   ctl.enablePan = false; ctl.enableZoom = false; ctl.enableDamping = !calm.matches; ctl.rotateSpeed = .5;
   css.domElement.style.touchAction = 'pan-y'; // 휴대폰에서는 위아래로 밀면 화면이 넘어가게
+  // 초점이 옮겨 갈 때 브라우저가 3D 판을 밀어 두지 못하게
+  for (const e of [host, css.domElement, css.domElement.firstElementChild, layer]) e.addEventListener('scroll', () => { e.scrollTop = e.scrollLeft = 0; });
   ctl.addEventListener('change', () => wake(3));
   const fit = (w, h) => Math.max(h, w / cam.aspect) / (2 * Math.tan(cam.fov * Math.PI / 360)); // 이 크기가 다 보이는 거리
   let flight = null;
-  // to: { p: 카메라 자리, t: 바라보는 곳 }. 도착하면 조금씩 돌려 볼 수 있다.
+  // to: { p: 카메라 자리, t: 바라보는 곳, turn: 좌우로, up: [위, 아래] 돌릴 수 있는 만큼 }. 도착하면 조금씩 돌려 볼 수 있다.
   function fly(to, ms, end) {
     if (flight) tweens.delete(flight);
     const p0 = cam.position.clone(), t0 = ctl.target.clone();
@@ -68,7 +79,8 @@ export function createWorld(host, { strict = true, onLost } = {}) {
     flight = tween(ms, k => { const e = ease(k); cam.position.lerpVectors(p0, to.p, e); ctl.target.lerpVectors(t0, to.t, e); cam.lookAt(ctl.target); }, () => {
       flight = null; ctl.enabled = true;
       const az = ctl.getAzimuthalAngle(), d = to.p.clone().sub(to.t), here = Math.atan2(d.x, d.z);
-      ctl.minAzimuthAngle = here - .7; ctl.maxAzimuthAngle = here + .7; ctl.minPolarAngle = .7; ctl.maxPolarAngle = 1.5;
+      const turn = to.turn ?? .7, up = to.up || [.7, 1.5];
+      ctl.minAzimuthAngle = here - turn; ctl.maxAzimuthAngle = here + turn; [ctl.minPolarAngle, ctl.maxPolarAngle] = up;
       if (az !== here) ctl.update();
       end?.();
     });
@@ -108,9 +120,9 @@ export function createWorld(host, { strict = true, onLost } = {}) {
   function show(on) { shown = on; if (on) { resize(); wake(6); } else if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function dispose() {
     gone = true; cancelAnimationFrame(raf); tweens.clear(); ctl.dispose();
-    scene.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) { m?.map?.dispose(); m?.dispose(); } });
+    scene.traverse(o => { o.geometry?.dispose?.(); for (const m of [o.material].flat()) { m?.map?.dispose(); m?.dispose(); } });
     for (const m of faces.values()) { m.map.dispose(); m.dispose(); }
     gl.dispose(); gl.forceContextLoss(); gl.domElement.remove(); css.domElement.remove();
   }
-  return { scene, cam, ctl, mat, box, face, pin, unpin, fit, fly, tween, wake, measure, resize, quality, show, dispose, dom: css.domElement, get flying() { return Boolean(flight); } };
+  return { host, scene, cam, ctl, mat, box, face, pin, unpin, fit, fly, tween, wake, measure, resize, quality, show, dispose, dom: css.domElement, get flying() { return Boolean(flight); } };
 }

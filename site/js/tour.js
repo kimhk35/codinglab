@@ -15,7 +15,7 @@ export const TUTORIAL = {
 const STEPS = [
   { at: () => $('guide'), h: '여기는 설명 칸이에요', p: '무엇을 배우는지, 무엇을 하면 되는지 적혀 있어요. 주황 줄이 이번에 할 일이에요.', do: '읽었으면 「다음」을 누르세요.' },
   { at: () => document.querySelector('.codewrap'), h: '코드를 고쳐 보세요', p: '검은 칸이 코드 편집기예요. 여기에 코드를 쓰고 고쳐요. 고친 코드는 저절로 저장돼요.', do: '첫 줄의 10을 20으로 바꿔 보세요.', wait: () => /^\s*a\s*=\s*20\s*$/m.test($('editor').value) },
-  { at: () => document.querySelector('.run-row'), h: '실행해 보세요', p: '「▶ 코드 실행」을 누르면 진짜 Python이 코드를 실행해요. Ctrl + Enter를 눌러도 돼요.', do: '「▶ 코드 실행」을 누르세요.', wait: s => s.ran },
+  { at: () => (document.body.classList.contains('work-3d') ? $('runBtn') : document.querySelector('.run-row')), h: '실행해 보세요', p: '「▶ 코드 실행」을 누르면 진짜 Python이 코드를 실행해요. Ctrl + Enter를 눌러도 돼요.', do: '「▶ 코드 실행」을 누르세요.', wait: s => s.ran },
   { at: () => document.querySelector('.console'), h: '결과가 여기 나와요', p: '과제와 같은 결과가 나오면 「완료」가 돼요. 다르면 기대한 출력과 내 출력을 줄마다 나란히 보여 주고, 오류가 나면 우리말로 풀어 줘요.', do: '30이 나왔는지 보고 「다음」을 누르세요.' },
   { at: () => $('stepBtn'), h: '한 줄씩 보기', p: '코드가 한 줄씩 어떻게 움직이는지, 변수 상자에 값이 어떻게 들어가는지 보여 줘요. 막혔을 때 가장 도움이 돼요.', do: '「한 줄씩 보기」를 눌러 보세요.', wait: () => !$('stepPanel').hidden },
   { at: () => document.querySelector('#guide .hints'), h: '막히면 힌트', p: '힌트는 방향 → 거의 답 → 정답 순서로, 필요한 만큼만 열어요. 위쪽 「학습 지도」에서 다른 단원으로 가고, 「? 사용법」으로 이 연습을 다시 볼 수 있어요.', do: '「힌트 보기」를 한 번 눌러 보세요.', wait: () => Boolean($('hintList')?.children.length) }
@@ -33,7 +33,7 @@ export function createTour({ enter, leave }) {
   function place(scroll) {
     const s = STEPS[state.t], el = s.at();
     if (!el) return;
-    if (scroll) el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    if (scroll) el.scrollIntoView({ block: document.body.classList.contains('work-3d') ? 'nearest' : 'center', behavior: 'instant' });
     const r = el.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = innerHeight;
     Object.assign(spot.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' });
     const cw = Math.min(340, vw - 20); coach.style.width = cw + 'px';
