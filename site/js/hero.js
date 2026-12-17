@@ -1,4 +1,5 @@
 // 대문: 저절로 움직이는 「한 줄씩 보기」 미리보기, 이어서 하기 카드, 과정 길 미리보기.
+import { createView3d } from './world/view3d.js';
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
 
@@ -42,7 +43,10 @@ function paintBoxes(k) {
     return box;
   }));
 }
+let view = null, shownStep = 0;
+const stepTo3d = scene => scene.showStep(STEPS[shownStep].v, shownStep ? STEPS[shownStep - 1].v : {});
 function paint(k) {
+  shownStep = k; if (view?.scene) stepTo3d(view.scene);
   paintCode(k); paintSay(k); paintBoxes(k);
   $('demoOut').textContent = STEPS[k].o || '';
   $('demoCount').textContent = `${k + 1} / ${STEPS.length}`;
@@ -54,7 +58,7 @@ function startDemo() {
   const next = () => { k = (k + 1) % STEPS.length; paint(k); };
   const schedule = () => {
     clearTimeout(timer);
-    if (reduce.matches || document.hidden || $('demo').dataset.paused === '1') return;
+    if (reduce.matches || document.hidden || document.body.classList.contains('view-work') || $('demo').dataset.paused === '1') return;
     timer = setTimeout(() => { next(); schedule(); }, k === STEPS.length - 1 ? 2600 : 1250);
   };
   $('demoNext').onclick = () => { next(); schedule(); };
@@ -66,6 +70,7 @@ function startDemo() {
   document.addEventListener('visibilitychange', schedule);
   reduce.addEventListener?.('change', schedule);
   paint(0); schedule();
+  return schedule;
 }
 
 // ---------- 시작 단추 · 진도 막대 ----------
@@ -74,13 +79,18 @@ const unitLabel = (course, unitId) => {
   return unitId === 'p' ? (u.title.includes('프로젝트') ? u.title : `프로젝트 ${u.title}`) : `${i + 1}단원 ${u.title}`;
 };
 
-export function mountHero({ course, progress, lang, onPick, onTour }) {
-  startDemo();
+export function mountHero({ course, progress, lang, onPick: pickNow, onTour }) {
+  const schedule = startDemo();
+  const onPick = i => (view ? view.enter(() => pickNow(i)) : pickNow(i)); // 3D면 모니터 속으로 들어가며 연다
   const firstOf = unitId => course.lessons.findIndex(l => l.unit === unitId);
   const lead = () => { $('heroLead').textContent = course.heroLead || `설치 없이 진짜 ${course.name}${course.josa || '을'} 실행하며 배우는 실습실이에요. ${course.units.length - 1}단원과 프로젝트, ${course.lessons.length}개 실습을 차례로 풀어요.`; };
   lead();
 
+  const doneIn = u => { const ls = course.lessons.filter(l => l.unit === u.id); return { done: ls.filter(l => progress.isDone(lang, l.id)).length, total: ls.length }; };
+  const unitsTo3d = scene => scene.setUnits(course.units.map(u => { const n = doneIn(u); return { ...n, last: u.id === 'p', label: `${unitLabel(course, u.id)} · ${n.done} / ${n.total}` }; }));
+
   function refresh() {
+    if (view?.scene) unitsTo3d(view.scene);
     const done = course.lessons.filter(l => progress.isDone(lang, l.id)).length;
     const lastId = progress.getLast(lang), li = Math.max(0, course.lessons.findIndex(l => l.id === lastId));
     const start = $('startBtn');
@@ -95,11 +105,11 @@ export function mountHero({ course, progress, lang, onPick, onTour }) {
     $('restartLink').hidden = !done;
     $('homeCount').textContent = `${course.lessons.length}개 중 ${done}개 완료`;
     $('homeSegs').replaceChildren(...course.units.map(u => {
-      const ls = course.lessons.filter(l => l.unit === u.id), n = ls.filter(l => progress.isDone(lang, l.id)).length;
-      const b = node('button', 'seg' + (n === ls.length ? ' done' : ''));
-      b.type = 'button'; b.style.setProperty('--p', Math.round(n / ls.length * 100) + '%');
-      b.setAttribute('aria-label', `${unitLabel(course, u.id)}, ${ls.length}개 중 ${n}개 완료`);
-      b.title = `${unitLabel(course, u.id)} · ${n} / ${ls.length}`;
+      const { done: n, total } = doneIn(u);
+      const b = node('button', 'seg' + (n === total ? ' done' : ''));
+      b.type = 'button'; b.style.setProperty('--p', Math.round(n / total * 100) + '%');
+      b.setAttribute('aria-label', `${unitLabel(course, u.id)}, ${total}개 중 ${n}개 완료`);
+      b.title = `${unitLabel(course, u.id)} · ${n} / ${total}`;
       b.onclick = () => onPick(firstOf(u.id));
       return b;
     }));
@@ -107,6 +117,10 @@ export function mountHero({ course, progress, lang, onPick, onTour }) {
   $('restartLink').onclick = () => onPick(0);
   $('tourLink').onclick = () => onTour();
   refresh();
+  view = createView3d({
+    host: $('stage3d'), demo: $('demo'), next: $('demoNext'), select: $('mode3d'), frontBtn: $('frontBtn'),
+    onUnit: i => onPick(firstOf(course.units[i].id)), paint(scene) { stepTo3d(scene); unitsTo3d(scene); }
+  });
   // 위쪽 메뉴에서 언어를 바꾸면 소개 문장·시작 단추·진도 막대가 그 언어를 따라간다
-  return { refresh, setCourse(c, l) { course = c; lang = l; lead(); refresh(); } };
+  return { refresh, show(on) { view.show(on); schedule(); }, setCourse(c, l) { course = c; lang = l; lead(); refresh(); } };
 }

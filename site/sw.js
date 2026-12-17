@@ -22,6 +22,7 @@ const SHELL = [
   'js/grade.js',
   'js/hero.js',
   'js/lesson.js',
+  'js/lib/three-kit.js',
   'js/offline.js',
   'js/offline-list.js',
   'js/progress.js',
@@ -33,7 +34,11 @@ const SHELL = [
   'js/runtime/r.js',
   'js/stepper.js',
   'js/tour.js',
-  'js/viz.js'
+  'js/viz.js',
+  'js/world/home3d.js',
+  'js/world/quality.js',
+  'js/world/view3d.js',
+  'js/world/world.js'
 ];
 
 self.addEventListener('install', e => {

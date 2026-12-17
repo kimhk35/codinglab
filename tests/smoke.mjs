@@ -26,6 +26,8 @@ const WORK = () => base.replace(/#.*$/, '') + '#work';
 async function open(opts = {}) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, acceptDownloads: true });
   if (!opts.tour) await seenTour(ctx);
+  // 3D는 open3d 시험에서 따로 본다. 여기서는 3D를 끈 화면(느린 기기가 보는 화면)
+  await ctx.addInitScript(() => { try { localStorage.setItem('coding-lab-3d', 'off'); } catch { /* 무시 */ } });
   const page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', e => page.errors.push(String(e)));
@@ -50,6 +52,82 @@ check('첫 화면: 오류 없음·움직이는 미리보기·언어 메뉴 4개 
   assert(cards[3].t === 'MATLAB' && !cards[3].dis, 'MATLAB 이 활성이 아님');
   assert(page.errors.length === 0, '콘솔 오류: ' + page.errors.join(' | '));
   await page.context().close();
+});
+
+// ---------- 고도화 5 조각 1: 첫 화면 3D ----------
+// 시험용 브라우저에는 그래픽 장치가 없으니 흉내로 그리게 하고, 사용자가 「선명하게」를 고른 상태로 연다
+async function open3d(opts = {}) {
+  const b = await chromium.launch({ executablePath: exe, args: opts.args || ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const ctx = await b.newContext({ viewport: opts.size || { width: 1000, height: 700 }, deviceScaleFactor: opts.scale || 1, reducedMotion: opts.calm ? 'reduce' : 'no-preference' });
+  await seenTour(ctx);
+  await ctx.addInitScript(p => { if (!localStorage.getItem('coding-lab-3d')) localStorage.setItem('coding-lab-3d', p); }, opts.mode || 'full');
+  const page = await ctx.newPage(); page.errors = []; page.done = () => b.close();
+  page.on('pageerror', e => page.errors.push(String(e)));
+  await page.goto(base);
+  return page;
+}
+const on3d = page => page.waitForFunction(() => document.body.classList.contains('has-3d') && document.querySelector('#stage3d canvas'), null, { timeout: 30000 });
+check('3D: 미리보기가 모니터에 붙고, 자판을 누르면 다음 줄로, 끄면 원래 자리로', async () => {
+  const page = await open3d({ calm: true }); await on3d(page);
+  assert(await page.evaluate(() => Boolean(document.querySelector('#stage3d #demo') && document.querySelector('#stage3d #demoNext'))), '모니터에 붙지 않음');
+  const n1 = await page.textContent('#demoCount'); await page.click('#demoNext', { timeout: 15000 });
+  assert(n1 !== await page.textContent('#demoCount'), '자판을 눌러도 그대로');
+  await page.selectOption('#mode3d', 'off');
+  const back = await page.evaluate(() => ({ on: document.body.classList.contains('has-3d'), cv: document.querySelectorAll('#stage3d canvas').length, home: document.querySelector('#demo').parentNode.id, foot: Boolean(document.querySelector('#demo .demo-foot #demoNext')), st: document.querySelector('#demo').getAttribute('style') }));
+  assert(!back.on && back.cv === 0 && back.home === 'home' && back.foot && !back.st, '원래대로 돌아오지 않음: ' + JSON.stringify(back));
+  await page.reload(); await page.waitForTimeout(800);
+  assert(!await page.evaluate(() => document.body.classList.contains('has-3d')), '끄기를 기억하지 않음');
+  await page.selectOption('#mode3d', 'lite'); await on3d(page);
+  assert(await page.evaluate(() => document.body.dataset.mode3d) === 'lite', '가볍게가 켜지지 않음');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.done();
+});
+check('3D: 시작을 누르면 모니터로 들어가 실습이 열리고, 돌아오면 다시 첫 화면', async () => {
+  const page = await open3d({ mode: 'lite' }); await on3d(page);
+  await page.click('#startBtn', { timeout: 15000 });
+  await page.waitForFunction(() => document.body.classList.contains('view-work'), null, { timeout: 20000 });
+  assert(page.url().endsWith('#work'), '주소: ' + page.url());
+  await page.click('#homeLink');
+  assert(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth), '3D 첫 화면이 한 화면에 안 들어감');
+  await page.waitForFunction(() => document.body.classList.contains('view-home'));
+  assert(await page.isVisible('#stage3d canvas'), '돌아왔을 때 3D가 없음');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.done();
+});
+check('3D: 진도 기둥은 이름이 뜬 그 단원을 엶', async () => {
+  const page = await open3d({ mode: 'lite', calm: true }); await on3d(page);
+  const r = await page.evaluate(() => { const b = document.getElementById('stage3d').getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; });
+  const seen = new Set();
+  for (let y = r[1] + r[3] * .6; y < r[1] + r[3] && seen.size < 12; y += 10) for (let x = r[0] + r[2] * .5; x < r[0] + r[2]; x += 14) {
+    await page.evaluate(([x, y]) => document.querySelector('#stage3d .css3d').dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, bubbles: true })), [x, y]);
+    const t = await page.getAttribute('#stage3d', 'title'); if (!t || seen.has(t)) continue;
+    seen.add(t);
+    if (!/^(1|5|11)단원|^프로젝트/.test(t)) continue;
+    await page.mouse.click(x, y); await page.waitForFunction(() => document.body.classList.contains('view-work'), null, { timeout: 15000 });
+    const id = await page.getAttribute('#guide', 'data-lesson'); await page.click('#homeLink'); await page.waitForTimeout(300);
+    const want = t.startsWith('프로젝트') ? 'py-p' : 'py-u' + parseInt(t) + '-';
+    assert(id.startsWith(want), t + ' 을 눌렀는데 ' + id);
+  }
+  assert(seen.size === 12, '이름이 뜬 기둥 수: ' + seen.size);
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.done();
+});
+check('3D: 들어가는 도중에 3D가 꺼져도 실습이 열림', async () => {
+  const page = await open3d({ mode: 'lite' }); await on3d(page);
+  await page.evaluate(() => { document.getElementById('startBtn').click(); const s = document.getElementById('mode3d'); s.value = 'off'; s.dispatchEvent(new Event('change')); });
+  await page.waitForFunction(() => document.body.classList.contains('view-work'), null, { timeout: 3000 });
+  await page.done();
+});
+check('3D: 3D를 켤 수 없는 기기는 원래 첫 화면', async () => {
+  const page = await open3d({ mode: 'auto', args: ['--disable-gpu', '--disable-software-rasterizer', '--disable-3d-apis'] }); await page.waitForTimeout(2500);
+  assert(!await page.evaluate(() => document.body.classList.contains('has-3d') || document.querySelector('#stage3d canvas')), '3D가 켜짐');
+  assert(await page.isVisible('#demo') && await page.isVisible('#demoBoxes'), '원래 미리보기가 안 보임');
+  await page.done();
+});
+check('3D: 느린 기기는 자동으로 화질을 낮추거나 끔', async () => {
+  const page = await open3d({ mode: 'auto', size: { width: 1920, height: 1080 }, scale: 1.75 });
+  await page.waitForFunction(() => document.body.dataset.fps && document.body.dataset.mode3d !== 'full', null, { timeout: 25000 });
+  await page.done();
 });
 
 // ---------- Task 3: Python 실행기 ----------
@@ -812,6 +890,7 @@ check('오프라인: 한 번 열고 실행하면 인터넷이 끊겨도 열리�
   assert(/오프라인에서도 열림/.test(await page.textContent('#netBadge')) && await page.isVisible('#netBadge'), '저장됨 표시 없음');
   // 한 번 실행한 실행기는 저장소에 들어가야 한다(첫 방문엔 일꾼이 서비스 워커보다 먼저 떠도)
   await page.waitForFunction(async () => (await (await caches.open('coding-lab-runtime-v1')).keys()).length >= 5, null, { timeout: 30000, polling: 500 });
+  await page.waitForTimeout(4000); // 이름이 먼저 보이고 내용(12MB)은 뒤이어 저장된다. 다 저장되기 전에 끊으면 원래 안 된다
   await page.context().setOffline(true);
   await page.reload({ waitUntil: 'load' }); await ready(page);
   r = await runCode(page, 'print(6 * 7)');

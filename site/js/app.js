@@ -45,6 +45,7 @@ function setView() {
   const work = location.hash === '#work';
   document.body.classList.toggle('view-work', work);
   document.body.classList.toggle('view-home', !work);
+  hero?.show(!work); // 실습하는 동안 첫 화면의 3D는 쉰다
   if (work && tour && !course.lessons.some(l => progress.isDone(lang, l.id))) tour.ask();
 }
 function goWork() { if (location.hash !== '#work') history.pushState(null, '', '#work'); setView(); scrollTo(0, 0); }

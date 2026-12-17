@@ -379,3 +379,70 @@ nav .help-btn{align-self:center;display:block;border:1px solid #f0c48f;backgroun
 .route-track.many h4{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
 .route-track.many .dots{gap:2px;flex-wrap:nowrap}
 .route-track.many .dots span{width:6px;height:6px;border-radius:2px}
+
+/* ---------- 입체 단추: 위쪽 메뉴와 첫 화면 단추는 눌리는 자판 ---------- */
+nav{align-items:center;gap:12px}
+nav>button,nav .home-link,nav .help-btn,.lang-pick select{display:block;border:0;border-radius:9px;background:linear-gradient(#fff,#e6edf3);color:#172f50;font-size:14px;font-weight:700;line-height:1.5;padding:4px 13px;box-shadow:0 4px 0 #9db0c1,0 7px 12px #142e5926;transition:transform .09s,box-shadow .09s}
+.lang-pick{padding:0}
+nav .help-btn{background:linear-gradient(#fff1dd,#ffd9a8);color:#6b3f0c;box-shadow:0 4px 0 #d09a59,0 7px 12px #142e5926}
+nav>button:hover,nav .home-link:hover{transform:translateY(-1px);box-shadow:0 5px 0 #9db0c1,0 9px 14px #142e5926}
+nav .help-btn:hover{box-shadow:0 5px 0 #d09a59,0 9px 14px #142e5926}
+nav>button:active,nav .home-link:active{transform:translateY(3px);box-shadow:0 1px 0 #9db0c1}
+nav .help-btn:active{box-shadow:0 1px 0 #d09a59}
+.view-home .home-link{display:none}
+#home .hero-btn{background:linear-gradient(#ffd09b,#ffb45f);box-shadow:0 6px 0 #b86d1c,0 14px 22px #0005;transition:transform .09s,box-shadow .09s}
+#home .hero-btn:hover{transform:translateY(-2px);box-shadow:0 8px 0 #b86d1c,0 18px 24px #0005}
+#home .hero-btn:active{transform:translateY(5px);box-shadow:0 1px 0 #b86d1c}
+#home .segs{gap:5px}
+#home .seg{height:16px;border-radius:4px;background:linear-gradient(90deg,#ffc07c var(--p),#5c7fae var(--p));box-shadow:0 4px 0 #0b1f40,inset 0 2px 0 #ffffff40}
+#home .seg.done{background:#62c596}
+#home .seg:hover{transform:translateY(-2px);box-shadow:0 6px 0 #0b1f40,inset 0 2px 0 #ffffff40;outline:0}
+#home .seg:focus-visible{outline:3px solid #ffcf8f}
+@media(max-width:720px){nav{gap:7px}nav>button,nav .home-link,nav .help-btn,.lang-pick select{font-size:13px;padding:3px 8px}}
+@media(max-width:480px){nav{gap:5px}nav>button,nav .home-link,nav .help-btn,.lang-pick select{font-size:12.5px;padding:3px 6px}}
+
+/* ---------- 첫 화면 3D ---------- */
+#stage3d{display:none}
+.view-tools{grid-column:1/-1;display:flex;gap:14px;align-items:center;justify-content:flex-end;font-size:14px;color:#cfe0f2}
+.view-tools select,.view-tools button{font:inherit;font-weight:700;color:#172f50;border:0;border-radius:8px;background:linear-gradient(#fff,#e6edf3);padding:3px 10px;box-shadow:0 4px 0 #8fa5b8}
+.view-tools button:active{transform:translateY(3px);box-shadow:0 1px 0 #8fa5b8}
+body:not(.has-3d) #frontBtn{display:none}
+.has-3d.view-home main{width:100%;min-height:0;display:block}
+.has-3d .hero{position:relative;display:block;margin:0;padding:0;border-radius:0;overflow:hidden;background:#1a3868;height:calc(100dvh - 73px - 62px);min-height:560px}
+.has-3d #stage3d{display:block;position:absolute;inset:0}
+#stage3d canvas,#stage3d .css3d{position:absolute!important;inset:0;display:block}
+#stage3d .css3d{cursor:grab}#stage3d .css3d:active{cursor:grabbing}
+.has-3d .hero::before{content:'';position:absolute;z-index:1;inset:0 50% 0 0;background:linear-gradient(90deg,#142e5cf2 50%,#142e5c00);pointer-events:none}
+.has-3d .hero-copy{position:absolute;z-index:2;left:max(28px,calc(50vw - 596px));top:50%;transform:translateY(-52%);width:min(38vw,470px);pointer-events:none}
+.has-3d .hero-copy button{pointer-events:auto}
+.has-3d .hero h1{font-size:clamp(30px,3.3vw,48px);text-shadow:0 3px 14px #0a1a35aa}
+.has-3d .hero .lead{color:#dce8f7}
+.has-3d .view-tools{position:absolute;z-index:2;right:24px;bottom:16px}
+/* 모니터에 붙은 미리보기: 크기는 3D 공간의 화면 크기(1 = 100px) */
+#stage3d .demo{width:880px;height:490px;margin:0;padding:22px 28px;border-radius:8px;background:#122130;box-shadow:none;display:flex;flex-direction:column}
+#stage3d .demo-top{font-size:20px}
+#stage3d .demo-code{font-size:28px;line-height:1.72}
+#stage3d .dl{grid-template-columns:44px 1fr auto;padding:0 14px}
+#stage3d .dl.now{background:#54421f;box-shadow:inset 7px 0 #ffb45f}
+#stage3d .dc{font-size:19px;padding:0 9px}
+#stage3d .demo-say{font-size:26px;margin:16px 0 12px;padding:10px 18px}
+#stage3d .demo-boxes{display:none}
+#stage3d .demo-foot{font-size:25px;margin-top:auto}
+#stage3d .demo-foot b{font-size:30px;margin-left:8px;color:#8fe0b4}
+#stage3d #demoNext{width:225px;height:125px;padding:0;background:none;border:0;color:#2b1c08;font-size:32px;font-weight:800}
+.tag3d{font:800 30px 'IBM Plex Mono',Consolas,monospace;color:#fff;background:#122a52;border-radius:9px;padding:0 14px;display:none}
+.has-3d .tag3d{display:block}
+@media(max-width:900px){
+.has-3d .hero{height:auto;min-height:0;padding:0 20px 24px}
+.has-3d .hero::before{display:none}
+.has-3d #stage3d{position:relative;height:44vh;min-height:290px;margin:0 -20px}
+.has-3d .hero-copy{position:static;transform:none;width:auto;margin-top:18px}
+.has-3d .view-tools{position:static;margin-top:20px;justify-content:flex-start}
+}
+.has-3d.view-home header{background:linear-gradient(#1b3a6e,#122a52);border-bottom:0;box-shadow:0 5px 0 #0b1f40,0 10px 18px #0005;position:relative;z-index:3}
+.has-3d.view-home .brand{color:#fff}.has-3d.view-home .brand-icon{background:#ffb45f;color:#1f3042;box-shadow:0 4px 0 #b86d1c}
+.has-3d.view-home nav>button,.has-3d.view-home .lang-pick select{box-shadow:0 4px 0 #8fa5b8}
+.has-3d.view-home footer{background:#122a52;color:#cfe0f2;border-color:#0b1f40}.has-3d.view-home footer *{color:inherit}
+nav>button,.net-badge{white-space:nowrap}
+@media(max-width:480px){#brandLink{font-size:0;gap:0}}
+.has-3d .view-tools{background:#122a52d9;border-radius:12px;padding:8px 12px 11px}

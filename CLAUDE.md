@@ -14,3 +14,7 @@
   (npm picoc-js 1.0.12 bundle.js를 고친 사본, PATCH.txt). 새 js·css 파일은 `site/sw.js` SHELL 목록에도 넣어야 함(시험이 검사).
 - C(picoc) 함정: 출력은 바이트 단위로 받고 끝에 표시 프로그램을 한 번 더 돌려 남은 출력을 밀어냄(c-worker.js),
   변수 길이 배열 못 씀, 없는 배열 칸은 오류 없이 엉뚱한 값. R은 200000을 2e+05로 찍으니 실습에서 피함.
+- 첫 화면 3D(고도화 5, 가지 `plan6-3d`): `js/world/`(world=바탕, home3d=책상 장면, view3d=켜고 끄기·속도 재기, quality=규칙), 엔진은
+  `js/lib/three-kit.js`(손으로 고치지 않음 — `tools/three-kit.entry.js`에 이름을 더하고 `npm run build:three`).
+  고른 값 = localStorage `coding-lab-3d`(auto·full·lite·off). 3D를 끈 화면이 느린 기기용 화면이므로 둘 다 확인한다.
+  smoke의 `open()`은 3D 끔, `open3d()`는 3D 켬. 사진은 `tools/shot-3d.mjs`·`tools/shot-3d-progress.mjs`.

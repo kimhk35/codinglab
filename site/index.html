@@ -13,6 +13,7 @@
 <nav aria-label="주 메뉴"><a href="./" id="homeLink" class="home-link">← 첫 화면</a><label class="lang-pick"><span class="sr">배울 언어</span><select id="langSel"></select></label><button id="mapBtn">학습 지도</button><button id="checkBtn">확인 화면</button><button id="helpBtn" class="help-btn">? 사용법</button></nav><span id="netBadge" class="net-badge" role="status" hidden></span></div></header>
 <main id="top">
 <section class="hero" id="home">
+<div id="stage3d"></div>
 <div class="hero-copy">
 <h1>코드가 한 줄씩<br>움직이는 걸 보며 배워요</h1>
 <p class="lead" id="heroLead">설치 없이 진짜 Python을 실행하며 배우는 실습실이에요. 6단원과 프로젝트를 차례로 풀어요.</p>
@@ -27,6 +28,7 @@
 <div id="demoBoxes" class="demo-boxes" aria-hidden="true"></div>
 <div class="demo-foot"><span>실행 결과 <b id="demoOut"></b></span><button id="demoNext" type="button">다음 줄 ▶</button></div>
 </figure>
+<div class="view-tools"><button id="frontBtn" type="button">정면으로</button><label>3D 화면 <select id="mode3d"></select></label></div>
 </section>
 <section id="work"><div id="route" class="route" aria-label="과정 길"></div>
 <div class="bench">
