@@ -1,5 +1,6 @@
 // C 일꾼(picoc): 화면과 따로 C 코드를 실행한다. 실행할 때마다 새 picoc 을 만들어 메모리가 섞이지 않게 한다.
 import { picoc } from '../../vendor/picoc/picoc.mjs';
+import { traceC } from './c-trace.js';
 
 const MAX_LINES = 5000;
 
@@ -34,9 +35,9 @@ function runOnce(code, stdin) {
 
 postMessage({ type: 'ready' });
 
-onmessage = async ({ data }) => {
-  if (data.type !== 'run') return;
-  const { lines, endsNl, cut, crash } = await runOnce(data.code, data.stdin);
+// picoc 결과를 { ok, stdout, error } 로
+async function runPicoc(code, stdin) {
+  const { lines, endsNl, cut, crash } = await runOnce(code, stdin);
   // picoc 오류: 끝 세 줄이 "코드 줄 / ^ 표시 / file.c:줄:칸 메시지"
   let error = null, out = lines, tail = endsNl;
   const at = lines.findIndex(l => /^file\.c:\d+:\d+ /.test(l));
@@ -45,5 +46,18 @@ onmessage = async ({ data }) => {
   else if (lines[lines.length - 1] === 'main() is not defined') { error = lines.pop(); out = lines; tail = true; }
   let stdout = out.length ? out.join('\n') + (tail ? '\n' : '') : '';
   if (cut) stdout += '… (출력이 너무 많아 앞의 ' + MAX_LINES + '줄만 보여 줘요)\n';
-  postMessage({ type: 'done', ok: !error, stdout, error });
+  return { ok: !error, stdout, error };
+}
+
+onmessage = async ({ data }) => {
+  if (data.type === 'run') { postMessage({ type: 'done', ...(await runPicoc(data.code, data.stdin)) }); return; }
+  if (data.type !== 'trace') return;
+  // 한 줄씩 보기는 c-trace.js 가 맡는다. 그것이 못 읽은 코드는 picoc 으로 진짜 문법 오류인지 확인한다.
+  const t = traceC(data.code, data.stdin, { limit: 1000 });
+  if (t.syntax) {
+    const p = await runPicoc(data.code, data.stdin);
+    t.error = p.error && /^file\.c:\d+:\d+ |main\(\) is not defined/m.test(p.error) && !/RuntimeError/.test(p.error) ? p.error
+      : 'CL_UNSUPPORTED: ' + t.error.replace(/^file\.c:(\d+):\d+ (.*)$/, '$1번째 줄의 쓰는 법');
+  }
+  postMessage({ type: 'done', ok: t.ok, stdout: t.stdout, error: t.error, steps: t.steps, meta: t.meta, truncated: t.truncated });
 };

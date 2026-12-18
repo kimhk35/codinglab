@@ -10,8 +10,10 @@ function changes(prev, step) {
   const scope = step.locals || step.globals, before = prev ? (prev.func === step.func ? (prev.locals || prev.globals) : (step.locals ? {} : prev.globals)) : {};
   const out = [];
   for (const [k, val] of Object.entries(scope)) {
-    if (!(k in before)) out.push({ k, v: val.v, t: val.t, born: true });
-    else if (before[k].v !== val.v || before[k].n !== val.n) out.push({ k, v: val.v, t: val.t, born: false, grew: (val.t === '리스트' || val.items != null) && before[k].n != null && val.n > before[k].n });
+    if (!(k in before)) out.push({ k, v: val.v, t: val.t, n: val.n, keys: val.keys, born: true });
+    else if (before[k].v !== val.v || before[k].n !== val.n) out.push({ k, v: val.v, t: val.t, born: false, grew: (val.t === '리스트' || val.items != null) && before[k].n != null && val.n > before[k].n,
+      // C 배열: 칸 하나만 바뀌었으면 그 칸 번호
+      cell: (val.t === '배열' || val.t === '구조체') && before[k].items && val.items ? val.items.findIndex((x, i) => x !== before[k].items[i]) : -1, items: val.items, keys: val.keys });
   }
   return out;
 }
@@ -29,7 +31,10 @@ export function describeStep(prev, step, lineText) {
   // R: 이름 <- function(…) {
   const rf = t.match(/^([\w.]+)\s*(?:<-|=)\s*function\b/);
   if (rf) return `함수 ${b(rf[1])}를 만들어요. 아직 실행하지는 않아요.`;
-  const parts = ch.map(c => c.t === '함수' ? `함수 ${b(c.k)}를 만들었어요` : c.grew ? `${b(c.k)} 끝에 칸이 붙었어요` : c.born ? `${b(c.k)} 상자를 만들고 ${esc(c.v)}${eul(c.v)} 넣어요` : `${b(c.k)}에 ${esc(c.v)}${eul(c.v)} 넣어요`);
+  const parts = ch.map(c => c.t === '함수' ? `함수 ${b(c.k)}를 만들었어요` : c.born && c.t === '값 없음' ? `${b(c.k)} 상자를 만들어요. 아직 값을 넣지 않았어요`
+    : c.born && c.t === '배열' ? `${b(c.k)} 배열(칸 ${c.n}개)을 만들어요`
+    : c.born && c.t === '구조체' ? `${b(c.k)} 구조체 상자(칸: ${esc(c.keys.join(', '))})를 만들어요`
+    : c.cell >= 0 && !c.born ? `${b(c.keys ? c.k + '.' + c.keys[c.cell] : c.k + '[' + c.cell + ']')}에 ${esc(c.items[c.cell])}${eul(c.items[c.cell])} 넣어요` : c.grew ? `${b(c.k)} 끝에 칸이 붙었어요` : c.born ? `${b(c.k)} 상자를 만들고 ${esc(c.v)}${eul(c.v)} 넣어요` : `${b(c.k)}에 ${esc(c.v)}${eul(c.v)} 넣어요`);
   const sentence = parts.length ? parts.join(', ') + '.' : '';
   const tail = /^(if|elif)\b/.test(t) ? '조건을 확인해요.' : /^\}?\s*else\b(?!\s*if)/.test(t) ? '조건이 맞지 않아 else 쪽으로 가요.'
     : /^\}?\s*else\s+if\b/.test(t) ? '조건을 확인해요.'

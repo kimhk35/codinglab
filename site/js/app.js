@@ -220,7 +220,6 @@ function exitStep() {
 }
 async function onStep() {
   if (running) return;
-  if (activeLang() === 'c') { $('feedback').textContent = 'C의 한 줄씩 보기는 준비 중이에요. 지금은 ▶ 코드 실행으로 결과를 확인해 주세요.'; return; }
   if (!checkBlanks(editor.value)) { exitStep(); $('runState').textContent = '빈칸 남음'; $('feedback').textContent = '빈칸(___)을 먼저 채워 주세요.'; return; }
   running = true; $('stopBtn').disabled = false; $('runBtn').disabled = true; $('stepBtn').disabled = true;
   $('stepBtn').textContent = '기록하는 중…';

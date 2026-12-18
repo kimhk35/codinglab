@@ -1142,11 +1142,27 @@ check('C: 언어를 바꾸면 C 과정·scanf 입력·줄바꿈 없는 출력·�
   assert(page.errors.length === 0, '콘솔 오류: ' + page.errors.join(' | '));
   await page.context().close();
 });
-check('C: 한 줄씩 보기는 준비 중 안내, 무한 반복 중지 뒤 다시 실행', async () => {
+check('C: 한 줄씩 보기(상자·조건 풀이·함수 카드·배열 칸), 무한 반복 중지 뒤 다시 실행', async () => {
   const page = await open(); await ready(page); await toLang(page, 'c');
-  await page.click('#stepBtn');
-  assert((await page.textContent('#feedback')).includes('준비 중'), '준비 중 안내: ' + await page.textContent('#feedback'));
-  assert(await page.isHidden('#stepPanel'), '한 줄씩 보기 판이 열림');
+  await startStep(page, '#include <stdio.h>\n\nint twice(int x) {\n  return x * 2;\n}\n\nint main() {\n  int a[3] = {1, 2, 3};\n  int total = 0;\n  int i;\n  for (i = 0; i < 3; i++) {\n    total = total + twice(a[i]);\n  }\n  printf("%d\\n", total);\n  return 0;\n}');
+  for (let i = 0; i < 4; i++) await page.click('#stepNext');
+  assert(await page.getAttribute('#lineMark', 'data-line') === '11', '지금 줄: ' + await page.getAttribute('#lineMark', 'data-line'));
+  assert((await page.textContent('#condEval')).includes('0 < 3'), '조건 풀이: ' + await page.textContent('#condEval'));
+  const cells = await page.$$eval('#varBoxes .box[data-name="a"] .cell .ci', c => c.map(x => x.textContent).join(' '));
+  assert(cells === '[0] [1] [2]', '배열 칸 번호(C에는 [-1]이 없음): ' + cells);
+  await page.click('#stepNext');
+  assert(await page.$$eval('#varBoxes .frame', f => f.length) === 2, '함수 카드가 쌓이지 않음');
+  assert((await page.textContent('#stepSay')).includes('twice'), '말풍선: ' + await page.textContent('#stepSay'));
+  await page.$eval('#stepSlider', e => { e.value = e.max; e.dispatchEvent(new Event('input')); });
+  assert((await page.textContent('#stepOut')).trim() === '12', '끝 출력: ' + await page.textContent('#stepOut'));
+  assert((await page.textContent('#varBoxes .box[data-name="total"] .val')) === '12', 'total 상자');
+  await page.click('#stepExit');
+  await startStep(page, '#include <stdlib.h>\nint main() {\n  int *p = malloc(4);\n  return 0;\n}');
+  assert((await page.textContent('#errBox')).includes('한 줄씩 보기로는 볼 수 없는'), '모르는 문법 안내: ' + await page.textContent('#errBox'));
+  await page.click('#stepExit');
+  await startStep(page, '#include <stdio.h>\nint main() {\n  int x = 1\n  return 0;\n}');
+  assert((await page.textContent('#errBox')).includes('세미콜론'), '문법 오류는 picoc 풀이: ' + await page.textContent('#errBox'));
+  await page.click('#stepExit');
   await page.fill('#editor', '#include <stdio.h>\n\nint main() {\n  int i = 0;\n  while (1) {\n    i++;\n  }\n  return 0;\n}');
   await page.click('#runBtn');
   await page.waitForTimeout(1200);

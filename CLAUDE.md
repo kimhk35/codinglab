@@ -23,6 +23,9 @@
   함정: 3D에 붙인 판 안에 스크롤이 생기면 크롬이 다른 판을 그리지 않는다 → `opacity:.999`를 지우지 말 것. 사진은 `tools/shot-work3d.mjs`.
 - 학습 지도·확인 화면 3D(조각 3): `js/world/rooms.js`. 방은 창(dialog)의 내용을 빌려 쓰고 닫을 때 돌려놓는다. 좁거나 3D가 꺼지면 원래 창으로 이어진다.
   사진은 `tools/shot-rooms.mjs`(3D를 끈 화면도 함께 찍음).
+- C 한 줄씩 보기(조각 4): `js/runtime/c-trace.js` = 한 줄씩 보기 전용 작은 C 해석기(보통 실행은 그대로 picoc). 기록 모양은 Python과 같고
+  meta.lang='c'. 못 읽은 코드는 일꾼이 picoc으로 진짜 문법 오류인지 확인한다. 시험 `tests/c-trace.test.mjs`가 C 실습 100개 정답을 모두 돌려 본다.
+  구조체는 칸마다 이름표(keys)를 단 상자. 사진은 `tools/shot-c-step.mjs`.
 - 책 『처음 만나는 파이썬』: 원고 `book/src/*.md`, 만들기 `node book/build.mjs <바탕화면/Codingbook>` → `site/book/`(HTML·PDF·DOCX)와 그 폴더.
   코드는 만들 때 진짜 Python으로 돌려 결과를 붙인다(틀리면 멈춤). PDF 마무리는 PyMuPDF, 워드 쪽 번호는 Word가 채운다.
   2026-12-18 운영 공개(/book/, 첫 화면·메뉴 단추 NEW). 3D(plan6-3d)는 공개 허락 전이라, 운영에 급히 고칠 일은 main을 따로 꺼내(git worktree) 얹어 배포한다.

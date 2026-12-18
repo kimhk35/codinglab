@@ -80,13 +80,13 @@ function boxGroup(title, scope, prevScope, func, upto, pointer = true) {
       val.items.forEach((it, i) => {
         const c = node('div', 'cell' + (i >= before ? ' new' : '') + (at && at.i === i ? ' cur' : ''));
         const base = meta.base ?? 0;
-        c.append(node('div', 'ptr', at && at.i === i ? '▼ ' + at.name : ''), node('div', 'cv', it), node('div', 'ci', `[${i + base}]` + (base === 0 && i === val.n - 1 ? ' [-1]' : '')));
+        c.append(node('div', 'ptr', at && at.i === i ? '▼ ' + at.name : ''), node('div', 'cv', it), node('div', 'ci', val.keys ? val.keys[i] : `[${i + base}]` + (base === 0 && val.t === '리스트' && i === val.n - 1 ? ' [-1]' : '')));
         row2.append(c);
       });
       if (val.n > val.items.length) row2.append(node('div', 'more', `… ${val.n - val.items.length}칸 더`));
       if (!val.n) row2.append(node('div', 'cell empty-list', val.t === '벡터' ? '빈 벡터' : '빈 리스트'));
       box.append(tag, row2);
-    } else box.append(tag, node('div', 'val' + (val.t === '글자' || val.t === '리스트' || val.t === '벡터' ? ' long' : ''), val.v), node('small', 'type', val.t), h);
+    } else box.append(tag, node('div', 'val' + (val.t === '글자' || val.t === '리스트' || val.t === '벡터' || val.t === '구조체' ? ' long' : ''), val.v), node('small', 'type', val.t), h);
     row.append(box);
   }
   g.append(row);
@@ -163,7 +163,8 @@ function renderCond(cur) {
   const arrow = () => node('span', 'arrow', '→');
   chips.append(node('code', 'chip', info.src));
   if (cur.cond && cur.cond.sub !== info.src) chips.append(arrow(), node('code', 'chip', cur.cond.sub));
-  chips.append(arrow(), node('span', 'chip ' + (val ? 't' : 'f'), val ? '참 (True)' : '거짓 (False)'));
+  const c = meta.lang === 'c'; // C 는 참을 1, 거짓을 0 으로 센다
+  chips.append(arrow(), node('span', 'chip ' + (val ? 't' : 'f'), val ? (c ? '참 (1)' : '참 (True)') : (c ? '거짓 (0)' : '거짓 (False)')));
   const say = info.kind === 'while'
     ? (val ? '참이라 반복 몸통을 실행해요.' : '거짓이라 반복을 끝내고 다음으로 가요.')
     : val ? `참이라 ${info.body[0]}번째 줄로 가요.${info.orelse ? ' 다른 쪽은 건너뛰어요.' : ''}`

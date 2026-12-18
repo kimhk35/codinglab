@@ -26,6 +26,7 @@ const SHELL = [
   'js/offline.js',
   'js/offline-list.js',
   'js/progress.js',
+  'js/runtime/c-trace.js',
   'js/runtime/c-worker.js',
   'js/runtime/c.js',
   'js/runtime/python-worker.js',
