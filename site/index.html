@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#142e59">
 <title>Coding Lab | 프로그래밍 실험실</title>
+<script src="js/theme.js"></script>
 <link rel="stylesheet" href="css/style.css">
 <script type="module" src="js/app.js"></script>
 </head>
@@ -54,7 +55,7 @@
 <div class="step-foot"><span id="stepNote"></span><button id="stepExit">편집으로 돌아가기</button></div>
 </div>
 </div></div></section>
-<div class="view-tools"><button id="frontBtn" type="button">정면으로</button><label>3D 화면 <select id="mode3d"></select></label></div>
+<div class="view-tools"><button id="frontBtn" type="button">정면으로</button><label class="theme-pick">화면 밝기 <select id="themeSel"><option value="auto">자동</option><option value="light">밝게</option><option value="dark">어둡게</option></select></label><label>3D 화면 <select id="mode3d"></select></label></div>
 </main>
 <dialog id="mapPanel" aria-labelledby="mapTitle"><div class="dialog-head"><h2 id="mapTitle">학습 지도</h2><button class="close" data-close>닫기</button></div><div id="unitMap"></div></dialog>
 <dialog id="flowDialog" aria-labelledby="flowDlgTitle"><div class="dialog-head"><h2 id="flowDlgTitle">순서도</h2><button class="close" data-close>닫기</button></div><p class="flow-big-tip">상자를 누르면 그 코드 줄로 돌아가요.</p><div id="flowBigView" class="flow-big"></div></dialog>

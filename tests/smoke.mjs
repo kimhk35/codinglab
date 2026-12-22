@@ -1439,6 +1439,47 @@ check('자유 실습장: 실습 코드를 가져가고, 한 줄씩 보기도 됨
   assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
   await page.context().close();
 });
+// 보이는 글자마다 실제 바탕색을 찾아 대비(밝기 차이 비율)를 잰다. 3.0 아래인 곳을 돌려준다(바탕을 못 찾으면 건너뜀)
+const lowContrast = page => page.evaluate(() => {
+  const rgb = s => { const m = s.match(/[\d.]+/g); return m ? m.map(Number) : null; };
+  const lum = ([r, g, b]) => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+  const bgOf = el => { for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.backgroundImage.includes('gradient')) { const m = cs.backgroundImage.match(/rgba?\([^)]+\)/); if (m) return rgb(m[0]); } const c = rgb(cs.backgroundColor); if (c && (c[3] === undefined || c[3] > .5)) return c; if (e.id === 'stage3d') return null; } return null; };
+  const bad = [];
+  for (const el of document.querySelectorAll('body *')) {
+    const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+    if (!own || el.closest('svg,[hidden],#stage3d canvas')) continue;
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    if (!r.width || !r.height || cs.visibility === 'hidden' || +cs.opacity < .5 || r.bottom < 0 || r.top > innerHeight) continue;
+    const fg = rgb(cs.color), bg = bgOf(el); if (!fg || !bg) continue;
+    const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x), ratio = (a + .05) / (b + .05);
+    if (ratio < 3 && !el.disabled && !el.closest(':disabled')) bad.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${[...el.classList].join('.')} 「${el.textContent.trim().slice(0, 14)}」 ${ratio.toFixed(1)}`);
+  }
+  return bad;
+});
+check('화면 밝기: 어둡게 고르면 기억하고, 자동은 컴퓨터 설정을 따르며, 글자가 모두 잘 읽힘', async () => {
+  const page = await open(); await ready(page);
+  assert(await page.evaluate(() => document.documentElement.dataset.theme) === 'light', '처음은 밝게');
+  await page.selectOption('#themeSel', 'dark');
+  assert(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', '어둡게 안 바뀜');
+  await page.reload(); await ready(page);
+  assert(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark' && await page.inputValue('#themeSel') === 'dark', '다시 열면 기억 못 함');
+  const bad = [];
+  await page.fill('#editor', 'total = 0\nfor i in range(1, 4):\n    total = total + i\nprint("합계:", total)\nprint(nope)');
+  await page.click('#runBtn'); await page.waitForFunction(() => /완료|오류/.test(document.getElementById('runState').textContent));
+  bad.push(...await lowContrast(page));
+  await page.click('#mapBtn'); bad.push(...await lowContrast(page)); await page.keyboard.press('Escape');
+  await page.click('#checkBtn'); bad.push(...await lowContrast(page)); await page.keyboard.press('Escape');
+  await page.click('#freeBtn'); await page.waitForSelector('#freePanel'); bad.push(...await lowContrast(page));
+  await page.click('#homeLink'); bad.push(...await lowContrast(page));
+  assert(bad.length === 0, '잘 안 읽히는 글자: ' + [...new Set(bad)].join(' / '));
+  await page.selectOption('#themeSel', 'auto');
+  await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(100);
+  assert(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', '자동인데 컴퓨터 설정(어둡게)을 안 따름');
+  await page.emulateMedia({ colorScheme: 'light' }); await page.waitForTimeout(100);
+  assert(await page.evaluate(() => document.documentElement.dataset.theme) === 'light', '자동인데 밝게로 안 돌아옴');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
 check('설계도: ⊕로 상자 넣기·고치기·지우기 → 코드 뼈대 새 파일 → 파일마다 따로 저장(실습 화면엔 탭 없음)', async () => {
   const page = await open(); await ready(page);
   assert(await page.isHidden('#designTab'), '실습 화면에 설계도 탭이 보임');

@@ -50,3 +50,6 @@
   방 카메라 up(위아래 각도 제한)을 seat 높이에 맞출 것 — 안 맞으면 판이 화면 밖으로 간다. 사진 `tools/shot-flow-room.mjs`.
   8-3 설계도: 자유 실습장만 「설계도」 탭. 규칙 `js/design.js`(마디 주소 m.2b.0t, 코드 뼈대 py·r·c, 쉬운 말=주석·Python은 pass), 화면 `js/design-view.js`, 파일마다 progress `freeDesign/freeSetDesign`.
   ⊕는 flow.js chart 의 plus 모드(designSvg). 화살표 선은 pointer-events:none(⊕를 가림). 사진 `tools/shot-design.mjs`.
+- 화면 밝기(G-1): 고른 값 localStorage `coding-lab-theme`(없으면 자동), 머리에서 바로 읽는 `js/theme.js` → html[data-theme]. 색은 `node tools/theme-css.mjs`가 style.css 의 밝은 바탕·진한 글자를
+  이름표(var)로 바꾸고 어두운 짝을 끝에 자동으로 적는다(손으로 고치지 말 것 — 새 색을 넣었으면 다시 돌리기). 자동으로 안 되는 곳은 그 위 「어두운 화면 손질」 묶음.
+  3D 흰 물체 위 글자(.k3d·.stair)와 순서도 칸은 늘 밝은 화면 색. smoke 의 lowContrast 가 어두운 화면 글자 대비를 잰다. 사진 `tools/shot-theme.mjs 폴더 dark [3d]`.
