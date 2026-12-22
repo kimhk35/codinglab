@@ -1650,21 +1650,27 @@ check('순서도: 3D 실습 방에서도 탭과 상자를 누를 수 있음', as
 });
 
 // ---------- 개념 카드(C-1) ----------
-check('개념 카드: 모든 카드 코드를 진짜 Python으로 돌리면 적힌 결과와 같음', async () => {
-  const page = await open();
-  const bad = await page.evaluate(async () => {
-    const { createPythonRunner } = await import('./js/runtime/python.js');
-    const cards = (await import('./js/concepts/py.js')).default, runner = createPythonRunner(), bad = [];
-    for (const [u, list] of Object.entries(cards)) for (const c of list) {
-      if (!c.code) continue;
-      const r = await runner.run(c.code, c.stdin || []);
-      if (!r.ok || r.stdout.replace(/\s+$/, '') !== c.out) bad.push(`${u} 「${c.t}」 → ${JSON.stringify(r.stdout || r.error)}`);
-    }
-    return bad;
+// 진짜 실행기가 있는 언어(Python·R·C)만 돌린다. MATLAB 은 실행기가 없어 단위 시험이 형식만 본다.
+// C 카드는 main( 이 없으면 겉봉투로 감싼다. 줄 끝 빈칸은 견주지 않는다(R cat 의 끝 빈칸).
+for (const [lang, name, rt, factory] of [['py', 'Python', 'python', 'createPythonRunner'], ['r', 'R', 'r', 'createRRunner'], ['c', 'C', 'c', 'createCRunner']]) {
+  check(`개념 카드: 모든 ${name} 카드 코드를 진짜 ${name}(으)로 돌리면 적힌 결과와 같음`, async () => {
+    const page = await open();
+    const bad = await page.evaluate(async ([lang, rt, factory]) => {
+      const mod = await import(`./js/runtime/${rt}.js`);
+      const cards = (await import(`./js/concepts/${lang}.js`)).default, runner = mod[factory](), bad = [];
+      const norm = t => t.split('\n').map(x => x.replace(/\s+$/, '')).join('\n').replace(/\s+$/, '');
+      const wrap = c => lang === 'c' && !/\bmain\s*\(/.test(c) ? '#include <stdio.h>\n#include <string.h>\n#include <ctype.h>\n\nint main() {\n' + c + '\n  return 0;\n}' : c;
+      for (const [u, list] of Object.entries(cards)) for (const c of list) {
+        if (!c.code) continue;
+        const r = await runner.run(wrap(c.code), c.stdin || []);
+        if (!r.ok || norm(r.stdout) !== c.out) bad.push(`${u} 「${c.t}」 → ${JSON.stringify(r.stdout || r.error)}`);
+      }
+      return bad;
+    }, [lang, rt, factory]);
+    assert(bad.length === 0, bad.join(' / '));
+    await page.context().close();
   });
-  assert(bad.length === 0, bad.join(' / '));
-  await page.context().close();
-});
+}
 check('개념 카드: 단원 첫 실습에서 한 번 저절로 열리고, 넘겨서 실습으로·단추·학습 지도에서 다시 열림', async () => {
   const page = await open({ cards: true }); await ready(page);
   await page.waitForSelector('#conceptPanel[open] .cc-card', { timeout: 8000 });

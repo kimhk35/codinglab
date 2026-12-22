@@ -54,3 +54,14 @@
   이름표(var)로 바꾸고 어두운 짝을 끝에 자동으로 적는다(손으로 고치지 말 것 — 새 색을 넣었으면 다시 돌리기). 자동으로 안 되는 곳은 그 위 「어두운 화면 손질」 묶음.
   3D 흰 물체 위 글자(.k3d·.stair)와 순서도 칸은 늘 밝은 화면 색. smoke 의 lowContrast 가 어두운 화면 글자 대비를 잰다. 사진 `tools/shot-theme.mjs 폴더 dark [3d]`.
 - 단원 그림(G-2): `js/unit-art.js`(u1~u11·p, 남색은 var(--art-ink)). 학습 지도 제목·확인 화면 줄·3D 지도 계단 앞면. 사진 `tools/shot-art.mjs`.
+- 정답 효과(G-3): `js/cheer.js`(별 규칙 starsFor·색종이·정답 소리, 소리 기본 끔 = localStorage `coding-lab-sound`). 별은 progress `stars`(가장 좋았던 것만), app.js 의 `attempt`(실습 열 때마다 새로)가
+  틀림·힌트·정답 보기를 센다. 단원을 막 끝내면 트로피(award). 첫 화면 평면 진도 = 입체 블록(#home .seg, 끝낸 단원 위 🏆). 사진 `tools/shot-cheer.mjs`.
+- 교육 콘텐츠(설계서 9절): C-1 개념 카드 → C-2 퀴즈 → C-3 수학과 함께 코딩 → C-5 사전 → C-6 갤러리 → C-4 실습 더. C-7 책은 보류.
+- 3D 방 작은 변화(G-4): 저녁 빛은 world.js `evening()`(18~6시, 사진·시험용 localStorage `coding-lab-night` '1'/'0'), 가볍게(lite)면 끔 — 장면은 `w.onQuality`로 듣는다.
+  스탠드·머그컵·트로피는 home3d.js, 별은 work3d.js `popStars`. 함정: 3D 방의 판(DOM)은 WebGL 그림보다 늘 위에 그려지므로 3D 효과는 판이 없는 책상 띠에 둔다. 사진 `tools/shot-g4.mjs`.
+- 개념 카드(C-1): 카드 자료 `js/concepts/<언어>.js`(단원마다 4~5장, 필드 t·tag·say·code·stdin·out·memo·q·a), 언어 목록 `js/concepts/index.js` CONCEPT_LANGS 에 더해야 켜진다.
+  화면 `js/concept-cards.js`(창 #conceptPanel), 연결은 app.js cardsFor·openConcepts(단원 첫 실습을 처음 열 때 한 번 = progress `cards`), 3D 방 rooms.js createCardsRoom(방 이름 cards).
+  3D 판 위에서는 CSS 뒤집기가 거울처럼 보여 앞뒤를 바꿔 보이기만 함. 시험용 localStorage `coding-lab-cards-auto`='0'(smoke 기본, 카드 시험은 open({cards:true})).
+  smoke 가 카드 코드를 진짜 실행기로 돌려 out 과 맞춰 본다(Python·R·C, 줄 끝 빈칸 무시). 사진 `tools/shot-cards.mjs 폴더 단원 언어`.
+  네 언어 192장 완성(2026-12-23). C 카드는 main( 이 없으면 시험이 겉봉투(stdio·string·ctype)로 감싼다. picoc 은 구조체 배열 {{…}} 초기화를 못 함.
+  MATLAB 은 실행기가 없어 out 을 진짜 MATLAB 모양대로 손으로 적고(input 은 물음+친 값), 결과 칸 이름은 「MATLAB에서 돌리면」(opts.outLabel).

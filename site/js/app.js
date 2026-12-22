@@ -425,7 +425,7 @@ function openConcepts(unitId, auto = false) {
   const firstIdx = course.lessons.findIndex(x => x.unit === unitId), inUnit = lesson().unit === unitId;
   const close = () => { if (!hero.closeRoom()) $('conceptPanel').close(); };
   const deck = renderDeck($('conceptBody'), {
-    title: auto ? '실습 전에 넘겨 보는 카드예요' : (inUnit ? '이 단원의 개념 카드' : '단원 미리 보기'), cards,
+    title: auto ? '실습 전에 넘겨 보는 카드예요' : (inUnit ? '이 단원의 개념 카드' : '단원 미리 보기'), cards, outLabel: course.selfCheck ? 'MATLAB에서 돌리면' : '실행 결과',
     startLabel: inUnit ? '실습으로 돌아가기 ▶' : `${unitId === 'p' ? '프로젝트' : ui + 1 + '단원'} 1번 실습 시작하기 ▶`,
     onMove: (at, n) => { if (hero.room === 'cards') hero.openRoom('cards', { n, at }); },
     onFlip: back => { if (hero.room === 'cards') hero.openRoom('cards', { n: cards.length, at: deck?.at ?? 0, back }); },

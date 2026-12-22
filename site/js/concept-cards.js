@@ -33,7 +33,7 @@ export function renderDeck(body, opts) {
       if (c.code) {
         const code = node('pre', 'cc-code', c.code); f.append(code);
         if (c.stdin?.length) f.append(node('p', 'cc-in', '입력: ' + c.stdin.join(' / ')));
-        if (c.out !== undefined) { const o = node('div', 'cc-out'); o.append(node('span', '', '실행 결과'), node('pre', '', c.out)); f.append(o); }
+        if (c.out !== undefined) { const o = node('div', 'cc-out'); o.append(node('span', '', opts.outLabel || '실행 결과'), node('pre', '', c.out)); f.append(o); }
       }
       f.append(node('p', 'cc-memo', '이것만 기억해요 · ' + c.memo));
     }
