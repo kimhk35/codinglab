@@ -17,6 +17,7 @@ import { mountAiTeacher } from './ai-teacher.js';
 import { reviewData, renderReviewList, passNote } from './review.js';
 import { renderFreePanel, FREE_LESSON } from './free.js';
 import { FREE } from './progress.js';
+import { setupFlow } from './flow-view.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -100,6 +101,7 @@ paintSymbols(lang);
 // 실행기는 언어마다 하나씩, 그 언어를 처음 고를 때 만든다(받는 양이 큰 R 은 R 을 고를 때만 받는다).
 const NAMES = { py: 'Python', r: 'R', c: 'C' };
 const activeLang = () => touring ? 'py' : freeLang || lang; // 사용법 연습은 늘 Python
+const flow = setupFlow({ editor, lang: () => activeLang(), fileName: () => $('filename').textContent });
 const progressFor = l => msg => { if (msg && activeLang() === l) $('runLabel').textContent = '준비 중…'; };
 const LOADERS = {
   py: () => Promise.resolve(createPythonRunner({ onProgress: progressFor('py') })),
@@ -193,6 +195,7 @@ async function execute(code, stdin) {
 
 async function onRun() {
   if (running) return;
+  flow.showOutput();
   running = true; $('stopBtn').disabled = false; $('runBtn').disabled = true;
   $('feedback').textContent = ''; renderDiff(null);
   clearTimeout(slowTimer); slowTimer = setTimeout(() => $('stopBtn').classList.add('urgent'), 5000);
@@ -238,7 +241,7 @@ async function onRun() {
 let stepping = false;
 function exitStep() {
   if (!stepping) return;
-  stepping = false; closeStepper(); placeErrMark(null);
+  stepping = false; closeStepper(); flow.stepping(false); placeErrMark(null);
   $('out').after($('errBox'));
 }
 async function onStep() {
@@ -256,6 +259,7 @@ async function onStep() {
   if (t.error === 'KeyboardInterrupt') { $('runState').textContent = '멈춤'; return; }
   stepping = true;
   openStepper(t, code);
+  flow.stepping(true);
   $('stepPanel').querySelector('.step-foot').before($('errBox'));
   showError(t.error);
 }
@@ -302,7 +306,7 @@ function onCompare() {
   box.append(verdict, t, btn);
   $('feedback').textContent = '';
 }
-$('cmpBtn').onclick = onCompare;
+$('cmpBtn').onclick = () => { flow.showOutput(); onCompare(); };
 // 실행하지 않는 과정이면 실행·중지·한 줄씩 보기·입력칸을 숨기고 비교 단추를 보인다
 function paintMode() { document.body.classList.toggle('mode-self', selfMode()); document.body.classList.toggle('mode-tour', touring); }
 

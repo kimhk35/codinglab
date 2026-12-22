@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>코딩랩 조각 8 · 순서도 시안</title>
+<style>
+  body{margin:0;font-family:'Malgun Gothic',system-ui,sans-serif;background:#1d3a6b;color:#1d3046}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px}
+  h1{color:#fff;font-size:26px;margin:0 0 4px}
+  .sub{color:#cfe0f2;margin:0 0 18px}
+  .screen{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 6px 0 #0d2246}
+  .dark{background:#16283d;color:#dce8f7;box-shadow:0 6px 0 #081a36}
+  .code{font:15px/1.9 Consolas,'Malgun Gothic',monospace;margin:0;padding:0;list-style:none;counter-reset:n}
+  .code li{counter-increment:n;padding:0 8px;border-radius:6px;white-space:pre;cursor:pointer}
+  .code li:before{content:counter(n);display:inline-block;width:22px;color:#6d86a3;margin-right:10px;text-align:right}
+  .code li.on{background:#6b4a17;outline:2px solid #ffb45f}
+  .tabs{display:flex;gap:6px;margin:14px 0 8px}
+  .tabs button{border:0;border-radius:9px;padding:6px 16px;font:700 14px 'Malgun Gothic';background:#2a4260;color:#cfe0f2;cursor:pointer}
+  .tabs button.sel{background:#ffb45f;color:#2b1c08}
+  .tabs .new{background:#e0453a;color:#fff;font-size:10px;border-radius:5px;padding:1px 4px;margin-left:4px}
+  .btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .btns button{border:0;border-radius:10px;padding:7px 14px;font:700 14px 'Malgun Gothic';background:linear-gradient(#fff,#e6edf3);box-shadow:0 4px 0 #9db0c1;cursor:pointer;color:#172f50}
+  .btns .go{background:linear-gradient(#ffcf8f,#ffb45f);box-shadow:0 4px 0 #b86d1c}
+  .out{font:14px/1.6 Consolas,monospace;background:#0f1d2e;border-radius:9px;padding:8px 12px;min-height:60px;white-space:pre;color:#e8f0fa;margin-top:10px}
+  .say{background:#fff3dc;color:#6b4508;border-radius:9px;padding:8px 12px;margin-top:10px;font-size:14px;min-height:22px}
+  svg{width:100%;height:auto;display:block}
+  .nd{cursor:pointer}
+  .nd rect,.nd polygon,.nd ellipse{fill:#f4f7fa;stroke:#2f6db5;stroke-width:2}
+  .nd.io rect{fill:#e9f7ef;stroke:#2f8a5f}
+  .nd.ask polygon{fill:#fff6e6;stroke:#c27a2c}
+  .nd.end ellipse{fill:#1b3a6e;stroke:#1b3a6e}
+  .nd.end text{fill:#fff}
+  .nd text{font:13px Consolas,'Malgun Gothic',monospace;fill:#1d3046;text-anchor:middle;dominant-baseline:middle}
+  .nd text.small{font-size:11px;fill:#6a7d90}
+  .nd.on rect,.nd.on polygon,.nd.on ellipse{fill:#ffd59c;stroke:#e07b00;stroke-width:4}
+  .ln{fill:none;stroke:#7d93ab;stroke-width:2}
+  .lb{font:700 12px 'Malgun Gothic';fill:#c27a2c}
+  .lb.loop{fill:#2f6db5}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:8px;color:#4a5d6e}
+  .legend span:before{content:'';display:inline-block;width:16px;height:12px;margin-right:5px;vertical-align:-1px;border:2px solid #2f6db5;background:#f4f7fa;border-radius:3px}
+  .legend .a:before{transform:rotate(45deg) scale(.8);border-color:#c27a2c;background:#fff6e6;border-radius:0}
+  .legend .o:before{border-color:#2f8a5f;background:#e9f7ef}
+  .legend .e:before{border-radius:10px;background:#1b3a6e;border-color:#1b3a6e}
+  .ask-box{margin-top:22px}
+  .ask-box h2{margin:0 0 10px;font-size:20px}
+  .q{border-top:1px solid #e3e9ee;padding:12px 0}
+  .q b{color:#142e59}
+  .rec{display:inline-block;background:#3f8a6e;color:#fff;border-radius:6px;font-size:12px;padding:1px 7px;margin-left:6px}
+  .note{color:#5a6b7b;font-size:14px;line-height:1.7}
+  ul.note{margin:6px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>조각 8 · 순서도 (시안)</h1>
+  <p class="sub">내가 쓴 코드를 순서도로 저절로 그려 줘요. 아래는 실제처럼 움직이는 시안이에요. 「다음 줄 ▶」을 눌러 보세요.</p>
+
+  <div class="screen">
+    <div class="card dark">
+      <div style="font-size:13px;color:#ffb45f">📄 성적표.py</div>
+      <ol class="code" id="code">
+<li data-l="1">scores = [90, 75, 88]</li>
+<li data-l="2">total = 0</li>
+<li data-l="3">for s in scores:</li>
+<li data-l="4">    if s >= 80:</li>
+<li data-l="5">        print(s, "합격")</li>
+<li data-l="6">    else:</li>
+<li data-l="7">        print(s, "다시")</li>
+<li data-l="8">    total = total + s</li>
+<li data-l="9">print("평균:", total / len(scores))</li>
+      </ol>
+      <div class="btns">
+        <button class="go" id="next">다음 줄 ▶</button>
+        <button id="reset">처음부터</button>
+      </div>
+      <div class="out" id="out"></div>
+      <div class="say" id="say">「다음 줄 ▶」을 누르면 코드 줄과 순서도 상자가 함께 빛나요.</div>
+    </div>
+
+    <div class="card">
+      <div class="tabs" style="margin-top:0">
+        <button style="background:#e6edf3;color:#172f50">실행 결과</button>
+        <button class="sel">순서도<span class="new">NEW</span></button>
+      </div>
+      <svg viewBox="0 0 520 690" id="chart" aria-label="성적표.py 순서도">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7d93ab"/></marker></defs>
+        <!-- 선 -->
+        <path class="ln" marker-end="url(#ar)" d="M220 48V70"/>
+        <path class="ln" marker-end="url(#ar)" d="M220 106V130"/>
+        <path class="ln" marker-end="url(#ar)" d="M220 166V180"/>
+        <path class="ln" marker-end="url(#ar)" d="M220 250V265"/>
+        <path class="ln" marker-end="url(#ar)" d="M110 300H100V370"/>
+        <path class="ln" marker-end="url(#ar)" d="M330 300H340V370"/>
+        <path class="ln" d="M100 406V440H340V406"/>
+        <path class="ln" marker-end="url(#ar)" d="M220 440V465"/>
+        <path class="ln" marker-end="url(#ar)" d="M220 501V520H40V215H110"/>
+        <path class="ln" marker-end="url(#ar)" d="M330 215H480V545H220V565"/>
+        <path class="ln" marker-end="url(#ar)" d="M220 601V625"/>
+        <text class="lb" x="228" y="261">예</text>
+        <text class="lb" x="80" y="292">예</text>
+        <text class="lb" x="346" y="292">아니오</text>
+        <text class="lb" x="340" y="206">다 꺼냈으면</text>
+        <text class="lb loop" x="46" y="380" transform="rotate(-90 46 380)">↺ 다음 s를 꺼내러 위로</text>
+        <!-- 상자 -->
+        <g class="nd end" data-l="0"><ellipse cx="220" cy="30" rx="48" ry="18"/><text x="220" y="31">시작</text></g>
+        <g class="nd" data-l="1"><rect x="110" y="70" width="220" height="36" rx="6"/><text x="220" y="88">scores = [90, 75, 88]</text></g>
+        <g class="nd" data-l="2"><rect x="110" y="130" width="220" height="36" rx="6"/><text x="220" y="148">total = 0</text></g>
+        <g class="nd ask" data-l="3"><polygon points="220,180 330,215 220,250 110,215"/><text x="220" y="208">scores에</text><text x="220" y="225">꺼낼 s가 남았나?</text></g>
+        <g class="nd ask" data-l="4"><polygon points="220,265 330,300 220,335 110,300"/><text x="220" y="300">s >= 80 ?</text></g>
+        <g class="nd io" data-l="5"><rect x="20" y="370" width="160" height="36" rx="6"/><text x="100" y="388">print(s, "합격")</text></g>
+        <g class="nd io" data-l="7"><rect x="260" y="370" width="160" height="36" rx="6"/><text x="340" y="388">print(s, "다시")</text></g>
+        <g class="nd" data-l="8"><rect x="120" y="465" width="200" height="36" rx="6"/><text x="220" y="483">total = total + s</text></g>
+        <g class="nd io" data-l="9"><rect x="70" y="565" width="300" height="36" rx="6"/><text x="220" y="583">print("평균:", total / len(scores))</text></g>
+        <g class="nd end" data-l="99"><ellipse cx="220" cy="643" rx="48" ry="18"/><text x="220" y="644">끝</text></g>
+      </svg>
+      <div class="legend"><span>값 넣기·계산</span><span class="a">묻기(조건·반복)</span><span class="o">화면에 보이기</span><span class="e">시작·끝</span></div>
+      <div class="btns">
+        <button>🖼 그림으로 저장</button>
+        <button>⤢ 크게 보기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card ask-box">
+    <h2>이렇게 만들려고 해요</h2>
+    <ul class="note">
+      <li><b>어디서나</b>: 실습 화면과 자유 실습장 모두, 실행 결과 칸 위에 「실행 결과 | 순서도」 탭이 생겨요.</li>
+      <li><b>쓰는 대로 바뀌어요</b>: 코드를 고치면 순서도가 곧바로 다시 그려져요. 실행하지 않아도 돼요.</li>
+      <li><b>모양 약속</b>: 계산은 네모, 조건(if)과 반복(for·while)은 마름모, 화면에 보이기(print)는 초록 네모예요. 반복은 위로 되돌아가는 화살표로 그려요.</li>
+      <li><b>한 줄씩 보기와 함께</b>: 한 줄씩 보기를 하면 지금 줄의 상자가 주황색으로 빛나요. 상자를 누르면 그 코드 줄을 짚어 줘요.</li>
+      <li><b>네 언어 모두</b>: Python·R·C·MATLAB 모두 그려요. MATLAB은 실행기가 없어서 빛나는 것은 빼고 그림만 보여 줘요.</li>
+      <li><b>함수(def·function)</b>: 함수마다 작은 순서도를 따로 그려 옆에 놓아요.</li>
+      <li><b>문법이 틀린 코드</b>: 그릴 수 있는 데까지 그리고, 막힌 줄을 알려 줘요.</li>
+      <li><b>인터넷 없이</b>: 모두 이 컴퓨터 안에서 그려서 오프라인에서도 되고, 비용도 없어요.</li>
+    </ul>
+
+    <h2 style="margin-top:18px">정해 주실 것</h2>
+    <div class="q"><b>1. 상자 나누기</b> — 코드 한 줄을 상자 하나로 그릴까요, 이어지는 계산 줄은 한 상자에 묶을까요?<br>
+      <span class="note">· 한 줄 = 한 상자<span class="rec">추천</span> 코드와 그림이 1:1로 맞아 처음 배우는 학생이 따라가기 쉬워요. 40줄이 넘으면 그때만 저절로 묶어요.<br>· 묶기: 그림이 짧아지지만 어느 줄인지 찾기 어려워요.</span></div>
+    <div class="q"><b>2. 「그림으로 저장」 단추</b> — 순서도를 그림 파일(PNG)로 내려받아 보고서·발표 자료에 붙일 수 있게 할까요?<br>
+      <span class="note">· 넣기<span class="rec">추천</span> 내 연구·프로젝트 흐름을 보고서에 그대로 쓸 수 있어요.</span></div>
+    <div class="q"><b>3. 상자 안 글자</b> — 상자에 코드를 그대로 쓸까요, 쉬운 말로 풀어 쓸까요?<br>
+      <span class="note">· 코드 그대로 + 반복만 쉬운 말<span class="rec">추천</span> 위 시안처럼요. 반복(for)은 "scores에 꺼낼 s가 남았나?"처럼 풀어 써요.<br>· 모두 쉬운 말: "total에 s를 더해요"처럼 바꿔 쓰지만, 코드와 대 보기가 어려워져요.</span></div>
+  </div>
+</div>
+<script>
+const steps = [
+  [0,'',''],[1,'','scores에 세 점수를 넣어요.'],[2,'','total을 0으로 시작해요.'],
+  [3,'','scores에서 첫 s(90)를 꺼내요.'],[4,'','90 >= 80 이 맞아요 → 「예」 쪽으로.'],[5,'90 합격','화면에 "90 합격"을 보여요.'],[8,'','total = 0 + 90 = 90'],
+  [3,'','다시 위로! 다음 s(75)를 꺼내요.'],[4,'','75 >= 80 이 아니에요 → 「아니오」 쪽으로.'],[7,'75 다시','화면에 "75 다시"를 보여요.'],[8,'','total = 90 + 75 = 165'],
+  [3,'','다시 위로! 다음 s(88)를 꺼내요.'],[4,'','88 >= 80 이 맞아요 → 「예」 쪽으로.'],[5,'88 합격','화면에 "88 합격"을 보여요.'],[8,'','total = 165 + 88 = 253'],
+  [3,'','더 꺼낼 s가 없어요 → 「다 꺼냈으면」 쪽으로.'],[9,'평균: 84.33333333333333','평균을 보여요.'],[99,'','끝! 순서도 맨 아래에 왔어요.']
+];
+let k = 0, out = [];
+const $ = s => document.querySelectorAll(s);
+function show(l, msg){
+  $('.nd').forEach(n => n.classList.toggle('on', +n.dataset.l === l));
+  $('#code li').forEach(c => c.classList.toggle('on', +c.dataset.l === l));
+  document.getElementById('say').textContent = msg;
+  document.getElementById('out').textContent = out.join('\n');
+}
+document.getElementById('next').onclick = () => {
+  if (k >= steps.length - 1) return;
+  k++; const [l, o, m] = steps[k]; if (o) out.push(o); show(l, m);
+};
+document.getElementById('reset').onclick = () => { k = 0; out = []; show(-1, '처음으로 돌아왔어요. 「다음 줄 ▶」을 눌러 보세요.'); };
+$('.nd').forEach(n => n.onclick = () => { const l = +n.dataset.l; show(l, l > 0 && l < 99 ? `이 상자는 코드 ${l}번째 줄이에요.` : '시작과 끝 표시예요.'); });
+$('#code li').forEach(c => c.onclick = () => show(+c.dataset.l, `${c.dataset.l}번째 줄은 순서도의 이 상자예요.`));
+</script>
+</body>
+</html>

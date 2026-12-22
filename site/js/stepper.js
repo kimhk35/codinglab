@@ -8,6 +8,9 @@ function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) 
 // 3D 책상이 듣는다: 묶음(바깥·함수)마다 상자 목록. 닫히면 null
 let onBoxes = () => {};
 export const watchBoxes = fn => { onBoxes = fn; };
+// 순서도가 듣는다: 지금 줄 번호(0 = 끝, -1 = 없음)
+let onLine = () => {};
+export const watchLine = fn => { onLine = fn; };
 const boxData = (fr, prev, title, top) => ({
   title, top, vars: Object.entries(fr.vars).map(([name, v]) => {
     const at = v.items && top ? pointerAt(name, fr.func === '<module>' ? null : fr.func) : null;
@@ -29,7 +32,7 @@ export function openStepper(trace, code) {
 }
 
 export function closeStepper() {
-  onBoxes(null);
+  onBoxes(null); onLine(-1);
   $('stepPanel').hidden = true; $('lineMark').hidden = true; $('codeMarks').replaceChildren(); $('condEval').hidden = true; $('linkMark').hidden = true;
   $('editor').readOnly = false;
   document.querySelector('.console').hidden = false;
@@ -106,6 +109,7 @@ function show(n) {
     if (want < ed.scrollTop || want > ed.scrollTop + ed.clientHeight - lh) ed.scrollTop = Math.max(0, want - lh * 2);
   }
   placeLineMark(cur);
+  onLine(cur ? cur.line : -1);
   $('stepSay').innerHTML = cur && cur.line === 0 ? '프로그램이 끝났어요. 상자에 남은 값과 실행 결과를 확인해 보세요.' : cur && k === steps.length && !traceOk ? '이 줄에서 오류가 났어요. 아래 오류 풀이를 확인하세요.' : !cur ? '「한 줄씩 ▶」을 눌러 코드가 움직이는 모습을 따라가 보세요.'
     : !state ? '' : describeStep(cur, state, lines[cur.line - 1] || '');
   const boxes = $('varBoxes'), frames = []; boxes.replaceChildren();

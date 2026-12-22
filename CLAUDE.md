@@ -42,3 +42,6 @@
 - 자유 실습장(조각 7): 주소 `#free`, 파일 규칙은 `js/progress.js`(free·FREE·HELLO, 언어마다 30개·5만 자), 판은 `js/free.js`(창 대신 판 안에서 묻기),
   app.js 의 `freeLang`이 켜져 있으면 lesson()=FREE_LESSON, 채점 없이 실행. `select()`는 늘 자유 실습장에서 나온다(leaveFree). 실습의 「자유 실습장으로 ↗」은 이름의 못 쓰는 글자를 뺀다.
   메뉴 폭: 1440 이하 NEW 숨김, 1200 이하 「복습」「자유」와 실습 화면의 짧은 이름, 480 이하 「지도」「확인」「?」. 사진은 `tools/shot-free.mjs`.
+- 순서도(조각 8): 그리기는 `js/flow.js`(parseFlow·flowChart, 화면 없는 순수 함수, 네 언어), 화면은 `js/flow-view.js`(결과 칸 「순서도」 탭·한 줄씩 보기의 `#stepFlow`·크게 보기 `#flowDialog`·PNG 저장).
+  한 줄 = 한 상자, 40상자 넘으면 계산 줄 묶기, 220 넘으면 안 그림. 지금 줄은 stepper.js 의 `watchLine` 으로 받는다. 실행·비교를 누르면 결과 탭으로 돌아간다.
+  시험 `tests/flow.test.mjs`가 네 언어 실습 모범 답안을 모두 그려 본다. 사진은 `tools/shot-flow.mjs`.

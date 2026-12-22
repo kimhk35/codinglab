@@ -39,13 +39,15 @@
 <div class="codewrap"><div id="codeMarks" aria-hidden="true"></div><div id="linkMark" hidden aria-hidden="true"></div><div id="errMark" hidden aria-hidden="true"><span id="errCaret" hidden>▲</span></div><div id="errTip" class="err-tip" hidden aria-hidden="true"></div><div id="lineMark" hidden aria-hidden="true"></div><pre id="gutter" aria-hidden="true"></pre><textarea id="editor" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
 <div class="stdin-row"><label for="stdin">입력칸 <small id="stdinHint">input()이 읽을 값을 한 줄에 하나씩</small></label><textarea id="stdin" rows="2" spellcheck="false" autocapitalize="off"></textarea></div>
 <div class="run-row"><button id="runBtn" data-ready="0"><span aria-hidden="true">▶</span> <span id="runLabel">준비 중…</span></button><button id="stopBtn" disabled>■ 중지</button><button id="stepBtn" title="코드가 한 줄씩 어떻게 움직이는지 보기">한 줄씩 보기</button><button id="cmpBtn" title="내 코드와 모범 답안을 나란히 보기"><span aria-hidden="true">⇆</span> 모범 답안과 비교</button><span class="shortcut">Ctrl / ⌘ + Enter</span><button id="download" class="download">코드 저장</button></div>
-<div class="console"><div class="console-head"><span><b aria-hidden="true">›_</b> 실행 결과</span><span id="runState">대기</span></div>
+<div class="console"><div class="console-head"><span class="out-tabs" role="tablist" aria-label="결과 칸 보기"><button id="outTab" type="button" role="tab" aria-selected="true"><b aria-hidden="true">›_</b> 실행 결과</button><button id="flowTab" type="button" role="tab" aria-selected="false">순서도 <span class="new">NEW</span></button></span><span id="runState">대기</span></div>
 <pre id="out" tabindex="0" aria-live="polite">코드를 실행하면 결과가 여기에 나타납니다.</pre>
-<div id="errBox"></div><div id="diff"></div><p id="feedback" role="status"></p></div>
+<div id="errBox"></div><div id="diff"></div><p id="feedback" role="status"></p>
+<div id="flowPane" hidden><div class="flow-tools"><span id="flowMsg" role="status"></span><button id="flowBig" type="button">⤢ 크게 보기</button><button id="flowPng" type="button">🖼 그림으로 저장</button></div><div id="flowView" class="flow-view"></div></div></div>
 <div id="stepPanel" class="step-panel" hidden>
 <div class="step-say" id="stepSay" aria-live="polite"></div>
 <div id="condEval" class="cond-eval" hidden></div>
-<div class="step-ctrl"><button id="stepPrev">◀ 이전</button><button id="stepNext" class="go">한 줄씩 ▶</button><input type="range" id="stepSlider" min="0" value="0" aria-label="실행 단계"><span id="stepCount"></span></div>
+<div class="step-ctrl"><button id="stepPrev">◀ 이전</button><button id="stepNext" class="go">한 줄씩 ▶</button><input type="range" id="stepSlider" min="0" value="0" aria-label="실행 단계"><span id="stepCount"></span><button id="stepFlowBtn" type="button" aria-pressed="false">순서도</button></div>
+<div id="stepFlow" class="flow-view step-flow" hidden></div>
 <div id="slot3d"></div>
 <div class="step-mem"><h4>변수 상자</h4><div id="retArrow" class="ret-arrow" hidden></div><div id="varBoxes"></div><div id="graphWrap" hidden><h4>값의 변화 <span id="graphName"></span></h4><svg id="valueGraph" viewBox="0 0 480 150" role="img"></svg></div><h4>실행 결과 <small class="out-tip">줄을 누르면 찍은 코드 줄을 알려 줘요</small></h4><pre id="stepOut"></pre></div>
 <div class="step-foot"><span id="stepNote"></span><button id="stepExit">편집으로 돌아가기</button></div>
@@ -54,6 +56,7 @@
 <div class="view-tools"><button id="frontBtn" type="button">정면으로</button><label>3D 화면 <select id="mode3d"></select></label></div>
 </main>
 <dialog id="mapPanel" aria-labelledby="mapTitle"><div class="dialog-head"><h2 id="mapTitle">학습 지도</h2><button class="close" data-close>닫기</button></div><div id="unitMap"></div></dialog>
+<dialog id="flowDialog" aria-labelledby="flowDlgTitle"><div class="dialog-head"><h2 id="flowDlgTitle">순서도</h2><button class="close" data-close>닫기</button></div><p class="flow-big-tip">상자를 누르면 그 코드 줄로 돌아가요.</p><div id="flowBigView" class="flow-big"></div></dialog>
 <dialog id="reviewPanel" aria-labelledby="reviewTitle"><div class="dialog-head"><h2 id="reviewTitle">오늘의 복습</h2><button class="close" data-close>닫기</button></div><div id="reviewList"></div></dialog>
 <dialog id="checkScreen" aria-labelledby="checkTitle"><div class="dialog-head"><h2 id="checkTitle">완료 확인 화면</h2><button class="close" data-close>닫기</button></div>
 <label class="check-name">이름 <input id="checkName" autocomplete="off" placeholder="이름을 적어 주세요"></label>

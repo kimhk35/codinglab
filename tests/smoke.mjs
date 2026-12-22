@@ -3,6 +3,7 @@
 import { chromium } from 'playwright-core';
 import { startServer } from '../tools/serve.mjs';
 import { mkdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
@@ -1444,6 +1445,73 @@ check('자유 실습장: 3D 실습 방의 판에서도 파일을 고를 수 있�
   await page.click('.free-new'); await page.fill('#freeName', '삼디'); await page.click('.free-ask .go');
   const hit = await page.evaluate(() => { const b = document.querySelector('.free-file[aria-pressed=true]'), r = b.getBoundingClientRect(); return document.elementFromPoint(r.left + 20, r.top + r.height / 2)?.closest('.free-file') === b; });
   assert(hit && (await page.textContent('#filename')) === '삼디.py', '3D 판에서 파일 단추를 못 누름');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.done();
+});
+
+// ---------- 고도화 5 조각 8: 순서도 ----------
+const FLOW_CODE = 'total = 0\nfor s in [90, 75]:\n    if s >= 80:\n        print(s, "합격")\n    else:\n        print(s, "다시")\n    total = total + s\nprint(total)';
+check('순서도: 탭을 누르면 그려지고, 고치면 다시 그려지고, 상자를 누르면 그 줄을 고르고, 실행하면 결과로 돌아감', async () => {
+  const page = await open(); await ready(page);
+  await page.fill('#editor', FLOW_CODE);
+  await page.click('#flowTab'); await page.waitForSelector('#flowView .flow-svg');
+  assert(await page.isHidden('#out') && await page.isVisible('#flowPane'), '결과 칸이 안 바뀜');
+  assert(await page.locator('#flowView .fn[data-lines]').count() === 7, '상자 수: ' + await page.locator('#flowView .fn[data-lines]').count());
+  assert((await page.textContent('#flowView')).includes('다 꺼냈으면'), '반복 나가는 길 글자');
+  // 고치면 다시 그림
+  await page.focus('#editor'); await page.keyboard.press('Control+End'); await page.keyboard.type('\nprint("끝")');
+  await page.waitForFunction(() => document.querySelectorAll('#flowView .fn[data-lines]').length === 8);
+  // 상자 → 줄 고르기
+  await page.click('#flowView .fn.ask[data-lines="3"]');
+  const sel = await page.evaluate(() => { const e = document.getElementById('editor'); return e.value.slice(e.selectionStart, e.selectionEnd); });
+  assert(sel === '    if s >= 80:', '고른 줄: ' + JSON.stringify(sel));
+  assert((await page.textContent('#flowMsg')).includes('3번째 줄'), '안내: ' + await page.textContent('#flowMsg'));
+  // 크게 보기
+  await page.click('#flowBig'); await page.waitForSelector('#flowDialog[open] .flow-svg');
+  await page.click('#flowDialog .fn[data-lines="1"]'); await page.waitForFunction(() => !document.getElementById('flowDialog').open);
+  // 실행하면 결과 칸으로
+  await page.click('#runBtn'); await page.waitForFunction(() => document.getElementById('runState').textContent === '실행 완료' || document.getElementById('runState').textContent === '정답');
+  assert(await page.isVisible('#out') && await page.isHidden('#flowPane') && (await page.getAttribute('#outTab', 'aria-selected')) === 'true', '결과 칸으로 안 돌아옴');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('순서도: 한 줄씩 보기를 하면 지금 줄의 상자가 빛나고, 끝나면 「끝」이 빛남', async () => {
+  const page = await open(); await ready(page);
+  await page.fill('#editor', FLOW_CODE); await page.click('#flowTab'); await page.waitForSelector('#flowView .flow-svg');
+  await page.click('#stepBtn'); await page.waitForSelector('#stepPanel:not([hidden]) #stepFlow:not([hidden]) .flow-svg');
+  assert((await page.getAttribute('#stepFlowBtn', 'aria-pressed')) === 'true', '순서도 단추');
+  for (const want of ['1', '2', '3']) {
+    await page.click('#stepNext');
+    const on = await page.$$eval('#stepFlow .fn.on', e => e.map(x => x.dataset.lines));
+    assert(on.length === 1 && on[0] === want, `${want}번째 줄이어야 하는데 ${on}`);
+  }
+  await page.fill('#stepSlider', await page.getAttribute('#stepSlider', 'max')); await page.dispatchEvent('#stepSlider', 'input');
+  await page.waitForFunction(() => document.querySelector('#stepFlow .fn.on')?.dataset.end === 'main');
+  await page.click('#stepFlowBtn'); assert(await page.isHidden('#stepFlow'), '순서도 끄기');
+  await page.click('#stepExit');
+  assert(await page.locator('.flow-svg .fn.on').count() === 0, '나온 뒤에도 빛남');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('순서도: 그림으로 저장하면 PNG 파일이 내려받아지고, 자유 실습장의 C 코드도 그림', async () => {
+  const page = await open(); await ready(page);
+  await page.click('#freeBtn'); await page.waitForSelector('#freePanel');
+  await page.click('.free-tab[data-lang=c]'); await page.waitForFunction(() => document.getElementById('filename').textContent === 'hello.c');
+  await page.click('#flowTab'); await page.waitForSelector('#flowView .flow-svg');
+  assert((await page.textContent('#flowView')).includes('printf'), 'C 상자');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#flowPng')]);
+  assert(dl.suggestedFilename() === 'hello-순서도.png', '파일 이름: ' + dl.suggestedFilename());
+  const buf = await readFile(await dl.path());
+  assert(buf.length > 2000 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47, 'PNG 아님: ' + buf.length);
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('순서도: 3D 실습 방에서도 탭과 상자를 누를 수 있음', async () => {
+  const page = await openWork3d();
+  await page.fill('#editor', FLOW_CODE);
+  await page.click('#flowTab'); await page.waitForSelector('#flowView .flow-svg');
+  const hit = await page.evaluate(() => { const g = document.querySelector('#flowView .fn[data-lines="1"]'), r = g.getBoundingClientRect(); return r.width > 20 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.fn') === g; });
+  assert(hit, '3D 판에서 상자가 안 보이거나 못 누름');
   assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
   await page.done();
 });

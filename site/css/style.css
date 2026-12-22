@@ -636,3 +636,23 @@ nav #bookLink:active{transform:translateY(3px);box-shadow:0 1px 0 #8fa5b8}
 .mode-free .lang-pick{display:none}
 .brand,nav .home-link{white-space:nowrap}
 @media(max-width:1440px){.review-btn .new,.free-btn .new{display:none}}
+
+/* 순서도 (조각 8) */
+.out-tabs{display:flex;gap:4px;align-items:center}
+.out-tabs button{background:none;border:0;border-radius:7px;padding:3px 10px;color:#9fb2c4;font:inherit;font-size:13px;cursor:pointer}
+.out-tabs button[aria-selected=true]{background:#24384c;color:#eef5fb}
+.out-tabs button:hover{color:#fff}
+.console.show-flow #out,.console.show-flow #errBox,.console.show-flow #diff,.console.show-flow #feedback{display:none}
+.flow-tools{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+#flowMsg{flex:1;min-width:160px;font-size:13px;color:#ffcf8f}
+.flow-tools button,#stepFlowBtn{background:#24384c;color:#e0edf3;border:1px solid #4a5f73;border-radius:8px;padding:5px 11px;font-size:13px;cursor:pointer}
+#stepFlowBtn[aria-pressed=true]{background:#ffc07c;border-color:#ffc07c;color:#1f3042;font-weight:700}
+.flow-view{background:#fff;border-radius:10px;padding:8px;overflow:auto;max-height:440px;scrollbar-width:thin}
+.flow-view svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.step-flow{max-height:340px;margin:10px 0}
+#flowDialog{width:min(1200px,94vw)}
+.flow-big-tip{margin:0 0 8px;color:#5a6b7b;font-size:14px}
+.flow-big{overflow:auto;max-height:76vh;background:#fff;border:1px solid #d4dee5;border-radius:10px;padding:10px}
+.flow-big svg{display:block;margin:0 auto;max-width:none}
+#stage3d .flow-view:not(.step-flow){max-height:none}
+#stage3d .step-flow{max-height:300px}
