@@ -2,6 +2,7 @@
 // 글이 많은 판은 카메라를 똑바로 보게 세워 100px 이 화면 100px 이 되게 한다(글자가 흐려지지 않게).
 import { Group, Mesh, BoxGeometry, ConeGeometry, RoundedBoxGeometry, Raycaster, Vector2 } from '../lib/three-kit.js';
 import { V, ease } from './world.js';
+import { unitArt } from '../unit-art.js';
 
 const EDGE = 16, FLOOR = -2;
 const node = (tag, cls, txt) => { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; };
@@ -63,7 +64,8 @@ export function createMapRoom(w) {
       const n = u.flags.length, tw = 2.4 / n;
       u.flags.forEach((d, j) => w.box(tw * .74, .16, .34, d ? mat.green : full || u.done ? mat.white : mat.edge, -1.2 + tw * (j + .5), h + .08, .95, .04, g));
       const btn = node('button', 'stair' + (full ? ' full' : u.done ? ' half' : '')); btn.type = 'button';
-      btn.append(node('b', '', u.last ? '★' : String(i + 1)), node('span', '', u.short));
+      const top = node('div', 'stair-top'), art = unitArt(u.id, 'unit-art stair-art'); top.append(node('b', '', u.last ? '★' : String(i + 1))); if (art) top.prepend(art);
+      btn.append(top, node('span', '', u.short));
       btn.setAttribute('aria-label', `${u.label}, ${u.total}개 중 ${u.done}개 완료`); btn.onclick = () => pick(i);
       return { g, h, btn, pin: w.pin(btn, 0, h - .56, 1.46, g) };
     });

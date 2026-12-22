@@ -53,3 +53,4 @@
 - 화면 밝기(G-1): 고른 값 localStorage `coding-lab-theme`(없으면 자동), 머리에서 바로 읽는 `js/theme.js` → html[data-theme]. 색은 `node tools/theme-css.mjs`가 style.css 의 밝은 바탕·진한 글자를
   이름표(var)로 바꾸고 어두운 짝을 끝에 자동으로 적는다(손으로 고치지 말 것 — 새 색을 넣었으면 다시 돌리기). 자동으로 안 되는 곳은 그 위 「어두운 화면 손질」 묶음.
   3D 흰 물체 위 글자(.k3d·.stair)와 순서도 칸은 늘 밝은 화면 색. smoke 의 lowContrast 가 어두운 화면 글자 대비를 잰다. 사진 `tools/shot-theme.mjs 폴더 dark [3d]`.
+- 단원 그림(G-2): `js/unit-art.js`(u1~u11·p, 남색은 var(--art-ink)). 학습 지도 제목·확인 화면 줄·3D 지도 계단 앞면. 사진 `tools/shot-art.mjs`.

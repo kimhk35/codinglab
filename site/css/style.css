@@ -684,6 +684,13 @@ body:not(.mode-free) #designTab{display:none}
 .design-kinds{display:flex;gap:5px;flex-wrap:wrap;width:100%}
 .design-kinds .dk[aria-pressed=true]{background:#1b3a6e;color:#fff;box-shadow:0 3px 0 #0d2246}
 #designMsg{flex:1;min-width:160px;font-size:13px;color:#ffcf8f}
+/* 단원 그림(G-2) */
+.unit-h{display:flex;align-items:center;gap:10px}.unit-h small{font-weight:400}
+.unit-art{width:58px;height:43px;flex:none}
+.unit-art.mini{width:30px;height:22px;vertical-align:-5px;margin-right:7px}
+.stair-top{display:flex;align-items:center;gap:12px}.stair-art{width:84px;height:62px;margin:-6px 0}
+.stair .unit-art{--art-ink:#16305a;--art-sub:#5a6b7b;--art-paper:#fff}
+html[data-theme=dark]{--art-ink:#d4e3f5;--art-sub:#a9bccf;--art-paper:#1d2c40}
 /* 어두운 화면 손질(G-1): 자동 색으로 안 되는 곳만. 이 규칙들은 theme-css.mjs 가 건드리지 않는다 */
 html[data-theme=dark] dialog{background:var(--bg-ffffff)}
 html[data-theme=dark] dialog::backdrop{background:#03081299}

@@ -1,5 +1,6 @@
 // 실습 화면: 안내 칸 그리기, 채점, 학습 지도, 확인 화면
 import { compareOutput, checkBlanks } from './grade.js';
+import { unitArt } from './unit-art.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -122,7 +123,8 @@ export function renderMap(course, progress, currentId, onPick) {
     const sec = node('section', 'unit'); sec.dataset.unit = u.id;
     const ls = course.lessons.filter(l => l.unit === u.id);
     const cnt = ls.filter(l => progress.isDone(course.lang, l.id)).length;
-    const h = node('h3', '', `${ui + 1}단원 · ${u.title}`); h.append(node('small', '', `  ${cnt} / ${ls.length}`));
+    const h = node('h3', 'unit-h'), art = unitArt(u.id); if (art) h.append(art);
+    h.append(node('span', '', u.id === 'p' ? u.title : `${ui + 1}단원 · ${u.title}`)); h.lastChild.append(node('small', '', `  ${cnt} / ${ls.length}`));
     sec.append(h, node('p', 'unit-goal', u.goal));
     for (const l of ls) {
       const i = course.lessons.indexOf(l);
@@ -150,7 +152,9 @@ export function renderCheck(courses, progress) {
     c.units.forEach((u, ui) => {
       const ls = c.lessons.filter(l => l.unit === u.id);
       const cnt = ls.filter(l => progress.isDone(c.lang, l.id)).length;
-      const row = node('p', 'check-row'); row.append(node('span', '', u.id === 'p' ? u.title : `${ui + 1}단원 ${u.title}`), node('b', '', `${cnt} / ${ls.length}`));
+      const row = node('p', 'check-row'), name = node('span', '', u.id === 'p' ? u.title : `${ui + 1}단원 ${u.title}`), art = unitArt(u.id, 'unit-art mini');
+      if (art) name.prepend(art);
+      row.append(name, node('b', '', `${cnt} / ${ls.length}`));
       box.append(row);
     });
     for (const t of Object.values(st.done[c.lang] || {})) lastTime = Math.max(lastTime, t);

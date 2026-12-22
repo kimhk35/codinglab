@@ -1456,6 +1456,15 @@ const lowContrast = page => page.evaluate(() => {
   }
   return bad;
 });
+check('단원 그림: 학습 지도·확인 화면에 12단원 모두 그림이 있음', async () => {
+  const page = await open(); await ready(page);
+  await page.click('#mapBtn');
+  assert((await page.$$('#unitMap .unit-h svg.unit-art')).length === 12, '지도 그림 수');
+  await page.keyboard.press('Escape'); await page.click('#checkBtn');
+  assert((await page.$$('#checkBody .check-row svg.unit-art')).length === 12 * 4, '확인 화면 그림 수(네 언어)');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
 check('화면 밝기: 어둡게 고르면 기억하고, 자동은 컴퓨터 설정을 따르며, 글자가 모두 잘 읽힘', async () => {
   const page = await open(); await ready(page);
   assert(await page.evaluate(() => document.documentElement.dataset.theme) === 'light', '처음은 밝게');
