@@ -18,6 +18,7 @@ import { reviewData, renderReviewList, passNote } from './review.js';
 import { renderFreePanel, FREE_LESSON } from './free.js';
 import { FREE } from './progress.js';
 import { setupFlow } from './flow-view.js';
+import { setupDesign } from './design-view.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -101,7 +102,17 @@ paintSymbols(lang);
 // 실행기는 언어마다 하나씩, 그 언어를 처음 고를 때 만든다(받는 양이 큰 R 은 R 을 고를 때만 받는다).
 const NAMES = { py: 'Python', r: 'R', c: 'C' };
 const activeLang = () => touring ? 'py' : freeLang || lang; // 사용법 연습은 늘 Python
-const flow = setupFlow({ editor, lang: () => activeLang(), fileName: () => $('filename').textContent, trace: traceForFlow, openRoom: (name, data) => hero.openRoom(name, data) });
+const flow = setupFlow({ editor, lang: () => activeLang(), fileName: () => $('filename').textContent, trace: traceForFlow, openRoom: (name, data) => hero.openRoom(name, data), designer: () => design });
+const design = setupDesign({
+  progress, savePng: (...a) => flow.savePng(...a),
+  file: () => { const f = freeLang && freeId && progress.freeGet(freeLang, freeId); return f ? { lang: freeLang, id: freeId, name: f.name } : null; },
+  onCode(code, name) {
+    const r = progress.freeNew(freeLang, name, code, { auto: true });
+    if (!r.ok) { $('designMsg').textContent = r.message; return; }
+    const l = freeLang; enterFree(l, r.id); flow.showOutput();
+    $('feedback').textContent = `설계도에서 「${r.name}」 파일을 만들었어요. 설명 줄(주석)을 보며 코드를 채워 보세요.`;
+  }
+});
 async function traceForFlow(code) {
   if (running || stepping || !LOADERS[activeLang()]) return null;
   running = true; $('stopBtn').disabled = false; $('runBtn').disabled = true; $('stepBtn').disabled = true;
@@ -415,6 +426,7 @@ $('reviewBtn').onclick = openReview;
 // ---------- 자유 실습장 ----------
 function leaveFree() {
   if (!freeLang) return;
+  flow.leaveDesign();
   freeLang = freeId = null; freeUi = null; editor.readOnly = false; document.body.classList.remove('mode-free');
   if (location.hash === '#free') history.replaceState(null, '', '#work');
 }

@@ -359,7 +359,9 @@ function badge(S, x, y, n) {
   S.push(`<g class="cnt${n ? '' : ' zero'}"><rect x="${x - w / 2}" y="${y - 8}" width="${w}" height="16" rx="8"/><text x="${x}" y="${y}">${t}</text></g>`);
 }
 
+const plusAt = (S, x, y, list, j) => S.push(`<g class="plus" data-slot="${list.$id}:${j}"><title>여기에 상자 넣기</title><circle cx="${x}" cy="${y}" r="8"/><text x="${x}" y="${y}">+</text></g>`);
 function layout(list, S) {
+  if (S.plus && !list.length) return { L: 14, R: 14, H: 24, empty: false, dead: false, draw(cx, y) { S.line(`M${cx} ${y}V${y + 24}`); plusAt(S, cx, y + 12, list, 0); } };
   const parts = list.map(n => n.k === 'if' ? ifLay(n, S) : n.k === 'loop' ? loopLay(n, S) : boxLay(n, S));
   let L = 0, R = 0, H = 0;
   parts.forEach((p, j) => { L = Math.max(L, p.L); R = Math.max(R, p.R); H += p.H + (j ? GAP : 0); });
@@ -371,6 +373,7 @@ function layout(list, S) {
         if (j) { if (!parts[j - 1].dead) S.arrow(cx, yy, cx, yy + GAP, entry(S, list[j])); yy += GAP; }
         p.draw(cx, yy); yy += p.H;
       });
+      if (S.plus) { plusAt(S, cx, y - 12, list, 0); for (let j = 1; j < parts.length; j++) plusAt(S, cx, y + parts.slice(0, j).reduce((h, p) => h + p.H + GAP, 0) - GAP / 2, list, j); plusAt(S, cx, y + this.H + 12, list, parts.length); }
     }
   };
 }
@@ -406,11 +409,11 @@ function drawDiamond(S, n, d, cx, y) {
 function ifLay(n, S) {
   const d = diamond([n.cond]), T = layout(n.then, S), E = layout(n.els, S), hasE = !E.empty;
   const tOff = -Math.max(d.w / 2, T.R + 16), eOff = hasE ? Math.max(d.w / 2, E.L + 16) : d.w / 2 + 18;
-  const bh = Math.max(T.H, E.H), H = d.h + 20 + bh + 20, lw = S.h ? 36 : 0;
+  const pg = S.plus ? 6 : 0, bh = Math.max(T.H, E.H), H = d.h + 20 + bh + 20 + pg, lw = S.h ? 36 : 0;
   return {
     L: Math.max(d.w / 2 + 24 + lw, -tOff + T.L), R: Math.max(d.w / 2 + 40 + lw, eOff + (hasE ? E.R : 6)), H, dead: T.dead && hasE && E.dead,
     draw(cx, y) {
-      const mid = y + d.h / 2, yb = y + d.h + 20, my = yb + bh + 20, tx = cx + tOff, ex = cx + eOff;
+      const mid = y + d.h / 2, yb = y + d.h + 20, my = yb + bh + 20 + pg, tx = cx + tOff, ex = cx + eOff;
       const all = cnt(S, n.line), yes = S.h ? Math.min(all, n.then.length ? entry(S, n.then[0]) : all - (n.els.length ? entry(S, n.els[0]) : 0)) : undefined, no = S.h ? Math.max(0, all - yes) : undefined;
       drawDiamond(S, n, d, cx, y);
       S.label(cx - d.w / 2 - 4, mid - 7, S.h ? `예 ${yes}번` : '예', 'end');
@@ -426,11 +429,11 @@ function ifLay(n, S) {
 function loopLay(n, S) {
   const d = diamond(n.text, n.note), B = layout(n.body, S);
   const inL = Math.max(d.w / 2, B.L) + 26, inR = Math.max(d.w / 2, B.R) + 26;
-  const H = d.h + 20 + B.H + 16 + 16;
+  const pg = S.plus ? 10 : 0, H = d.h + 20 + pg + B.H + 16 + pg + 16;
   return {
     L: inL + 20, R: Math.max(inR + 6, d.w / 2 + tw(n.out, 12) + 10), H, dead: false,
     draw(cx, y) {
-      const mid = y + d.h / 2, yb = y + d.h + 20, by = yb + B.H + 16, ey = by + 16;
+      const mid = y + d.h / 2, yb = y + d.h + 20 + pg, by = yb + B.H + 16 + pg, ey = by + 16;
       const it = S.h ? iters(S, n) : undefined, out = S.h ? entry(S, n) : undefined;
       drawDiamond(S, n, d, cx, y);
       if (B.empty) S.arrowPath(`M${cx} ${y + d.h}V${by}H${cx - inL}V${mid}H${cx - d.w / 2}`, 'back', it);
@@ -451,10 +454,10 @@ function oval(S, cx, y, text, cls, data) {
   S.push(`<g class="fn end ${cls}" ${data}><ellipse cx="${cx}" cy="${y + 17}" rx="${w / 2}" ry="17"/><text x="${cx}" y="${y + 17}">${esc(text)}</text></g>`);
   return w;
 }
-function chart(list, title, startText, endText, key, h) {
+function chart(list, title, startText, endText, key, h, plus = false) {
   const S = [], st = (...a) => S.push(...a);
   const api = {
-    h, cold: [], geo: [], paths: [], push: st,
+    h, plus, cold: [], geo: [], paths: [], push: st,
     line: (d, n) => { api.paths.push({ d, n }); st(`<path class="ln${heat(api, n)}" d="${d}"/>`); },
     arrowPath: (d, c = '', n) => { api.paths.push({ d, n, back: c === 'back' }); st(`<path class="ln ${c}${heat(api, n)}" marker-end="url(#fa)" d="${d}"/>`); },
     arrow: (x1, y1, x2, y2, n) => api.arrowPath(`M${x1} ${y1}V${y2}`, '', n),
@@ -469,7 +472,9 @@ function chart(list, title, startText, endText, key, h) {
   if (title) st(`<text class="tt" x="${cx}" y="14">${esc(title)}</text>`);
   oval(api, cx, top, startText, 'start', '');
   let y = top + 34;
-  api.arrow(cx, y, cx, y + GAP, startN); y += GAP;
+  if (plus) { api.arrow(cx, y, cx, y + GAP + 8, startN); y += 8; }
+  else api.arrow(cx, y, cx, y + GAP, startN);
+  y += GAP;
   if (!B.empty) { B.draw(cx, y); y += B.H; if (!B.dead) api.arrow(cx, y, cx, y + GAP, endN); y += GAP; }
   oval(api, cx, y, endText, 'stop', `data-end="${key}"`);
   return { W, H: y + 34 + 8, body: S.join(''), cold: api.cold, geo: api.geo, paths: api.paths };
@@ -492,7 +497,10 @@ export const FLOW_STYLE = `
 .flow-svg .cnt rect{fill:#e07b00}.flow-svg .cnt.zero rect{fill:#9aa6b2}.flow-svg .cnt text{font:800 11px 'Malgun Gothic',sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
 .flow-svg .lb{font:700 12px 'Malgun Gothic',sans-serif;fill:#c27a2c;dominant-baseline:central}.flow-svg .lb.loop{fill:#2f6db5}
 .flow-svg .tt{font:800 14px 'Malgun Gothic',sans-serif;fill:#142e59;text-anchor:middle}
-.flow-svg .fn[data-lines]{cursor:pointer}`;
+.flow-svg .fn[data-lines]{cursor:pointer}
+.flow-svg .ln{pointer-events:none}.flow-svg .plus{cursor:pointer}.flow-svg .plus circle{fill:#fff;stroke:#3f8a6e;stroke-width:2}.flow-svg .plus text{fill:#3f8a6e;font:800 14px sans-serif;text-anchor:middle;dominant-baseline:central}
+.flow-svg .plus:hover circle,.flow-svg .plus.sel circle{fill:#3f8a6e}.flow-svg .plus:hover text,.flow-svg .plus.sel text{fill:#fff}
+.flow-svg .fn.sel rect,.flow-svg .fn.sel polygon{stroke:#e07b00;stroke-width:4}`;
 
 // 코드 → { svg, width, height, err, count, cold, geo }. 함수가 있으면 함수마다 작은 순서도를 옆에 놓는다.
 // counts = { 줄: 지나간 횟수 } 를 주면 흔적을 칠하고, cold 에 한 번도 안 지나간 줄을 담는다.
@@ -516,4 +524,12 @@ export function flowChart(code, lang, { mergeAt = FLOW_MERGE_AT, counts = null }
     + `<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7d93ab"/></marker></defs>${body}</svg>`;
   const cold = [...new Set(charts.flatMap(c => c.cold))].sort((a, b) => a - b);
   return { svg, width: Math.ceil(W), height: Math.ceil(H), err: p.err, count, cold, geo, paths };
+}
+
+// 설계도(순서도 8-3): 이미 만든 마디 목록(design.js 의 designToFlow)을 그린다. plus = ⊕ 넣을 자리도 그리기
+export function designSvg(list, { plus = true } = {}) {
+  const c = chart(list, '', '시작', '끝', 'main', null, plus), W = Math.ceil(c.W + 20), H = Math.ceil(c.H + 10);
+  const svg = `<svg class="flow-svg design" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="설계도"><style>${FLOW_STYLE}</style>`
+    + `<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7d93ab"/></marker></defs><g transform="translate(10 6)">${c.body}</g></svg>`;
+  return { svg, width: W, height: H };
 }

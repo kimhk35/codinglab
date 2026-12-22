@@ -1439,6 +1439,46 @@ check('자유 실습장: 실습 코드를 가져가고, 한 줄씩 보기도 됨
   assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
   await page.context().close();
 });
+check('설계도: ⊕로 상자 넣기·고치기·지우기 → 코드 뼈대 새 파일 → 파일마다 따로 저장(실습 화면엔 탭 없음)', async () => {
+  const page = await open(); await ready(page);
+  assert(await page.isHidden('#designTab'), '실습 화면에 설계도 탭이 보임');
+  await page.click('#freeBtn'); await page.waitForSelector('#freePanel');
+  await page.click('#designTab'); await page.waitForSelector('#designView .plus');
+  const put = async (slot, kind, text) => {
+    await page.click(`#designView .plus[data-slot="${slot}"]`); await page.click(`.design-kinds [data-kind="${kind}"]`);
+    await page.fill('#designText', text); await page.click('#designEdit .go');
+    await page.waitForFunction(() => document.getElementById('designEdit').hidden);
+  };
+  await put('m:0', 'do', 'total = 0');
+  await put('m:1', 'loop', 'for s in [90, 75]');
+  await put('m.1b:0', 'if', 's >= 80');
+  await put('m.1b.0t:0', 'io', '합격 알리기');
+  await put('m:2', 'io', 'print(total)');
+  assert((await page.$$('#designView .fn[data-lines]')).length === 5, '상자 수');
+  await page.click('#designView .fn[data-lines="5"]'); await page.fill('#designText', 'print("끝", total)'); await page.click('#designEdit .go');
+  assert((await page.textContent('#designView')).includes('print("끝", total)'), '고치기');
+  // 안에 상자가 든 반복을 지울 때는 한 번 더 묻는다
+  await page.click('#designView .fn[data-lines="2"]'); await page.click('.design-del');
+  assert((await page.textContent('#designMsg')).includes('2개도 함께'), '두 번 묻기: ' + await page.textContent('#designMsg'));
+  await page.click('#designEdit button:last-child');
+  await page.reload(); await ready(page); await page.click('#designTab'); await page.waitForSelector('#designView .fn[data-lines="5"]');
+  await page.click('#designCode');
+  await page.waitForFunction(() => document.getElementById('filename').textContent === 'hello-뼈대.py');
+  const code = await page.inputValue('#editor');
+  assert(code.includes('for s in [90, 75]:') && code.includes('    if s >= 80:') && code.includes('print("합격 알리기")'), '뼈대: ' + code);
+  assert(await page.isVisible('#out') && (await page.textContent('#feedback')).includes('뼈대'), '결과 탭·안내');
+  await page.click('#designTab'); await page.waitForSelector('#designView .plus');
+  assert((await page.$$('#designView .fn[data-lines]')).length === 0, '새 파일의 설계도는 비어 있어야 함');
+  await page.click('#runBtn'); await page.waitForFunction(() => document.getElementById('runState').textContent === '실행 완료', null, { timeout: 90000 });
+  assert((await page.textContent('#out')).includes('끝 0'), '뼈대 실행: ' + await page.textContent('#out'));
+  await page.click('#designTab');
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(async e => { throw new Error('저장 안 됨: ' + await page.textContent('#designMsg') + ' | ' + page.errors.join(' | ')); }), page.click('#designPng')]);
+  assert(dl.suggestedFilename() === 'hello-뼈대-설계도.png', 'PNG 이름');
+  await page.click('#mapBtn'); await page.click('#unitMap [data-lesson="py-u1-05"]');
+  assert(await page.isHidden('#designTab') && await page.isVisible('#out'), '실습으로 돌아오면 결과 탭');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
 check('자유 실습장: 3D 실습 방의 판에서도 파일을 고를 수 있음', async () => {
   const page = await openWork3d();
   await page.click('#freeBtn'); await page.waitForSelector('#freePanel');

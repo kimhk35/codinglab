@@ -22,6 +22,8 @@ const SHELL = [
   'js/free.js',
   'js/flow.js',
   'js/flow-view.js',
+  'js/design.js',
+  'js/design-view.js',
   'js/world/flow-room.js',
   'js/explain-step.js',
   'js/grade.js',

@@ -1,0 +1,21 @@
+// 설계도 사진. 사용: node tools/shot-design.mjs <폴더>
+import { chromium } from 'playwright-core';
+import { startServer } from './serve.mjs';
+const out = process.argv[2], s = await startServer(5198), b = await chromium.launch({ channel: 'msedge' });
+const p = await (await b.newContext({ viewport: { width: 1366, height: 900 } })).newPage();
+p.on('pageerror', e => console.log('ERR', e.message));
+await p.goto('http://127.0.0.1:5198/'); await p.evaluate(() => { localStorage.setItem('coding-lab-tour', '1'); localStorage.setItem('coding-lab-3d', 'off'); });
+await p.goto('http://127.0.0.1:5198/#free'); await p.waitForSelector('#freePanel'); await p.click('#designTab');
+const put = async (slot, kind, text) => { await p.click(`#designView .plus[data-slot="${slot}"]`); await p.click(`.design-kinds [data-kind="${kind}"]`); await p.fill('#designText', text); await p.click('#designEdit .go'); };
+await put('m:0', 'io', '설문 자료 불러오기');
+await put('m:1', 'do', '빈 응답 지우기');
+await put('m:2', 'loop', '학생이 남았나?');
+await put('m.2b:0', 'if', '점수가 80 이상인가?');
+await put('m.2b.0t:0', 'do', '합격 수 늘리기');
+await put('m.2b.0e:0', 'io', '보충 안내 보내기');
+await put('m:3', 'io', '결과 표 보이기');
+await p.click('#designView .plus[data-slot="m:4"]');
+await p.locator('.console').screenshot({ path: `${out}/ds-edit.png` });
+await p.click('#designEdit button:last-child'); await p.click('#designCode'); await p.waitForTimeout(500);
+await p.screenshot({ path: `${out}/ds-code.png` });
+await b.close(); s.close();

@@ -48,3 +48,5 @@
   8-1 흔적: `flowChart(code, lang, { counts })`(viz.js lineCounts)로 칠함. 반복 머리 줄은 돌 때마다 세므로 들어온 횟수 = 머리 − 몸통 첫 줄. 「지나간 길 보기」는 app.js traceForFlow 로 한 번 더 돌린다.
   8-2 3D 길: `js/world/flow-room.js`(방 이름 flow, 판은 `#flowRoomPanel` 창을 빌림, geo·paths 로 판·길을 깔고 공은 튀어 옮김). 3D 아니면 단추 숨김, 좁으면 창으로.
   방 카메라 up(위아래 각도 제한)을 seat 높이에 맞출 것 — 안 맞으면 판이 화면 밖으로 간다. 사진 `tools/shot-flow-room.mjs`.
+  8-3 설계도: 자유 실습장만 「설계도」 탭. 규칙 `js/design.js`(마디 주소 m.2b.0t, 코드 뼈대 py·r·c, 쉬운 말=주석·Python은 pass), 화면 `js/design-view.js`, 파일마다 progress `freeDesign/freeSetDesign`.
+  ⊕는 flow.js chart 의 plus 모드(designSvg). 화살표 선은 pointer-events:none(⊕를 가림). 사진 `tools/shot-design.mjs`.

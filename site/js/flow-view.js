@@ -6,7 +6,7 @@ import { describeStep } from './explain-step.js';
 
 const $ = id => document.getElementById(id);
 
-export function setupFlow({ editor, lang, fileName, trace, openRoom }) {
+export function setupFlow({ editor, lang, fileName, trace, openRoom, designer = () => null }) {
   const con = document.querySelector('.console');
   let tab = 'out', last = '', timer = 0, poll = 0, cur = -1, stepping = false;
   let heat = null, heatKey = '', stepCounts = null;   // heat = 「지나간 길 보기」로 센 { 줄: 횟수 }
@@ -48,15 +48,16 @@ export function setupFlow({ editor, lang, fileName, trace, openRoom }) {
   }
   function setTab(t) {
     tab = t;
-    con.classList.toggle('show-flow', t === 'flow');
-    $('flowPane').hidden = t !== 'flow';
-    $('outTab').setAttribute('aria-selected', String(t === 'out'));
-    $('flowTab').setAttribute('aria-selected', String(t === 'flow'));
+    con.classList.toggle('show-flow', t !== 'out');
+    $('flowPane').hidden = t !== 'flow'; $('designPane').hidden = t !== 'design';
+    for (const [id, v] of [['outTab', 'out'], ['flowTab', 'flow'], ['designTab', 'design']]) $(id).setAttribute('aria-selected', String(t === v));
     clearInterval(poll);
     if (t === 'flow') { paintHeatBtn(); refresh(true); poll = setInterval(refresh, 700); }   // 실습을 바꾸거나 처음 코드로 되돌려도 따라 그린다
+    if (t === 'design') { designer()?.render(); poll = setInterval(() => designer()?.refresh(), 700); }
   }
   $('outTab').onclick = () => setTab('out');
   $('flowTab').onclick = () => setTab('flow');
+  $('designTab').onclick = () => setTab('design');
   editor.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(refresh, 250); });
   // 편집 중에는 글쇠 자리의 줄 상자를 옅게 짚어 준다
   const caret = () => { if (tab !== 'flow' || stepping) return; cur = editor.value.slice(0, editor.selectionStart).split('\n').length; paint(); };
@@ -100,23 +101,26 @@ export function setupFlow({ editor, lang, fileName, trace, openRoom }) {
   };
 
   $('flowBig').onclick = () => { $('flowBigView').innerHTML = flowChart(editor.value, lang(), { counts: stepping ? stepCounts : mainCounts() }).svg; paint(); $('flowDialog').showModal(); };
-  $('flowPng').onclick = async () => {
+  $('flowPng').onclick = () => {
     const r = flowChart(editor.value, lang(), { counts: mainCounts() });
     if (!r.svg) { $('flowMsg').textContent = '저장할 순서도가 없어요.'; return; }
+    savePng(r, (fileName() || 'code').replace(/\.[^.]+$/, '') + '-순서도.png', t => { $('flowMsg').textContent = t; });
+  };
+  async function savePng(r, name, say) {
     const url = URL.createObjectURL(new Blob([r.svg], { type: 'image/svg+xml' })), img = new Image();
     try { await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; }); }
-    catch { $('flowMsg').textContent = '그림을 만들지 못했어요.'; return; }
+    catch { say('그림을 만들지 못했어요.'); return; }
     finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
     const k = Math.min(2, 8000 / Math.max(r.width, r.height)), c = document.createElement('canvas');
     c.width = Math.round(r.width * k); c.height = Math.round(r.height * k);
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.scale(k, k); x.drawImage(img, 0, 0);
     c.toBlob(b => {
-      const a = document.createElement('a'), name = (fileName() || 'code').replace(/\.[^.]+$/, '') + '-순서도.png';
+      const a = document.createElement('a');
       a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      $('flowMsg').textContent = `「${name}」으로 저장했어요.`;
+      say(`「${name}」으로 저장했어요.`);
     }, 'image/png');
-  };
+  }
 
   // 3D 순서도 길: 한 번 돌려 본 기록을 판 옆의 단추로 넘기며 공을 옮긴다(3D가 안 되면 같은 판을 창으로)
   let room = null;   // { t, code, lines, api, k }
@@ -170,6 +174,8 @@ export function setupFlow({ editor, lang, fileName, trace, openRoom }) {
 
   return {
     showOutput: () => { if (tab !== 'out') setTab('out'); },
+    leaveDesign: () => { if (tab === 'design') setTab('out'); },
+    savePng,
     stepping(on) {
       stepping = on;
       if (on) showStepFlow(tab === 'flow');

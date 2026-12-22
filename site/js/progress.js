@@ -113,6 +113,12 @@ export function createProgress(storage) {
     },
     freeCopy(lang, id) { const f = freeBox(lang).files[id]; return f ? this.freeNew(lang, f.name + ' 복사본', f.code, { auto: true }) : { ok: false, message: '파일을 찾을 수 없어요.' }; },
     freeDelete(lang, id) { const b = freeBox(lang); delete b.files[id]; if (b.cur === id) b.cur = null; save(); },
+    freeDesign: (lang, id) => freeBox(lang).files[id]?.design || null,
+    freeSetDesign(lang, id, design) {
+      const f = freeBox(lang).files[id]; if (!f) return { ok: false, message: '파일을 찾을 수 없어요.' };
+      const s = JSON.stringify(design); if (s.length > 40000) return { ok: false, message: '설계도가 너무 커요. 상자를 줄여 주세요.' };
+      f.design = JSON.parse(s); save(); return { ok: true };
+    },
     freeSave(lang, id, code, now = Date.now()) {
       const f = freeBox(lang).files[id]; if (!f) return { ok: false, message: '파일을 찾을 수 없어요.' };
       if (String(code).length > FREE.chars) return { ok: false, message: tooLong };
