@@ -318,7 +318,7 @@ h2{font-size:21px}
 .view-home main{min-height:calc(100dvh - 73px - 62px);display:grid;align-content:center}
 .hero{margin:24px 0}
 .hero-btn{padding:13px 22px;font-size:17px;font-weight:800;border-radius:10px}
-.hero-links{display:flex;gap:18px;margin-top:14px;flex-wrap:wrap}
+.hero-links{display:flex;gap:8px 16px;margin-top:14px;flex-wrap:wrap}
 .hero-links button,.hero-links a{color:#cfe0f2;font-size:15px;font-weight:650;text-decoration:underline;text-underline-offset:4px;padding:0}
 .hero-links button:hover,.hero-links a:hover{color:#fff}
 .new{display:inline-block;background:#d9513f;color:#fff;font-size:10.5px;font-weight:800;line-height:1.5;border-radius:5px;padding:0 5px;margin-left:3px;vertical-align:2px}
@@ -598,6 +598,41 @@ nav #bookLink:active{transform:translateY(3px);box-shadow:0 1px 0 #8fa5b8}
 .rv-card .rv-go{margin-top:auto;align-self:stretch;border:0;border-radius:14px;padding:14px;font:700 26px/1 inherit;background:linear-gradient(#7fd3a8,#4fb383);color:#08321d;box-shadow:0 7px 0 #2f8a5f;cursor:pointer}
 .rv-card .rv-go:active{transform:translateY(5px);box-shadow:0 2px 0 #2f8a5f}
 .rv-card.empty{justify-content:center;align-items:center;text-align:center}
-@media(max-width:900px){.review-btn .new,.review-btn .rv-long,.view-work nav .nav-long{display:none}}
+@media(max-width:1200px){.review-btn .new,.review-btn .rv-long,.free-btn .new,.free-btn .rv-long,.view-work nav .nav-long{display:none}}
 @media(max-width:380px){nav{gap:3px}nav>button,nav .help-btn{padding:3px 5px}}
 @media(max-width:480px){nav .nav-long{display:none}}
+/* 자유 실습장 (조각 7) */
+.mode-free #freeBtn{transform:translateY(3px);background:#ffb45f;box-shadow:0 1px 0 #b86d1c!important}
+
+.mode-free #reset,.mode-free #toFree,.mode-self #toFree,.mode-tour #toFree{display:none}
+.head-btns{display:flex;gap:14px}
+#freeHome{font-weight:700}
+.kind-free{background:#2f6db5;color:#fff}
+.free-panel h3{margin:6px 0 2px}
+.free-note{font-size:13px;color:#8a5a12;background:#fff3dc;border-radius:8px;padding:6px 9px;margin:6px 0 10px}
+.free-tabs{display:flex;gap:6px;margin-bottom:8px}
+.free-tab{flex:1;border:0;border-radius:9px;padding:5px 0;font-weight:700;font-size:14px;background:linear-gradient(#fff,#e6edf3);color:#172f50;box-shadow:0 3px 0 #9db0c1;cursor:pointer}
+.free-tab[aria-selected=true]{background:#1b3a6e;color:#fff;box-shadow:0 3px 0 #0d2246}
+.free-tab.off{opacity:.45;cursor:not-allowed}
+.free-list{display:flex;flex-direction:column;gap:4px;max-height:260px;overflow:auto;padding:2px}
+.free-file{display:flex;align-items:center;gap:8px;border:0;border-radius:8px;padding:6px 9px;background:#f4f7fa;text-align:left;cursor:pointer;font:14px 'IBM Plex Mono',Consolas,'Malgun Gothic',monospace;color:#1d3046}
+.free-file:before{content:'📄'}
+.free-file[aria-pressed=true]{background:#e7f0fb;outline:2px solid #2f6db5}
+.free-file .free-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.free-file i{margin-left:auto;font:12px 'Malgun Gothic',sans-serif;color:#6a7d90;font-style:normal;white-space:nowrap}
+.free-empty{color:#6a7d90;font-size:14px}
+.free-acts{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.free-acts button,.free-ask button{border:0;border-radius:9px;padding:5px 11px;font-size:14px;font-weight:700;color:#172f50;background:linear-gradient(#fff,#e6edf3);box-shadow:0 4px 0 #9db0c1;cursor:pointer}
+.free-acts button:disabled{opacity:.45;cursor:default}
+.free-acts .go,.free-ask .go{background:linear-gradient(#7fd3a8,#4fb383);color:#08321d;box-shadow:0 4px 0 #2f8a5f}
+.free-acts .free-del,.free-del-yes{color:#9b2327!important}
+.free-ask{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;padding:9px 10px;border-radius:9px;background:#eef4fb;font-size:14px}
+.free-ask input{flex:1;min-width:110px;font:inherit;padding:4px 8px;border:1px solid #c3d2e2;border-radius:7px}
+.free-ask.danger{background:#fdecec}
+.free-ext{color:#56697c;font-family:Consolas,monospace}
+.free-msg{min-height:1.4em;margin:8px 0 0;font-size:14px;color:#1d5c3a}.free-msg.bad{color:#9b2327}
+#stage3d .route p.route-tut{display:block;font-size:16px}
+.meta .kind-free{background:#2f6db5!important}
+.mode-free .lang-pick{display:none}
+.brand,nav .home-link{white-space:nowrap}
+@media(max-width:1440px){.review-btn .new,.free-btn .new{display:none}}

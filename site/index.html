@@ -10,7 +10,7 @@
 </head>
 <body>
 <header><div class="bar"><a class="brand" href="./" id="brandLink"><span class="brand-icon" aria-hidden="true">⌁</span>Coding Lab</a>
-<nav aria-label="주 메뉴"><a href="./" id="homeLink" class="home-link">← 첫 화면</a><label class="lang-pick"><span class="sr">배울 언어</span><select id="langSel"></select></label><button id="mapBtn"><span class="nav-long">학습 </span>지도</button><button id="reviewBtn" class="review-btn"><span class="rv-long">오늘의 </span>복습 <b class="new">NEW</b><i id="reviewCount" hidden></i></button><button id="checkBtn">확인<span class="nav-long"> 화면</span></button><a href="/book/" id="bookLink">책 <b class="new">NEW</b></a><button id="helpBtn" class="help-btn">? 사용법</button></nav><span id="netBadge" class="net-badge" role="status" hidden></span></div></header>
+<nav aria-label="주 메뉴"><a href="./" id="homeLink" class="home-link">← 첫 화면</a><label class="lang-pick"><span class="sr">배울 언어</span><select id="langSel"></select></label><button id="mapBtn"><span class="nav-long">학습 </span>지도</button><button id="reviewBtn" class="review-btn"><span class="rv-long">오늘의 </span>복습 <b class="new">NEW</b><i id="reviewCount" hidden></i></button><button id="freeBtn" class="free-btn">자유<span class="rv-long"> 실습</span> <b class="new">NEW</b></button><button id="checkBtn">확인<span class="nav-long"> 화면</span></button><a href="/book/" id="bookLink">책 <b class="new">NEW</b></a><button id="helpBtn" class="help-btn" aria-label="사용법">?<span class="nav-long"> 사용법</span></button></nav><span id="netBadge" class="net-badge" role="status" hidden></span></div></header>
 <div id="stage3d"></div>
 <main id="top">
 <section class="hero" id="home">
@@ -18,7 +18,7 @@
 <h1>코드가 한 줄씩<br>움직이는 걸 보며 배워요</h1>
 <p class="lead" id="heroLead">설치 없이 진짜 Python을 실행하며 배우는 실습실이에요. 6단원과 프로젝트를 차례로 풀어요.</p>
 <button class="hero-btn" id="startBtn">▶ 1단원부터 시작하기</button>
-<div class="hero-links"><a href="/book/" id="bookHome">책 읽기 · 처음 만나는 파이썬 <b class="new">NEW</b></a><button id="reviewHome" type="button" hidden>오늘의 복습</button><button id="tourLink" type="button">1분 사용법 보기</button><button id="restartLink" type="button" hidden>처음부터 하기</button></div>
+<div class="hero-links"><a href="/book/" id="bookHome">책 읽기 · 처음 만나는 파이썬 <b class="new">NEW</b></a><button id="reviewHome" type="button" hidden>오늘의 복습</button><button id="freeHome" type="button">자유 실습장 <b class="new">NEW</b></button><button id="tourLink" type="button">1분 사용법 보기</button><button id="restartLink" type="button" hidden>처음부터 하기</button></div>
 <div class="home-prog" id="homeProg"><div class="row"><span>내 진도</span><span id="homeCount"></span></div><div class="segs" id="homeSegs"></div></div>
 </div>
 <figure class="demo" id="demo" aria-label="한 줄씩 보기 미리보기: 1부터 4까지 더하는 코드">
@@ -33,7 +33,7 @@
 <div class="bench">
 <article class="guide" id="guide"></article>
 <div class="ide">
-<div class="editor-head"><span class="file"><i></i><span id="filename">main.py</span></span><button id="reset" title="이 실습의 처음 코드로 되돌리기">처음 코드로</button></div>
+<div class="editor-head"><span class="file"><i></i><span id="filename">main.py</span></span><span class="head-btns"><button id="toFree" title="지금 코드를 자유 실습장에 새 파일로 복사해 마음대로 바꿔 보기">자유 실습장으로 ↗</button><button id="reset" title="이 실습의 처음 코드로 되돌리기">처음 코드로</button></span></div>
 <div id="symbolBar" class="symbol-bar" aria-label="기호 입력 줄"></div>
 <label class="sr" for="editor">실습 코드 편집기</label>
 <div class="codewrap"><div id="codeMarks" aria-hidden="true"></div><div id="linkMark" hidden aria-hidden="true"></div><div id="errMark" hidden aria-hidden="true"><span id="errCaret" hidden>▲</span></div><div id="errTip" class="err-tip" hidden aria-hidden="true"></div><div id="lineMark" hidden aria-hidden="true"></div><pre id="gutter" aria-hidden="true"></pre><textarea id="editor" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>

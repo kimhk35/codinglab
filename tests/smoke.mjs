@@ -1371,12 +1371,81 @@ check('복습: 3D 복습 방에서 카드를 눌러 풀기', async () => {
 });
 
 check('복습: 메뉴 단추가 늘어도 어느 폭에서나 가로로 넘치지 않음', async () => {
-  for (const width of [360, 390, 480, 720, 820, 1024]) {
-    const page = await open({ viewport: { width, height: 800 } });
+  for (const width of [360, 390, 480, 720, 820, 1000, 1100, 1200, 1280, 1366]) for (const home of [false, true]) {
+    const page = await open({ home, viewport: { width, height: 800 } });
     const w = await page.evaluate(() => document.documentElement.scrollWidth);
-    assert(w <= width, `${width}px 실습 화면 가로 폭: ${w}`);
+    assert(w <= width, `${width}px ${home ? '첫' : '실습'} 화면 가로 폭: ${w}`);
     await page.context().close();
   }
+});
+
+// ---------- 고도화 5 조각 7: 자유 실습장 ----------
+const freeMsg = page => page.textContent('#freeMsg');
+check('자유 실습장: hello 실행 → 새 파일·이름 바꾸기·복사·지우기(확인) → 새로 고쳐도 그대로', async () => {
+  const page = await open(); await ready(page);
+  await page.click('#freeBtn'); await page.waitForSelector('#freePanel');
+  assert(page.url().endsWith('#free') && (await page.textContent('#filename')) === 'hello.py', '주소·파일: ' + page.url() + ' ' + await page.textContent('#filename'));
+  assert((await page.textContent('#route')).includes('자유 실습장') && await page.isHidden('#reset') && await page.isHidden('#toFree'), '실습용 단추가 남음');
+  await ready(page); await page.click('#runBtn');
+  await page.waitForFunction(() => document.getElementById('runState').textContent === '실행 완료');
+  assert((await page.textContent('#out')).trim() === '안녕하세요!' && await page.locator('#passNext').count() === 0, '실행 결과·채점');
+  // 새 파일(입력칸도 씀)
+  await page.click('.free-new'); await page.fill('#freeName', '별찍기.py'); await page.click('.free-ask .go');
+  await page.waitForFunction(() => document.getElementById('filename').textContent === '별찍기.py');
+  const r = await runCode(page, 'n = int(input())\nfor i in range(n):\n    print("*" * (i + 1))', '3');
+  assert(r.out.trim() === '*\n**\n***' && r.state === '실행 완료', '별찍기: ' + r.out);
+  // 같은 이름은 거절, 이름 바꾸기
+  await page.click('.free-new'); await page.fill('#freeName', 'hello'); await page.click('.free-ask .go');
+  assert((await freeMsg(page)).includes('같은 이름'), '같은 이름 안내: ' + await freeMsg(page));
+  await page.click('.free-ask button:not(.go)');
+  await page.click('.free-rename'); await page.fill('#freeName', '삼각형'); await page.click('.free-ask .go');
+  await page.waitForFunction(() => document.getElementById('filename').textContent === '삼각형.py');
+  // 복사 → 지우기(그만두기 먼저)
+  await page.click('.free-copy'); await page.waitForFunction(() => document.getElementById('filename').textContent === '삼각형 복사본.py');
+  assert((await page.inputValue('#editor')).includes('"*" * (i + 1)'), '복사본 내용');
+  await page.click('.free-del'); assert((await page.textContent('.free-ask.danger')).includes('되돌릴 수 없어요'), '지우기 확인 없음');
+  await page.click('.free-ask.danger button:not(.free-del-yes)'); assert(await page.locator('.free-file').count() === 3, '그만두기인데 지워짐');
+  await page.click('.free-del'); await page.click('.free-del-yes');
+  await page.waitForFunction(() => document.querySelectorAll('.free-file').length === 2);
+  // 새로 고쳐도 자유 실습장, 마지막 파일
+  await page.reload(); await page.waitForSelector('#freePanel');
+  assert((await page.textContent('.free-file[aria-pressed=true]')).includes('삼각형') || (await page.textContent('#filename')).endsWith('.py'), '새로 고친 뒤 파일');
+  const names = await page.$$eval('.free-file .free-name', e => e.map(x => x.textContent));
+  assert(names.includes('삼각형.py') && names.includes('hello.py'), '목록: ' + names);
+  // 다른 언어 탭, MATLAB 은 꺼짐
+  await page.click('.free-tab[data-lang=c]'); await page.waitForFunction(() => document.getElementById('filename').textContent === 'hello.c');
+  assert((await page.inputValue('#editor')).includes('printf') && await page.isDisabled('.free-tab.off'), 'C 탭·MATLAB');
+  // 학습 지도에서 실습을 고르면 자유 실습장에서 나옴
+  await page.click('#mapBtn'); await page.click('#unitMap [data-lesson="py-u1-02"]');
+  await page.waitForFunction(() => location.hash === '#work' && !document.getElementById('freePanel'));
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('자유 실습장: 실습 코드를 가져가고, 한 줄씩 보기도 됨', async () => {
+  const page = await open(); await ready(page);
+  await page.click('#mapBtn'); await page.click('#unitMap [data-lesson="py-u1-05"]');
+  await page.fill('#editor', 'print(2 + 3)\nx = 10\nprint(x * 2)');
+  await page.click('#toFree'); await page.waitForSelector('#freePanel');
+  assert((await page.textContent('#filename')) === '글자 2와 수 2는 달라요.py', '파일 이름: ' + await page.textContent('#filename'));
+  assert((await page.inputValue('#editor')).includes('x * 2') && (await freeMsg(page)).includes('가져왔어요'), '가져온 내용·안내');
+  await ready(page); await page.click('#stepBtn'); await page.waitForSelector('#stepPanel:not([hidden])');
+  for (let i = 0; i < 2; i++) await page.click('#stepNext');
+  assert((await page.textContent('#varBoxes .box[data-name=x] .val')) === '10', 'x 상자');
+  await page.click('#stepExit');
+  // 원래 실습 코드는 그대로
+  await page.goBack(); await page.waitForFunction(() => location.hash === '#work' && document.getElementById('guide').dataset.lesson === 'py-u1-05');
+  assert((await page.inputValue('#editor')).includes('x * 2'), '실습 코드가 사라짐');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('자유 실습장: 3D 실습 방의 판에서도 파일을 고를 수 있음', async () => {
+  const page = await openWork3d();
+  await page.click('#freeBtn'); await page.waitForSelector('#freePanel');
+  await page.click('.free-new'); await page.fill('#freeName', '삼디'); await page.click('.free-ask .go');
+  const hit = await page.evaluate(() => { const b = document.querySelector('.free-file[aria-pressed=true]'), r = b.getBoundingClientRect(); return document.elementFromPoint(r.left + 20, r.top + r.height / 2)?.closest('.free-file') === b; });
+  assert(hit && (await page.textContent('#filename')) === '삼디.py', '3D 판에서 파일 단추를 못 누름');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.done();
 });
 
 // ---------- 실행 ----------

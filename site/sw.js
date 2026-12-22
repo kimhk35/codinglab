@@ -19,6 +19,7 @@ const SHELL = [
   'js/courses/r.js',
   'js/courses/r-more.js',
   'js/errors-ko.js',
+  'js/free.js',
   'js/explain-step.js',
   'js/grade.js',
   'js/hero.js',

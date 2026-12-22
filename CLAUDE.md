@@ -39,3 +39,6 @@
 - 오늘의 복습(조각 6): 규칙은 `js/progress.js`(review·rdrafts·rday, REVIEW 값), 목록·말은 `js/review.js`, 3D 방은 `rooms.js`의 createReviewRoom(책상 카드 + 7일 블록).
   복습으로 연 실습(`select(i, { review: true })`)은 처음 코드로 시작하고 코드를 rdrafts 에 따로 둔다. 틀림 = 실행 오류·틀린 결과·MATLAB 비교 다름(빈칸은 안 셈), 이미 푼 실습은 복습 중일 때만 셈.
   메뉴가 꽉 차 있어 좁은 폭에서는 글자를 줄인다(.nav-long, .rv-long) — 메뉴 단추를 더하면 폭 시험(360~1024)을 꼭 돌릴 것. 사진은 `tools/shot-review.mjs`.
+- 자유 실습장(조각 7): 주소 `#free`, 파일 규칙은 `js/progress.js`(free·FREE·HELLO, 언어마다 30개·5만 자), 판은 `js/free.js`(창 대신 판 안에서 묻기),
+  app.js 의 `freeLang`이 켜져 있으면 lesson()=FREE_LESSON, 채점 없이 실행. `select()`는 늘 자유 실습장에서 나온다(leaveFree). 실습의 「자유 실습장으로 ↗」은 이름의 못 쓰는 글자를 뺀다.
+  메뉴 폭: 1440 이하 NEW 숨김, 1200 이하 「복습」「자유」와 실습 화면의 짧은 이름, 480 이하 「지도」「확인」「?」. 사진은 `tools/shot-free.mjs`.

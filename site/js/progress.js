@@ -1,7 +1,11 @@
 // 진도·작성 코드 저장. 저장소가 없거나 막혀도 메모리로 동작한다.
 // 오늘의 복습(조각 6): review[언어][실습] = { miss, saw, stage, due, why } · rdrafts = 복습 때 쓴 코드(맞힌 코드와 따로) · rday = 오늘 끝낸 복습 수
 const KEY = 'coding-lab-v2';
-const empty = () => ({ app: 'coding-lab', v: 2, name: '', done: {}, drafts: {}, last: {}, review: {}, rdrafts: {}, rday: { day: '', n: 0 } });
+const empty = () => ({ app: 'coding-lab', v: 2, name: '', done: {}, drafts: {}, last: {}, review: {}, rdrafts: {}, rday: { day: '', n: 0 }, free: {} });
+// 자유 실습장(조각 7): free[언어] = { files: { 번호: { name, code, t } }, cur, init }
+export const FREE = { max: 30, chars: 50000, nameLen: 30, langs: ['py', 'r', 'c'], ext: { py: 'py', r: 'R', c: 'c' } };
+export const HELLO = { py: 'print("안녕하세요!")\n', r: 'cat("안녕하세요!\\n")\n', c: '#include <stdio.h>\n\nint main() {\n  printf("안녕하세요!\\n");\n  return 0;\n}\n' };
+const BAD_NAME = /[\\/:*?"<>|]/;
 export const REVIEW = { first: 3, second: 7, perDay: 3, misses: 3 };
 // 그 날의 0시(브라우저 시각). 날짜 계산은 여름시간이 없어도 안전하게 Date 로 한다
 export const dayStart = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
@@ -20,6 +24,23 @@ export function createProgress(storage) {
   const waiting = until => Object.entries(state.review || {}).flatMap(([lang, b]) => Object.entries(b || {})
     .filter(([, r]) => r?.stage && r.due <= until).map(([id, r]) => ({ lang, id, stage: r.stage, due: r.due, why: r.why || 'miss' })))
     .sort((a, b) => a.due - b.due || a.lang.localeCompare(b.lang) || a.id.localeCompare(b.id));
+  // 언어마다 처음 열 때 인사 파일 하나를 만들어 둔다(다 지운 뒤에는 다시 만들지 않는다)
+  function freeBox(lang) {
+    const b = ((state.free ??= {})[lang] ??= { files: {}, cur: null, init: false });
+    b.files ??= {};
+    if (!b.init) { b.init = true; if (!Object.keys(b.files).length) { const id = 'f0' + lang; b.files[id] = { name: 'hello', code: HELLO[lang] || '', t: 0 }; b.cur = id; } save(); }
+    return b;
+  }
+  const taken = (b, n) => Object.values(b.files).some(f => f.name.toLowerCase() === n.toLowerCase());
+  const tooLong = `한 파일은 ${FREE.chars.toLocaleString()}자까지 저장돼요. 파일을 나눠 주세요.`;
+  function cleanName(lang, raw) {
+    let n = String(raw ?? '').trim().replace(/\s+/g, ' ');
+    const ext = '.' + FREE.ext[lang]; if (n.toLowerCase().endsWith(ext.toLowerCase())) n = n.slice(0, -ext.length).trim();
+    if (!n) return { message: '파일 이름을 써 주세요.' };
+    if (BAD_NAME.test(n) || n.startsWith('.')) return { message: '이름에 \\ / : * ? " < > | 는 쓸 수 없어요.' };
+    if (n.length > FREE.nameLen) return { message: `이름은 ${FREE.nameLen}자까지 쓸 수 있어요.` };
+    return { name: n };
+  }
   return {
     load: () => state,
     markDone(lang, id) { bucket('done', lang)[id] = Date.now(); save(); },
@@ -68,6 +89,35 @@ export function createProgress(storage) {
       }
       return plan;
     },
+    // ---------- 자유 실습장 ----------
+    freeList(lang) { const b = freeBox(lang); return Object.entries(b.files).map(([id, f]) => ({ id, ...f })).sort((a, b) => b.t - a.t || a.name.localeCompare(b.name)); },
+    freeGet: (lang, id) => { const f = freeBox(lang).files[id]; return f ? { id, ...f } : null; },
+    freeCur(lang) { const b = freeBox(lang); if (!b.files[b.cur]) b.cur = this.freeList(lang)[0]?.id || null; return b.cur; },
+    freeSetCur(lang, id) { const b = freeBox(lang); if (b.files[id]) { b.cur = id; save(); } },
+    // auto: 같은 이름이 있으면 (2), (3)… 을 붙인다(복사·가져오기). 아니면 안내를 돌려준다
+    freeNew(lang, name, code = HELLO[lang], { auto = false, now = Date.now() } = {}) {
+      const b = freeBox(lang);
+      if (Object.keys(b.files).length >= FREE.max) return { ok: false, message: `파일은 ${FREE.max}개까지 만들 수 있어요. 안 쓰는 파일을 지워 주세요.` };
+      if (auto) name = String(name ?? '').replace(new RegExp(BAD_NAME.source, 'g'), '').replace(/^\.+/, '').trim().slice(0, FREE.nameLen) || '새 파일';
+      let n = cleanName(lang, name); if (n.message) return { ok: false, message: n.message }; n = n.name;
+      if (taken(b, n)) { if (!auto) return { ok: false, message: '같은 이름의 파일이 있어요. 다른 이름을 써 주세요.' }; let k = 2; const base = n.slice(0, FREE.nameLen - 4); while (taken(b, `${base} (${k})`)) k++; n = `${base} (${k})`; }
+      if (String(code).length > FREE.chars) return { ok: false, message: tooLong };
+      const id = 'f' + now.toString(36) + Math.random().toString(36).slice(2, 6);
+      b.files[id] = { name: n, code: String(code), t: now }; b.cur = id; save(); return { ok: true, id, name: n };
+    },
+    freeRename(lang, id, name) {
+      const b = freeBox(lang), f = b.files[id]; if (!f) return { ok: false, message: '파일을 찾을 수 없어요.' };
+      const n = cleanName(lang, name); if (n.message) return { ok: false, message: n.message };
+      if (n.name !== f.name && taken(b, n.name)) return { ok: false, message: '같은 이름의 파일이 있어요. 다른 이름을 써 주세요.' };
+      f.name = n.name; save(); return { ok: true, name: n.name };
+    },
+    freeCopy(lang, id) { const f = freeBox(lang).files[id]; return f ? this.freeNew(lang, f.name + ' 복사본', f.code, { auto: true }) : { ok: false, message: '파일을 찾을 수 없어요.' }; },
+    freeDelete(lang, id) { const b = freeBox(lang); delete b.files[id]; if (b.cur === id) b.cur = null; save(); },
+    freeSave(lang, id, code, now = Date.now()) {
+      const f = freeBox(lang).files[id]; if (!f) return { ok: false, message: '파일을 찾을 수 없어요.' };
+      if (String(code).length > FREE.chars) return { ok: false, message: tooLong };
+      f.code = String(code); f.t = now; save(); return { ok: true };
+    },
     getRDraft: (lang, id) => state.rdrafts[lang]?.[id],
     setRDraft(lang, id, code) { bucket('rdrafts', lang)[id] = code; save(); },
     clearRDraft(lang, id) { delete bucket('rdrafts', lang)[id]; save(); },
@@ -77,7 +127,7 @@ export function createProgress(storage) {
       try { s = JSON.parse(text); } catch { return { ok: false, message: '진도 파일을 읽을 수 없어요. 코딩랩에서 내보낸 파일인지 확인하세요.' }; }
       if (s?.app !== 'coding-lab') return { ok: false, message: '코딩랩 진도 파일이 아니에요.' };
       const isObj = v => v === undefined || (v !== null && typeof v === 'object' && !Array.isArray(v));
-      if (!isObj(s.done) || !isObj(s.drafts) || !isObj(s.last) || !isObj(s.review) || !isObj(s.rdrafts)) return { ok: false, message: '진도 파일 내용이 손상됐어요. 다시 내보낸 파일로 불러오세요.' };
+      if (!isObj(s.done) || !isObj(s.drafts) || !isObj(s.last) || !isObj(s.review) || !isObj(s.rdrafts) || !isObj(s.free)) return { ok: false, message: '진도 파일 내용이 손상됐어요. 다시 내보낸 파일로 불러오세요.' };
       state = { ...empty(), ...s }; save();
       return { ok: true, message: '진도를 불러왔어요.' };
     }

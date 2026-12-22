@@ -15,6 +15,8 @@ import { createTour, TUTORIAL } from './tour.js';
 import { registerOffline, renderOfflinePanel, loadFailMessage, keepRuntime } from './offline.js';
 import { mountAiTeacher } from './ai-teacher.js';
 import { reviewData, renderReviewList, passNote } from './review.js';
+import { renderFreePanel, FREE_LESSON } from './free.js';
+import { FREE } from './progress.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -29,9 +31,10 @@ const courses = Object.values(tracks).map(t => t.course).filter(Boolean);
 let storage = null; try { storage = window.localStorage; } catch { /* 막힌 저장소 */ }
 const progress = createProgress(storage);
 let lang = tracks[progress.getLang()]?.course ? progress.getLang() : 'py', course = tracks[lang].course, idx = 0, touring = false;
-const lesson = () => touring ? TUTORIAL : course.lessons[idx];
+let freeLang = null, freeId = null, freeUi = null; // 자유 실습장에 있을 때 그 언어·열린 파일
+const lesson = () => touring ? TUTORIAL : freeLang ? FREE_LESSON : course.lessons[idx];
 // 실행하지 않는 과정(MATLAB): 실행 단추 대신 "모범 답안과 비교"로 스스로 확인한다
-const selfMode = () => !touring && Boolean(course.selfCheck);
+const selfMode = () => !touring && !freeLang && Boolean(course.selfCheck);
 let hero = null;
 
 // 위쪽 언어 메뉴: 열린 과정만 고를 수 있다
@@ -44,11 +47,13 @@ function paintTracks() {
 
 // ---------- 화면 바꾸기: 첫 화면 ↔ 실습 화면(#work) ----------
 function setView() {
-  const work = location.hash === '#work';
+  const free = location.hash === '#free', work = location.hash === '#work' || free;
+  if (free && !freeLang && !touring) enterFree(null, null, true);
+  else if (!free && freeLang && work) select(idx);
   document.body.classList.toggle('view-work', work);
   document.body.classList.toggle('view-home', !work);
   hero?.show(!work); // 3D 장면도 같이 옮겨 간다
-  if (work && tour && !course.lessons.some(l => progress.isDone(lang, l.id))) tour.ask();
+  if (work && !free && tour && !course.lessons.some(l => progress.isDone(lang, l.id))) tour.ask();
 }
 function goWork() { if (location.hash !== '#work') history.pushState(null, '', '#work'); setView(); scrollTo(0, 0); }
 function goHome() { if (location.hash) history.pushState(null, '', location.pathname + location.search); setView(); scrollTo(0, 0); }
@@ -61,7 +66,9 @@ const editor = $('editor');
 function numbers() { $('gutter').textContent = editor.value.split('\n').map((_, i) => i + 1).join('\n') + '\n '; $('gutter').scrollTop = editor.scrollTop; }
 editor.addEventListener('scroll', () => { $('gutter').scrollTop = editor.scrollTop; positionErr(); });
 editor.addEventListener('input', () => {
-  numbers(); if (!touring) (reviewing ? progress.setRDraft : progress.setDraft)(lang, lesson().id, editor.value); if (lastErr) placeErrMark(null);
+  numbers();
+  if (freeLang) { if (freeId) { const r = progress.freeSave(freeLang, freeId, editor.value); $('feedback').textContent = r.ok ? '' : r.message; } }
+  else if (!touring) (reviewing ? progress.setRDraft : progress.setDraft)(lang, lesson().id, editor.value); if (lastErr) placeErrMark(null);
   if (selfMode()) { if (compared) $('feedback').textContent = '고친 뒤에는 다시 비교해 보세요.'; return; }
   if ($('runState').textContent !== '대기') { $('runState').textContent = '수정 후 실행 필요'; $('feedback').textContent = ''; }
 });
@@ -92,7 +99,7 @@ paintSymbols(lang);
 // ---------- 실행 ----------
 // 실행기는 언어마다 하나씩, 그 언어를 처음 고를 때 만든다(받는 양이 큰 R 은 R 을 고를 때만 받는다).
 const NAMES = { py: 'Python', r: 'R', c: 'C' };
-const activeLang = () => touring ? 'py' : lang; // 사용법 연습은 늘 Python
+const activeLang = () => touring ? 'py' : freeLang || lang; // 사용법 연습은 늘 Python
 const progressFor = l => msg => { if (msg && activeLang() === l) $('runLabel').textContent = '준비 중…'; };
 const LOADERS = {
   py: () => Promise.resolve(createPythonRunner({ onProgress: progressFor('py') })),
@@ -189,6 +196,15 @@ async function onRun() {
   running = true; $('stopBtn').disabled = false; $('runBtn').disabled = true;
   $('feedback').textContent = ''; renderDiff(null);
   clearTimeout(slowTimer); slowTimer = setTimeout(() => $('stopBtn').classList.add('urgent'), 5000);
+  if (freeLang) {
+    let r;
+    try { r = await execute(editor.value, stdinLines()); }
+    finally { clearTimeout(slowTimer); $('stopBtn').classList.remove('urgent'); running = false; $('stopBtn').disabled = true; $('runBtn').disabled = false; markReady(); }
+    if (r.error === 'KeyboardInterrupt') return;
+    $('runState').textContent = r.ok ? '실행 완료' : '실행 오류';
+    $('feedback').textContent = r.ok ? '' : '표시된 줄을 살펴본 뒤 다시 실행하세요. 막히면 AI 선생님에게 물어보세요.';
+    return;
+  }
   const l = lesson();
   let g;
   try { g = await gradeLesson(l, editor.value, stdinLines(), execute, (c, s) => runner().run(c, s)); }
@@ -288,7 +304,7 @@ function onCompare() {
 }
 $('cmpBtn').onclick = onCompare;
 // 실행하지 않는 과정이면 실행·중지·한 줄씩 보기·입력칸을 숨기고 비교 단추를 보인다
-function paintMode() { document.body.classList.toggle('mode-self', selfMode()); }
+function paintMode() { document.body.classList.toggle('mode-self', selfMode()); document.body.classList.toggle('mode-tour', touring); }
 
 $('runBtn').onclick = () => { exitStep(); onRun(); };
 $('stopBtn').onclick = () => { if (running) { runner().stop(); $('runBtn').dataset.ready = '0'; $('runLabel').textContent = '준비 중…'; } };
@@ -303,6 +319,7 @@ function select(i, opts = {}) {
   if (running) { $('feedback').textContent = '실행이 끝난 뒤 이동할 수 있어요. 멈추려면 ■ 중지를 누르세요.'; return; }
   exitStep();
   if (touring) { touring = false; tour.stop(false, true); }
+  leaveFree();
   idx = Math.max(0, Math.min(course.lessons.length - 1, i));
   const l = lesson();
   reviewing = Boolean(opts.review);
@@ -338,6 +355,7 @@ function select(i, opts = {}) {
 function paintRoute() {
   hero?.refresh();
   if (touring) { const r = $('route'); r.replaceChildren(node('p', 'route-tut', '사용법 연습 · 1분')); return; }
+  if (freeLang) { const r = $('route'); r.replaceChildren(node('p', 'route-tut', '자유 실습장 · 채점 없이 마음대로')); return; }
   renderRoute(course, progress, lesson().id, openMap);
 }
 $('reset').onclick = () => {
@@ -382,6 +400,50 @@ function openReview() {
   if (!hero.openRoom('review', d) && !$('reviewPanel').open) $('reviewPanel').showModal();
 }
 $('reviewBtn').onclick = openReview;
+
+// ---------- 자유 실습장 ----------
+function leaveFree() {
+  if (!freeLang) return;
+  freeLang = freeId = null; freeUi = null; editor.readOnly = false; document.body.classList.remove('mode-free');
+  if (location.hash === '#free') history.replaceState(null, '', '#work');
+}
+function showFreeFile(l, id) {
+  const f = id && progress.freeGet(l, id);
+  freeLang = l; freeId = f ? id : null;
+  $('filename').textContent = f ? `${f.name}.${FREE.ext[l]}` : '파일 없음';
+  editor.value = f ? f.code : ''; editor.readOnly = !f; editor.scrollTop = 0; numbers();
+  $('stdin').value = ''; clearResult(); markReady();
+}
+// l: 언어(없으면 지금 언어, MATLAB 이면 Python) · id: 열 파일 · fromHash: 주소(#free)로 들어온 것
+function enterFree(l, id, fromHash) {
+  if (running) { $('feedback').textContent = '실행이 끝난 뒤 이동할 수 있어요. 멈추려면 ■ 중지를 누르세요.'; if (fromHash) history.replaceState(null, '', '#work'); return; }
+  exitStep();
+  if (touring) { touring = false; tour.stop(false, true); }
+  reviewing = false;
+  l = l || freeLang || (FREE.langs.includes(lang) ? lang : 'py');
+  if (id) progress.freeSetCur(l, id);
+  freeLang = l; document.body.classList.add('mode-free'); paintMode();
+  const g = $('guide'); g.dataset.lesson = 'free';
+  freeUi = renderFreePanel(g, { progress, lang: l, onOpen: showFreeFile, onEmpty: lg => showFreeFile(lg, null) });
+  const ai = mountAiTeacher(g, () => {
+    const out = $('out').textContent, fb = $('feedback').textContent;
+    const shown = /^코드를 실행하면|^출력된 값이 없습니다/.test(out) ? '' : out;
+    return { lang: NAMES[freeLang] || 'Python', lesson: FREE_LESSON, code: editor.value, stdin: $('stdin').value, output: shown + (fb ? `\n[안내] ${fb}` : ''), error: lastRaw };
+  });
+  g.append(ai);
+  paintRoute();
+  if (!fromHash) { if (location.hash !== '#free') history.pushState(null, '', '#free'); setView(); scrollTo(0, 0); }
+}
+$('freeBtn').onclick = () => enterFree();
+$('freeHome').onclick = () => enterFree();
+// 지금 실습의 코드를 자유 실습장에 새 파일로
+$('toFree').onclick = () => {
+  if (touring || freeLang || selfMode()) return;
+  const l = lesson(), r = progress.freeNew(lang, l.title, editor.value, { auto: true });
+  if (!r.ok) { $('feedback').textContent = r.message; return; }
+  enterFree(lang, r.id); freeUi?.say(`"${l.title}" 코드를 "${r.name}" 파일로 가져왔어요. 마음대로 바꿔 보세요.`);
+};
+
 $('reviewHome').onclick = openReview;
 
 
@@ -454,7 +516,7 @@ const tour = createTour({
     if (running) { $('feedback').textContent = '실행이 끝난 뒤 사용법 연습을 열 수 있어요.'; return false; }
     exitStep();
     if (!touring) tourBack = idx;
-    touring = true; paintMode();
+    leaveFree(); touring = true; paintMode();
     renderTutorialGuide();
     $('filename').textContent = 'practice.py';
     editor.value = TUTORIAL.starter; editor.scrollTop = 0; numbers(); markReady();
