@@ -1506,6 +1506,29 @@ check('순서도: 그림으로 저장하면 PNG 파일이 내려받아지고, �
   assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
   await page.context().close();
 });
+check('순서도: 「지나간 길 보기」는 지나간 횟수를 칠하고 안 지나간 줄을 알려 주며, 고치면 지워짐', async () => {
+  const page = await open(); await ready(page);
+  await page.fill('#editor', FLOW_CODE.replace('[90, 75]', '[90, 85, 88]'));
+  await page.click('#flowTab'); await page.waitForSelector('#flowView .flow-svg');
+  await page.click('#flowHeat'); await page.waitForSelector('#flowView .flow-svg.heat');
+  assert((await page.getAttribute('#flowHeat', 'aria-pressed')) === 'true' && (await page.textContent('#flowHeat')) === '흔적 지우기', '단추 상태');
+  const cold = await page.$$eval('#flowView .fn.cold', e => e.map(x => x.dataset.lines));
+  assert(cold.length === 1 && cold[0] === '6', '안 지나간 상자: ' + cold);
+  const txt = await page.textContent('#flowView');
+  assert(txt.includes('예 3번') && txt.includes('아니오 0번') && txt.includes('3번 돌았어요') && txt.includes('×3'), '글자: ' + txt.slice(0, 200));
+  assert((await page.textContent('#flowMsg')).includes('6번째 줄') && (await page.textContent('#flowMsg')).includes('한 번도'), '안내: ' + await page.textContent('#flowMsg'));
+  // 한 줄씩 보기에서는 지금까지 지나간 만큼만
+  await page.click('#stepBtn'); await page.waitForSelector('#stepFlow:not([hidden]) .flow-svg');
+  for (let i = 0; i < 4; i++) await page.click('#stepNext');
+  const badges = await page.$$eval('#stepFlow .cnt text', e => e.map(x => x.textContent));
+  assert(badges.includes('×1') && !badges.includes('×3'), '한 줄씩 보기 딱지: ' + badges);
+  await page.click('#stepExit');
+  // 고치면 흔적이 지워짐
+  await page.focus('#editor'); await page.keyboard.press('Control+End'); await page.keyboard.type('\nprint(1)');
+  await page.waitForFunction(() => !document.querySelector('#flowView .flow-svg.heat') && document.getElementById('flowHeat').getAttribute('aria-pressed') === 'false');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
 check('순서도: 3D 실습 방에서도 탭과 상자를 누를 수 있음', async () => {
   const page = await openWork3d();
   await page.fill('#editor', FLOW_CODE);

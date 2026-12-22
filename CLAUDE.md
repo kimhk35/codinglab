@@ -45,3 +45,5 @@
 - 순서도(조각 8): 그리기는 `js/flow.js`(parseFlow·flowChart, 화면 없는 순수 함수, 네 언어), 화면은 `js/flow-view.js`(결과 칸 「순서도」 탭·한 줄씩 보기의 `#stepFlow`·크게 보기 `#flowDialog`·PNG 저장).
   한 줄 = 한 상자, 40상자 넘으면 계산 줄 묶기, 220 넘으면 안 그림. 지금 줄은 stepper.js 의 `watchLine` 으로 받는다. 실행·비교를 누르면 결과 탭으로 돌아간다.
   시험 `tests/flow.test.mjs`가 네 언어 실습 모범 답안을 모두 그려 본다. 사진은 `tools/shot-flow.mjs`.
+  8-1 흔적: `flowChart(code, lang, { counts })`(viz.js lineCounts)로 칠함. 반복 머리 줄은 돌 때마다 세므로 들어온 횟수 = 머리 − 몸통 첫 줄. 「지나간 길 보기」는 app.js traceForFlow 로 한 번 더 돌린다.
+  geo·paths(상자 자리·화살표)는 3D 순서도 길(8-2)용.

@@ -1,26 +1,37 @@
 // 순서도 화면(조각 8): 결과 칸의 「순서도」 탭, 한 줄씩 보기의 순서도, 크게 보기, 그림으로 저장
 import { flowChart, FLOW_MERGE_AT } from './flow.js';
 import { watchLine } from './stepper.js';
+import { lineCounts } from './viz.js';
 
 const $ = id => document.getElementById(id);
 
-export function setupFlow({ editor, lang, fileName }) {
+export function setupFlow({ editor, lang, fileName, trace }) {
   const con = document.querySelector('.console');
   let tab = 'out', last = '', timer = 0, poll = 0, cur = -1, stepping = false;
+  let heat = null, heatKey = '', stepCounts = null;   // heat = 「지나간 길 보기」로 센 { 줄: 횟수 }
 
   const note = r => r.err ? (r.err.line ? `${r.err.line}번째 줄에서 그리기를 멈췄어요. ${r.err.why}.` : r.err.why)
     : r.count > FLOW_MERGE_AT ? '코드가 길어서 이어지는 계산 줄은 한 상자로 묶었어요.' : r.count ? '상자를 누르면 그 코드 줄을 짚어 줘요.' : '코드를 쓰면 여기에 순서도가 그려져요.';
-  function draw(host) {
-    const r = flowChart(editor.value, lang());
-    host.innerHTML = r.svg;
-    return note(r);
+  const key = () => lang() + '\n' + editor.value;
+  const lineText = n => (editor.value.split('\n')[n - 1] || '').trim();
+  function heatNote(r) {
+    if (!r.cold.length) return '모든 상자를 한 번 이상 지나갔어요. 주황색이 진할수록 많이 지나간 길이에요.';
+    const shown = r.cold.slice(0, 2).map(n => `${n}번째 줄(${lineText(n).slice(0, 24)})`).join(', ');
+    return `${shown}${r.cold.length > 2 ? ` 등 ${r.cold.length}곳` : ''}은 한 번도 실행되지 않았어요. 다른 입력값으로도 시험해 보세요.`;
   }
+  function draw(host, counts = null) {
+    const r = flowChart(editor.value, lang(), { counts });
+    host.innerHTML = r.svg;
+    return counts && !r.err ? heatNote(r) : note(r);
+  }
+  const mainCounts = () => heat && heatKey === key() ? heat : null;
   function refresh(force) {
-    const key = lang() + '\n' + editor.value;
-    if (!force && key === last) return;
-    last = key;
-    if (tab === 'flow') $('flowMsg').textContent = draw($('flowView'));
-    if (stepping && !$('stepFlow').hidden) draw($('stepFlow'));
+    const k = key();
+    if (!force && k === last) return;
+    last = k;
+    if (heat && heatKey !== k) { heat = null; paintHeatBtn(); }   // 코드를 고치면 흔적은 지운다
+    if (tab === 'flow') $('flowMsg').textContent = draw($('flowView'), mainCounts());
+    if (stepping && !$('stepFlow').hidden) draw($('stepFlow'), stepCounts);
     paint();
   }
   // 지금 줄(cur)의 상자를 빛낸다. 0 = 프로그램 끝
@@ -41,7 +52,7 @@ export function setupFlow({ editor, lang, fileName }) {
     $('outTab').setAttribute('aria-selected', String(t === 'out'));
     $('flowTab').setAttribute('aria-selected', String(t === 'flow'));
     clearInterval(poll);
-    if (t === 'flow') { refresh(true); poll = setInterval(refresh, 700); }   // 실습을 바꾸거나 처음 코드로 되돌려도 따라 그린다
+    if (t === 'flow') { paintHeatBtn(); refresh(true); poll = setInterval(refresh, 700); }   // 실습을 바꾸거나 처음 코드로 되돌려도 따라 그린다
   }
   $('outTab').onclick = () => setTab('out');
   $('flowTab').onclick = () => setTab('flow');
@@ -67,9 +78,29 @@ export function setupFlow({ editor, lang, fileName }) {
   }
   for (const id of ['flowView', 'stepFlow', 'flowBigView']) $(id).addEventListener('click', pick);
 
-  $('flowBig').onclick = () => { $('flowBigView').innerHTML = flowChart(editor.value, lang()).svg; paint(); $('flowDialog').showModal(); };
+  // 지나간 길 보기: 입력칸 값으로 한 번 돌려 보고 칠한다. 다시 누르면 지운다
+  function paintHeatBtn() {
+    const on = Boolean(mainCounts()), b = $('flowHeat');
+    b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '흔적 지우기' : '👣 지나간 길 보기';
+    b.disabled = lang() === 'm';
+    b.title = lang() === 'm' ? 'MATLAB 은 이 사이트에서 실행하지 않아서 지나간 길을 셀 수 없어요' : '입력칸의 값으로 한 번 돌려 보고, 어디를 몇 번 지나갔는지 칠해요';
+  }
+  $('flowHeat').onclick = async () => {
+    if (mainCounts()) { heat = null; paintHeatBtn(); refresh(true); return; }
+    const k = key(), b = $('flowHeat');
+    b.disabled = true; b.textContent = '돌려 보는 중…';
+    const t = await trace(editor.value);
+    b.disabled = false;
+    if (!t || t.error === 'KeyboardInterrupt' || key() !== k) { paintHeatBtn(); $('flowMsg').textContent = t ? '멈췄어요.' : '지금은 돌려 볼 수 없어요. 실행이 끝난 뒤 다시 눌러 주세요.'; return; }
+    heat = lineCounts(t.steps, t.steps.length); heatKey = k;
+    paintHeatBtn(); refresh(true);
+    if (!t.ok) $('flowMsg').textContent = '오류가 난 곳까지 칠했어요. ' + $('flowMsg').textContent;
+    if (t.truncated) $('flowMsg').textContent = '앞의 1000단계까지만 칠했어요. ' + $('flowMsg').textContent;
+  };
+
+  $('flowBig').onclick = () => { $('flowBigView').innerHTML = flowChart(editor.value, lang(), { counts: stepping ? stepCounts : mainCounts() }).svg; paint(); $('flowDialog').showModal(); };
   $('flowPng').onclick = async () => {
-    const r = flowChart(editor.value, lang());
+    const r = flowChart(editor.value, lang(), { counts: mainCounts() });
     if (!r.svg) { $('flowMsg').textContent = '저장할 순서도가 없어요.'; return; }
     const url = URL.createObjectURL(new Blob([r.svg], { type: 'image/svg+xml' })), img = new Image();
     try { await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; }); }
@@ -89,18 +120,22 @@ export function setupFlow({ editor, lang, fileName }) {
   // 한 줄씩 보기: 순서도를 함께 보면 지금 줄 상자가 빛난다
   const showStepFlow = on => {
     $('stepFlow').hidden = !on; $('stepFlowBtn').setAttribute('aria-pressed', String(on));
-    if (on) draw($('stepFlow'));
+    if (on) draw($('stepFlow'), stepCounts);
     paint();
   };
   $('stepFlowBtn').onclick = () => showStepFlow($('stepFlow').hidden);
-  watchLine(line => { cur = line; paint(); });
+  watchLine((line, counts) => {
+    cur = line; stepCounts = counts || null;
+    if (stepping && !$('stepFlow').hidden) draw($('stepFlow'), stepCounts);   // 지금까지 지나간 만큼 칠해지며 늘어난다
+    paint();
+  });
 
   return {
     showOutput: () => { if (tab !== 'out') setTab('out'); },
     stepping(on) {
       stepping = on;
       if (on) showStepFlow(tab === 'flow');
-      else { $('stepFlow').hidden = true; cur = -1; paint(); }
+      else { $('stepFlow').hidden = true; cur = -1; stepCounts = null; paint(); }
     }
   };
 }

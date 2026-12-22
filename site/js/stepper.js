@@ -109,7 +109,7 @@ function show(n) {
     if (want < ed.scrollTop || want > ed.scrollTop + ed.clientHeight - lh) ed.scrollTop = Math.max(0, want - lh * 2);
   }
   placeLineMark(cur);
-  onLine(cur ? cur.line : -1);
+  onLine(cur ? cur.line : -1, lineCounts(steps, k));
   $('stepSay').innerHTML = cur && cur.line === 0 ? '프로그램이 끝났어요. 상자에 남은 값과 실행 결과를 확인해 보세요.' : cur && k === steps.length && !traceOk ? '이 줄에서 오류가 났어요. 아래 오류 풀이를 확인하세요.' : !cur ? '「한 줄씩 ▶」을 눌러 코드가 움직이는 모습을 따라가 보세요.'
     : !state ? '' : describeStep(cur, state, lines[cur.line - 1] || '');
   const boxes = $('varBoxes'), frames = []; boxes.replaceChildren();

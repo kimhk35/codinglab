@@ -341,6 +341,24 @@ const tw = (s, px = 13) => [...s].reduce((w, ch) => w + (ch.charCodeAt(0) > 0x2e
 const GAP = 24, BH = 32;
 const JUMP = { ret: '⇒ 끝으로', brk: '⇒ 반복 밖으로', cont: '⇒ 반복 처음으로' };
 
+// 지나간 횟수(흔적). S.h = { 줄: 횟수 } 이면 흔적을 칠한다
+const cnt = (S, L) => S.h?.[L] || 0;
+const first = n => n.lines ? n.lines[0] : n.line;
+// 이 마디에 "위에서 들어온" 횟수. 반복 머리 줄은 돌 때마다 다시 세므로 몸통 횟수를 뺀다
+function entry(S, n) {
+  if (!n) return 0;
+  const c = cnt(S, first(n));
+  if (n.k !== 'loop') return c;
+  return Math.max(c - iters(S, n), c > 0 ? 1 : 0);
+}
+const iters = (S, n) => n.body.length ? entry(S, n.body[0]) : Math.max(0, cnt(S, n.line) - 1);
+const heat = (S, n) => !S.h || n === undefined ? '' : n === 0 ? ' cold' : n >= 2 ? ' hot' : ' warm';
+function badge(S, x, y, n) {
+  if (!S.h || n === undefined) return;
+  const t = '×' + n, w = Math.max(24, tw(t, 11) + 10);
+  S.push(`<g class="cnt${n ? '' : ' zero'}"><rect x="${x - w / 2}" y="${y - 8}" width="${w}" height="16" rx="8"/><text x="${x}" y="${y}">${t}</text></g>`);
+}
+
 function layout(list, S) {
   const parts = list.map(n => n.k === 'if' ? ifLay(n, S) : n.k === 'loop' ? loopLay(n, S) : boxLay(n, S));
   let L = 0, R = 0, H = 0;
@@ -350,7 +368,7 @@ function layout(list, S) {
     draw(cx, y) {
       let yy = y;
       parts.forEach((p, j) => {
-        if (j) { if (!parts[j - 1].dead) S.arrow(cx, yy, cx, yy + GAP); yy += GAP; }
+        if (j) { if (!parts[j - 1].dead) S.arrow(cx, yy, cx, yy + GAP, entry(S, list[j])); yy += GAP; }
         p.draw(cx, yy); yy += p.H;
       });
     }
@@ -363,8 +381,12 @@ function boxLay(n, S) {
   return {
     L: w / 2, R: w / 2, H: BH, dead: Boolean(jump),
     draw(cx, y) {
-      S.push(`<g class="fn ${cls}" data-lines="${n.lines.join(' ')}"><title>${n.lines.length > 1 ? n.lines[0] + '~' + n.lines.at(-1) : n.line}번째 줄</title><rect x="${cx - w / 2}" y="${y}" width="${w}" height="${BH}" rx="${cls === 'jump' ? 16 : 6}"/>`
+      const c = cnt(S, first(n));
+      if (S.h && !c) S.cold.push(first(n));
+      S.geo.push({ lines: n.lines, kind: cls, x: cx, y: y + BH / 2, w, h: BH, text });
+      S.push(`<g class="fn ${cls}${S.h && !c ? ' cold' : ''}" data-lines="${n.lines.join(' ')}"><title>${n.lines.length > 1 ? n.lines[0] + '~' + n.lines.at(-1) : n.line}번째 줄</title><rect x="${cx - w / 2}" y="${y}" width="${w}" height="${BH}" rx="${cls === 'jump' ? 16 : 6}"/>`
         + (jump ? `<text x="${cx - w / 2 + 15}" y="${y + BH / 2}" class="l">${esc(text)}</text><text x="${cx + w / 2 - 12}" y="${y + BH / 2}" class="j">${jump}</text>` : `<text x="${cx}" y="${y + BH / 2}">${esc(text)}</text>`) + '</g>');
+      badge(S, cx + w / 2 - 6, y, S.h ? c : undefined);
     }
   };
 }
@@ -375,24 +397,29 @@ function diamond(lines, note) {
 }
 function drawDiamond(S, n, d, cx, y) {
   const mid = y + d.h / 2, rows = [...d.lines.map(s => [s, '']), ...(d.note ? [[d.note, 's']] : [])], top = mid - (rows.length - 1) * 8;
-  S.push(`<g class="fn ask" data-lines="${n.line}"><title>${n.line}번째 줄</title><polygon points="${cx},${y} ${cx + d.w / 2},${mid} ${cx},${y + d.h} ${cx - d.w / 2},${mid}"/>`
-    + rows.map(([s, c], j) => `<text x="${cx}" y="${top + j * 16}"${c ? ` class="${c}"` : ''}>${esc(s)}</text>`).join('') + '</g>');
+  const c = cnt(S, n.line);
+  if (S.h && !c) S.cold.push(n.line);
+  S.geo.push({ lines: [n.line], kind: n.k === 'loop' ? 'loop' : 'ask', x: cx, y: mid, w: d.w, h: d.h, text: d.lines.join(' ') });
+  S.push(`<g class="fn ask${S.h && !c ? ' cold' : ''}" data-lines="${n.line}"><title>${n.line}번째 줄</title><polygon points="${cx},${y} ${cx + d.w / 2},${mid} ${cx},${y + d.h} ${cx - d.w / 2},${mid}"/>`
+    + rows.map(([s, k], j) => `<text x="${cx}" y="${top + j * 16}"${k ? ` class="${k}"` : ''}>${esc(s)}</text>`).join('') + '</g>');
 }
 function ifLay(n, S) {
   const d = diamond([n.cond]), T = layout(n.then, S), E = layout(n.els, S), hasE = !E.empty;
   const tOff = -Math.max(d.w / 2, T.R + 16), eOff = hasE ? Math.max(d.w / 2, E.L + 16) : d.w / 2 + 18;
-  const bh = Math.max(T.H, E.H), H = d.h + 20 + bh + 20;
+  const bh = Math.max(T.H, E.H), H = d.h + 20 + bh + 20, lw = S.h ? 36 : 0;
   return {
-    L: Math.max(d.w / 2 + 24, -tOff + T.L), R: Math.max(d.w / 2 + 40, eOff + (hasE ? E.R : 6)), H, dead: T.dead && hasE && E.dead,
+    L: Math.max(d.w / 2 + 24 + lw, -tOff + T.L), R: Math.max(d.w / 2 + 40 + lw, eOff + (hasE ? E.R : 6)), H, dead: T.dead && hasE && E.dead,
     draw(cx, y) {
       const mid = y + d.h / 2, yb = y + d.h + 20, my = yb + bh + 20, tx = cx + tOff, ex = cx + eOff;
+      const all = cnt(S, n.line), yes = S.h ? Math.min(all, n.then.length ? entry(S, n.then[0]) : all - (n.els.length ? entry(S, n.els[0]) : 0)) : undefined, no = S.h ? Math.max(0, all - yes) : undefined;
       drawDiamond(S, n, d, cx, y);
-      S.label(cx - d.w / 2 - 4, mid - 7, '예', 'end');
-      S.label(cx + d.w / 2 + 4, mid - 7, '아니오', 'start');
-      if (T.empty) S.line(`M${cx - d.w / 2} ${mid}H${tx}V${my}H${cx}`);
-      else { S.arrowPath(`M${cx - d.w / 2} ${mid}H${tx}V${yb}`); T.draw(tx, yb); if (!T.dead) S.line(`M${tx} ${yb + T.H}V${my}H${cx}`); }
-      if (!hasE) S.line(`M${cx + d.w / 2} ${mid}H${ex}V${my}H${cx}`);
-      else { S.arrowPath(`M${cx + d.w / 2} ${mid}H${ex}V${yb}`); E.draw(ex, yb); if (!E.dead) S.line(`M${ex} ${yb + E.H}V${my}H${cx}`); }
+      S.label(cx - d.w / 2 - 4, mid - 7, S.h ? `예 ${yes}번` : '예', 'end');
+      S.label(cx + d.w / 2 + 4, mid - 7, S.h ? `아니오 ${no}번` : '아니오', 'start');
+      if (T.empty) S.line(`M${cx - d.w / 2} ${mid}H${tx}V${my}H${cx}`, yes);
+      else { S.arrowPath(`M${cx - d.w / 2} ${mid}H${tx}V${yb}`, '', yes); T.draw(tx, yb); if (!T.dead) S.line(`M${tx} ${yb + T.H}V${my}H${cx}`, yes); }
+      if (!hasE) S.line(`M${cx + d.w / 2} ${mid}H${ex}V${my}H${cx}`, no);
+      else { S.arrowPath(`M${cx + d.w / 2} ${mid}H${ex}V${yb}`, '', no); E.draw(ex, yb); if (!E.dead) S.line(`M${ex} ${yb + E.H}V${my}H${cx}`, no); }
+      badge(S, cx + d.w / 4 + 6, y + 6, S.h ? all : undefined);
     }
   };
 }
@@ -404,43 +431,48 @@ function loopLay(n, S) {
     L: inL + 20, R: Math.max(inR + 6, d.w / 2 + tw(n.out, 12) + 10), H, dead: false,
     draw(cx, y) {
       const mid = y + d.h / 2, yb = y + d.h + 20, by = yb + B.H + 16, ey = by + 16;
+      const it = S.h ? iters(S, n) : undefined, out = S.h ? entry(S, n) : undefined;
       drawDiamond(S, n, d, cx, y);
-      if (B.empty) S.arrowPath(`M${cx} ${y + d.h}V${by}H${cx - inL}V${mid}H${cx - d.w / 2}`, 'back');
+      if (B.empty) S.arrowPath(`M${cx} ${y + d.h}V${by}H${cx - inL}V${mid}H${cx - d.w / 2}`, 'back', it);
       else {
-        S.arrow(cx, y + d.h, cx, yb); S.label(cx + 6, y + d.h + 11, '예', 'start'); B.draw(cx, yb);
-        if (!B.dead) S.arrowPath(`M${cx} ${yb + B.H}V${by}H${cx - inL}V${mid}H${cx - d.w / 2}`, 'back');
+        S.arrow(cx, y + d.h, cx, yb, it); S.label(cx + 6, y + d.h + 11, '예', 'start'); B.draw(cx, yb);
+        if (!B.dead) S.arrowPath(`M${cx} ${yb + B.H}V${by}H${cx - inL}V${mid}H${cx - d.w / 2}`, 'back', it);
       }
-      S.label(cx - inL - 11, (mid + by) / 2, '↺ 다시 위로', 'middle', `rotate(-90 ${cx - inL - 11} ${(mid + by) / 2})`, 'loop');
-      S.line(`M${cx + d.w / 2} ${mid}H${cx + inR}V${ey}H${cx}`);
+      const say = S.h ? `↺ ${it}번 돌았어요` : '↺ 다시 위로';
+      S.label(cx - inL - 11, (mid + by) / 2, say, 'middle', `rotate(-90 ${cx - inL - 11} ${(mid + by) / 2})`, 'loop');
+      S.line(`M${cx + d.w / 2} ${mid}H${cx + inR}V${ey}H${cx}`, out);
       S.label(cx + d.w / 2 + 4, mid - 7, n.out, 'start');
     }
   };
 }
 function oval(S, cx, y, text, cls, data) {
   const w = Math.max(84, tw(text) + 36);
+  S.geo.push({ lines: [], kind: cls === 'stop' ? 'stop' : 'start', x: cx, y: y + 17, w, h: 34, text });
   S.push(`<g class="fn end ${cls}" ${data}><ellipse cx="${cx}" cy="${y + 17}" rx="${w / 2}" ry="17"/><text x="${cx}" y="${y + 17}">${esc(text)}</text></g>`);
   return w;
 }
-function chart(list, title, startText, endText, key) {
+function chart(list, title, startText, endText, key, h) {
   const S = [], st = (...a) => S.push(...a);
   const api = {
-    push: st,
-    line: d => st(`<path class="ln" d="${d}"/>`),
-    arrowPath: (d, c = '') => st(`<path class="ln ${c}" marker-end="url(#fa)" d="${d}"/>`),
-    arrow: (x1, y1, x2, y2) => st(`<path class="ln" marker-end="url(#fa)" d="M${x1} ${y1}V${y2}"/>`),
+    h, cold: [], geo: [], paths: [], push: st,
+    line: (d, n) => { api.paths.push({ d, n }); st(`<path class="ln${heat(api, n)}" d="${d}"/>`); },
+    arrowPath: (d, c = '', n) => { api.paths.push({ d, n, back: c === 'back' }); st(`<path class="ln ${c}${heat(api, n)}" marker-end="url(#fa)" d="${d}"/>`); },
+    arrow: (x1, y1, x2, y2, n) => api.arrowPath(`M${x1} ${y1}V${y2}`, '', n),
     label: (x, y, t, anchor, tr = '', c = '') => st(`<text class="lb ${c}" x="${x}" y="${y}" text-anchor="${anchor}"${tr ? ` transform="${tr}"` : ''}>${esc(t)}</text>`)
   };
   if (list.length && JUMP[list.at(-1).k] === JUMP.ret) list.at(-1).last = true;   // 마지막 return 은 그냥 끝으로 이어진다
   const B = layout(list, api), ow = Math.max(tw(startText), tw(endText)) / 2 + 30;
   const L = Math.max(B.L, ow) + 18, R = Math.max(B.R, ow) + 18, top = title ? 30 : 6;
   const W = L + R, cx = L;
+  const startN = h ? (list.length ? entry(api, list[0]) : 1) : undefined;
+  const endN = h ? (!list.length ? startN : list.at(-1).k === 'loop' || list.at(-1).k === 'if' ? entry(api, list.at(-1)) : cnt(api, first(list.at(-1)))) : undefined;
   if (title) st(`<text class="tt" x="${cx}" y="14">${esc(title)}</text>`);
   oval(api, cx, top, startText, 'start', '');
   let y = top + 34;
-  api.arrow(cx, y, cx, y + GAP); y += GAP;
-  if (!B.empty) { B.draw(cx, y); y += B.H; if (!B.dead) api.arrow(cx, y, cx, y + GAP); y += GAP; }
+  api.arrow(cx, y, cx, y + GAP, startN); y += GAP;
+  if (!B.empty) { B.draw(cx, y); y += B.H; if (!B.dead) api.arrow(cx, y, cx, y + GAP, endN); y += GAP; }
   oval(api, cx, y, endText, 'stop', `data-end="${key}"`);
-  return { W, H: y + 34 + 8, body: S.join('') };
+  return { W, H: y + 34 + 8, body: S.join(''), cold: api.cold, geo: api.geo, paths: api.paths };
 }
 
 export const FLOW_STYLE = `
@@ -453,24 +485,35 @@ export const FLOW_STYLE = `
 .flow-svg .fn text.l{text-anchor:start}.flow-svg .fn text.j{text-anchor:end;font-size:12px;fill:#b5473b;font-weight:700}
 .flow-svg .fn text.s{font-size:11px;fill:#6a7d90}
 .flow-svg .fn.end text{fill:#fff;font-weight:700}
-.flow-svg .fn.on rect,.flow-svg .fn.on polygon,.flow-svg .fn.on ellipse{fill:#ffd59c;stroke:#e07b00;stroke-width:4}
+.flow-svg .fn.cold rect,.flow-svg .fn.cold polygon{fill:#eef0f2;stroke:#b8c2cc;stroke-dasharray:4 3}.flow-svg .fn.cold text{fill:#9aa6b2}
+.flow-svg .fn.on rect,.flow-svg .fn.on polygon,.flow-svg .fn.on ellipse{fill:#ffd59c;stroke:#e07b00;stroke-width:4;stroke-dasharray:none}
 .flow-svg .ln{fill:none;stroke:#7d93ab;stroke-width:2}.flow-svg .ln.back{stroke:#5d8fd0}
+.flow-svg .ln.warm{stroke:#e9a54a;stroke-width:3.5}.flow-svg .ln.hot{stroke:#e07b00;stroke-width:5}.flow-svg .ln.cold{stroke:#c9d2db;stroke-dasharray:4 4}
+.flow-svg .cnt rect{fill:#e07b00}.flow-svg .cnt.zero rect{fill:#9aa6b2}.flow-svg .cnt text{font:800 11px 'Malgun Gothic',sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
 .flow-svg .lb{font:700 12px 'Malgun Gothic',sans-serif;fill:#c27a2c;dominant-baseline:central}.flow-svg .lb.loop{fill:#2f6db5}
 .flow-svg .tt{font:800 14px 'Malgun Gothic',sans-serif;fill:#142e59;text-anchor:middle}
 .flow-svg .fn[data-lines]{cursor:pointer}`;
 
-// 코드 → { svg, width, height, err, count }. 함수가 있으면 함수마다 작은 순서도를 옆에 놓는다
-export function flowChart(code, lang, { mergeAt = FLOW_MERGE_AT } = {}) {
+// 코드 → { svg, width, height, err, count, cold, geo }. 함수가 있으면 함수마다 작은 순서도를 옆에 놓는다.
+// counts = { 줄: 지나간 횟수 } 를 주면 흔적을 칠하고, cold 에 한 번도 안 지나간 줄을 담는다.
+// geo = 상자 자리(3D 길용) [{ lines, kind, x, y, w, h, text, chart }], paths = 화살표 [{ d, n, back, dx, dy }]
+export function flowChart(code, lang, { mergeAt = FLOW_MERGE_AT, counts = null } = {}) {
   const p = parseFlow(code, lang);
-  let lists = [p.main, ...p.funcs.map(f => f.body)];
+  const lists = [p.main, ...p.funcs.map(f => f.body)];
   const count = lists.reduce((s, l) => s + countNodes(l), 0);
-  if (count > MAX_NODES) return { svg: '', width: 0, height: 0, err: { line: 0, why: `상자가 ${count}개나 돼서 그리지 않았어요. 코드를 함수로 나누어 보세요.` }, count };
+  if (count > MAX_NODES) return { svg: '', width: 0, height: 0, err: { line: 0, why: `상자가 ${count}개나 돼서 그리지 않았어요. 코드를 함수로 나누어 보세요.` }, count, cold: [], geo: [], paths: [] };
   if (count > mergeAt) { p.main = merge(p.main); p.funcs.forEach(f => { f.body = merge(f.body); }); }
   const many = p.funcs.length > 0;
-  const charts = [chart(p.main, many ? '프로그램' : '', '시작', '끝', 'main'), ...p.funcs.map((f, j) => chart(f.body, `함수 ${f.name}`, `${f.name.replace(/\(.*$/, '')} 시작`, '돌아가기', 'f' + j))];
+  const charts = [chart(p.main, many ? '프로그램' : '', '시작', '끝', 'main', counts), ...p.funcs.map((f, j) => chart(f.body, `함수 ${f.name}`, `${f.name.replace(/\(.*$/, '')} 시작`, '돌아가기', 'f' + j, counts))];
   let x = 10; const W = charts.reduce((s, c) => s + c.W, 0) + 40 * (charts.length - 1) + 20, H = Math.max(...charts.map(c => c.H)) + 10;
-  const body = charts.map(c => { const g = `<g transform="translate(${x} 6)">${c.body}</g>`; x += c.W + 40; return g; }).join('');
-  const svg = `<svg class="flow-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.ceil(W)} ${Math.ceil(H)}" width="${Math.ceil(W)}" height="${Math.ceil(H)}" role="img" aria-label="순서도"><style>${FLOW_STYLE}</style>`
-    + `<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7d93ab"/></marker></defs>${body}</svg>`;
-  return { svg, width: Math.ceil(W), height: Math.ceil(H), err: p.err, count };
+  const geo = [], paths = [];
+  const body = charts.map((c, j) => {
+    c.geo.forEach(g => geo.push({ ...g, x: g.x + x, y: g.y + 6, chart: j }));
+    c.paths.forEach(q => paths.push({ ...q, dx: x, dy: 6, chart: j }));
+    const g = `<g transform="translate(${x} 6)">${c.body}</g>`; x += c.W + 40; return g;
+  }).join('');
+  const svg = `<svg class="flow-svg${counts ? ' heat' : ''}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${Math.ceil(W)} ${Math.ceil(H)}" width="${Math.ceil(W)}" height="${Math.ceil(H)}" role="img" aria-label="순서도"><style>${FLOW_STYLE}</style>`
+    + `<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7d93ab"/></marker></defs>${body}</svg>`;
+  const cold = [...new Set(charts.flatMap(c => c.cold))].sort((a, b) => a - b);
+  return { svg, width: Math.ceil(W), height: Math.ceil(H), err: p.err, count, cold, geo, paths };
 }

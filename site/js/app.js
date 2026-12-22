@@ -101,7 +101,14 @@ paintSymbols(lang);
 // 실행기는 언어마다 하나씩, 그 언어를 처음 고를 때 만든다(받는 양이 큰 R 은 R 을 고를 때만 받는다).
 const NAMES = { py: 'Python', r: 'R', c: 'C' };
 const activeLang = () => touring ? 'py' : freeLang || lang; // 사용법 연습은 늘 Python
-const flow = setupFlow({ editor, lang: () => activeLang(), fileName: () => $('filename').textContent });
+const flow = setupFlow({ editor, lang: () => activeLang(), fileName: () => $('filename').textContent, trace: traceForFlow });
+async function traceForFlow(code) {
+  if (running || stepping || !LOADERS[activeLang()]) return null;
+  running = true; $('stopBtn').disabled = false; $('runBtn').disabled = true; $('stepBtn').disabled = true;
+  try { return await runner().trace(code, stdinLines()); }
+  catch { return null; }
+  finally { running = false; $('stopBtn').disabled = true; $('runBtn').disabled = false; $('stepBtn').disabled = false; markReady(); }
+}
 const progressFor = l => msg => { if (msg && activeLang() === l) $('runLabel').textContent = '준비 중…'; };
 const LOADERS = {
   py: () => Promise.resolve(createPythonRunner({ onProgress: progressFor('py') })),

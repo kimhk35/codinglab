@@ -115,3 +115,17 @@ test('네 언어 실습의 모범 답안을 모두 오류 없이 그린다', () 
   }
   assert.deepEqual(bad, []);
 });
+
+test('흔적: C 코드를 실제로 따라간 횟수로 예·아니오·반복 수를 세고 안 지나간 줄을 찾는다', async () => {
+  const { traceC } = await import('../site/js/runtime/c-trace.js');
+  const { lineCounts } = await import('../site/js/viz.js');
+  const code = '#include <stdio.h>\nint main(void) {\n    int a[3] = {90, 85, 88};\n    int total = 0;\n    for (int i = 0; i < 3; i++) {\n        if (a[i] >= 80) {\n            printf("%d ok\\n", a[i]);\n        } else {\n            printf("%d no\\n", a[i]);\n        }\n        total += a[i];\n    }\n    printf("%d\\n", total);\n    return 0;\n}';
+  const t = traceC(code, [], { limit: 1e5 });
+  const r = flowChart(code, 'c', { counts: lineCounts(t.steps, t.steps.length) });
+  assert.deepEqual(r.cold, [9]);
+  for (const s of ['예 3번', '아니오 0번', '↺ 3번 돌았어요']) assert.ok(r.svg.includes(s), s);
+  assert.match(r.svg, /class="fn io cold" data-lines="9"/);
+  assert.match(r.svg, /class="ln hot"/);
+  assert.equal(flowChart(code, 'c').svg.includes('class="cnt'), false);   // 흔적 없이 그리면 딱지도 없다
+  assert.ok(r.geo.some(g => g.kind === 'loop' && g.lines[0] === 5) && r.paths.length > 5);
+});
