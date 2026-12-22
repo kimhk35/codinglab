@@ -1243,6 +1243,69 @@ check('MATLAB: 빈칸이 남으면 비교하지 않음, 입력 실습은 입력 
   await page.context().close();
 });
 
+// ---------- 고도화 5 조각 5: AI 선생님 (진짜 AI 대신 가짜 서버 응답) ----------
+async function fakeTeacher(page, opts = {}) {
+  const sent = [];
+  await page.route('**/api/ai-teacher', async route => {
+    const b = JSON.parse(route.request().postData()); sent.push(b);
+    let res = { ok: true, text: 'range 의 끝 숫자는 들어가지 않아요. 끝값을 확인해 볼까요?', left: 9 - sent.filter(x => x.mode !== 'check').length + 1, hidden: false };
+    if (b.mode === 'check') res = b.pass === '사과나무' ? { ok: true } : { ok: false, why: 'pass' };
+    if (b.mode !== 'check' && opts.limit && sent.filter(x => x.mode !== 'check').length > opts.limit) res = { ok: false, why: 'person', limit: opts.limit };
+    await route.fulfill({ status: res.ok ? 200 : 401, contentType: 'application/json', body: JSON.stringify(res) });
+  });
+  return sent;
+}
+check('AI 선생님: 암호 전에는 잠김, 맞는 암호 뒤 과제·코드·결과를 보내고 대답을 보여 줌', async () => {
+  const page = await open(); const sent = await fakeTeacher(page); await ready(page);
+  assert(await page.isVisible('#aiBox') && await page.isVisible('#aiPass'), 'AI 칸·암호 칸이 안 보임');
+  assert(await page.isDisabled('#aiBox [data-mode=why]'), '암호 전에 단추가 켜짐');
+  await page.fill('#aiPass', '틀린암호'); await page.click('#aiPassRow button');
+  await page.waitForFunction(() => document.getElementById('aiAnswer').textContent.includes('암호가 맞지'));
+  await page.fill('#aiPass', '사과나무'); await page.click('#aiPassRow button');
+  await page.waitForSelector('#aiPassRow', { state: 'hidden' });
+  await runCode(page, 'total = 0\nfor i in range(1, 5):\n    total = total + i\nprint(total)');
+  await page.click('#aiBox [data-mode=why]');
+  await page.waitForFunction(() => document.getElementById('aiAnswer').textContent.includes('끝값'));
+  const b = sent.at(-1);
+  assert(b.mode === 'why' && b.lang === 'Python' && b.code.includes('range(1, 5)') && b.output.includes('10') && /^[a-f0-9]{24}$/.test(b.who), '보낸 것: ' + JSON.stringify(b).slice(0, 300));
+  assert(!('name' in b), '이름을 보냄');
+  assert((await page.textContent('#aiLeft')).includes('9번'), '남은 횟수: ' + await page.textContent('#aiLeft'));
+  assert(await page.isEnabled('#aiBox [data-mode=easier]'), '더 쉽게 단추가 안 켜짐');
+  await Promise.all([page.waitForResponse('**/api/ai-teacher'), page.click('#aiBox [data-mode=easier]')]);
+  assert(sent.at(-1).prev.includes('끝값'), '앞 설명을 안 보냄');
+  // 오류 원문도 보낸다
+  await runCode(page, 'print("2" + 3)');
+  await page.fill('#aiQuestion', '왜 안 돼요?');
+  await Promise.all([page.waitForResponse('**/api/ai-teacher'), page.click('.ai-ask button')]);
+  assert(sent.at(-1).mode === 'ask' && sent.at(-1).error.includes('TypeError') && sent.at(-1).question === '왜 안 돼요?', '질문·오류: ' + JSON.stringify(sent.at(-1)).slice(0, 300));
+  // 다른 실습으로 가도 암호는 기억
+  await page.click('.step-nav button:last-child');
+  assert(await page.isHidden('#aiPassRow') && await page.isEnabled('#aiBox [data-mode=hint]'), '다음 실습에서 다시 잠김');
+  page.errors = page.errors.filter(e => !e.includes('401')); // 틀린 암호에 대한 거절은 예상한 것
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('AI 선생님: 하루 한도·인터넷 끊김 안내, 사용법 연습에는 없음', async () => {
+  const page = await open(); await fakeTeacher(page, { limit: 1 }); await ready(page);
+  await page.evaluate(() => localStorage.setItem('coding-lab-ai-pass', '사과나무')); await page.reload(); await ready(page);
+  await page.click('#aiBox [data-mode=hint]'); await page.waitForFunction(() => document.getElementById('aiAnswer').dataset.kind === 'answer');
+  await page.click('#aiBox [data-mode=hint]'); await page.waitForFunction(() => document.getElementById('aiAnswer').textContent.includes('오늘 질문을 다 썼어요'));
+  await page.context().setOffline(true); await page.waitForTimeout(200);
+  assert((await page.textContent('#aiAnswer')).includes('인터넷') && await page.isDisabled('#aiBox [data-mode=why]'), '오프라인 안내');
+  await page.context().setOffline(false); await page.waitForTimeout(200);
+  assert(await page.isEnabled('#aiBox [data-mode=why]'), '다시 연결돼도 꺼져 있음');
+  await page.click('#helpBtn'); await page.waitForTimeout(400);
+  assert(await page.locator('#aiBox').count() === 0, '사용법 연습에 AI 칸이 있음');
+  await page.context().close();
+});
+check('AI 선생님: 3D 실습 판에서도 보이고 누를 수 있음', async () => {
+  const page = await openWork3d();
+  const hit = await page.evaluate(() => { const r = document.getElementById('aiPass').getBoundingClientRect(); return r.width > 50 && document.elementFromPoint(r.left + 10, r.top + r.height / 2)?.id; });
+  assert(hit === 'aiPass', 'AI 암호 칸 자리에 있는 것: ' + hit);
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.done();
+});
+
 // ---------- 실행 ----------
 let failed = 0;
 for (const c of checks) {

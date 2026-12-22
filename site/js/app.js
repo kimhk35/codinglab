@@ -13,6 +13,7 @@ import { openStepper, closeStepper } from './stepper.js';
 import { checkBlanks } from './grade.js';
 import { createTour, TUTORIAL } from './tour.js';
 import { registerOffline, renderOfflinePanel, loadFailMessage, keepRuntime } from './offline.js';
+import { mountAiTeacher } from './ai-teacher.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -126,7 +127,9 @@ function markReady() {
 let running = false, slowTimer = 0;
 const stdinLines = () => { const v = $('stdin').value.replace(/\r/g, ''); return v === '' ? [] : v.split('\n'); };
 
+let lastRaw = ''; // AI 선생님에게 보낼 마지막 오류 원문
 function showError(raw) {
+  lastRaw = raw && raw !== 'KeyboardInterrupt' ? String(raw) : '';
   const box = $('errBox'); box.replaceChildren();
   if (!raw || raw === 'KeyboardInterrupt') { placeErrMark(null); return; }
   const ex = explainError(lang, raw);
@@ -307,6 +310,13 @@ function select(i) {
       box.append(use); $('showSolution').after(box);
     }
   });
+  const ai = mountAiTeacher($('guide'), () => {
+    const out = $('out').textContent, fb = $('feedback').textContent;
+    const shown = /^코드를 실행하면|^출력된 값이 없습니다/.test(out) ? '' : out;
+    return { lang: NAMES[lang] || 'MATLAB', lesson: l, code: editor.value, stdin: $('stdin').value,
+      output: shown + (fb ? `\n[채점 안내] ${fb}` : ''), error: lastRaw };
+  });
+  $('guide').querySelector('.hints')?.after(ai);
   $('filename').textContent = l.id.replace(/^[a-z]+-/, '') + '.' + course.ext;
   editor.value = progress.getDraft(lang, l.id) ?? l.starter; editor.scrollTop = 0; numbers();
   $('stdin').value = l.cases[0].stdin.join('\n');

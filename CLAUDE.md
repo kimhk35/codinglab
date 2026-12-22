@@ -31,3 +31,8 @@
   2026-12-18 운영 공개(/book/, 첫 화면·메뉴 단추 NEW). 3D(plan6-3d)는 공개 허락 전이라, 운영에 급히 고칠 일은 main을 따로 꺼내(git worktree) 얹어 배포한다.
   3D를 공개할 때는 main에 plan6-3d를 합치면 된다(책 변경은 이미 합쳐 둠). bash에는 vercel이 없으니 `%APPDATA%/npm/vercel` 전체 경로로 부른다.
   워드판 함정: 기본 언어(w:lang val)를 ko-KR로 두면 영문·코드가 모두 한글 글꼴로 나온다 → en-US로 둘 것.
+- AI 선생님(조각 5): 화면 `js/ai-teacher.js`(안내 칸의 힌트 아래), 서버 `site/api/ai-teacher.mjs`(Vercel 함수) + `site/api/_teacher.mjs`(핵심, 미리보기 서버도 같이 씀).
+  모델 gpt-6-luna(2026-12-22 사용자 확정, 비교 `확인-AI선생님-모델비교-2차.html`). 한도 = 한 사람 하루 10번·전체 하루 3,000원, 사용량은 Supabase `mathmckay`
+  프로젝트의 표 `codinglab_ai_usage` + 함수 `codinglab_ai_reserve`·`codinglab_ai_settle`(service_role만 부를 수 있음). Vercel 환경 변수에 넣을 것:
+  OPENAI_API_KEY·SUPABASE_URL·SUPABASE_SECRET_KEY·CODINGLAB_CLASS_PASSWORD(바꿀 땐 CODINGLAB_AI_MODEL·_PER_PERSON·_DAILY_WON). 값은 열쇠 보관소에서.
+  `npm run serve` 미리보기에서 누르면 진짜로 돈이 든다(한 번 약 0.1~0.3원). smoke는 가짜 응답(page.route)으로 본다. 모델 비교 다시 하기: `node tools/ai-compare.mjs 결과.html`(약 200원).

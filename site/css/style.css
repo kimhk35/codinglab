@@ -131,6 +131,17 @@ h2{font-size:21px}
 .hint-next,.show-solution,.solution button,.close,.check-files button,.check-files .import{border:1px solid #c9d3dd;border-radius:7px;padding:5px 11px;font-size:14px;background:#fff}
 .show-solution{border-color:#e0a46a;color:#864410}
 .solution{margin-top:8px;background:#f4f7fa;border-radius:8px;padding:10px 12px}
+/* AI 선생님 칸 (조각 5) */
+.ai-box{margin:10px 0 6px;padding:10px 12px;border-radius:10px;background:linear-gradient(#f2f7ff,#e7f0fb);box-shadow:0 3px 0 #b9cbe0;font-size:14px}
+.ai-head{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.ai-head strong{color:#1b3a6e}.ai-left{color:#5a6f84;font-size:13px}
+.ai-pass,.ai-ask{display:flex;gap:6px;margin:6px 0}.ai-pass[hidden]{display:none}
+.ai-pass input,.ai-ask input{flex:1;min-width:0;font:inherit;padding:5px 8px;border:1px solid #c3d2e2;border-radius:7px;background:#fff}
+.ai-btns{display:flex;flex-wrap:wrap;gap:6px}
+.ai-box button{border:0;border-radius:9px;padding:5px 11px;font:inherit;font-weight:700;color:#172f50;background:linear-gradient(#fff,#e6edf3);box-shadow:0 4px 0 #9db0c1;transition:transform .09s,box-shadow .09s;cursor:pointer}
+.ai-box button:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #9db0c1}
+.ai-box button:disabled{opacity:.5;cursor:default}
+.ai-answer{margin-top:8px;padding:9px 11px;border-radius:8px;background:#fff;white-space:pre-wrap;line-height:1.65;color:#223a52}
+.ai-answer[data-kind=note]{background:#fff8ea;color:#6b4a12}.ai-answer[data-kind=wait]{color:#6a7d90}
 .solution pre{margin:0 0 8px;font:14px/1.6 'IBM Plex Mono',Consolas,'Malgun Gothic',monospace;white-space:pre-wrap}
 .syntax{font-size:14px;margin-top:8px}.syntax p{color:#4a5d6e;padding:6px 0}
 .symbol-bar{display:none;gap:6px;padding:8px 14px;overflow-x:auto;background:#1c2e40;border-bottom:1px solid #344554}

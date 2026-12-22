@@ -3,6 +3,8 @@ import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { askTeacher } from '../site/api/_teacher.mjs';
+import { aiEnv } from './ai-env.mjs';
 
 const root = resolve(fileURLToPath(new URL('../site/', import.meta.url)));
 const port = Number(process.argv[2]) || 5173;
@@ -12,8 +14,19 @@ const types = {
   '.svg': 'image/svg+xml', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8', '': 'text/plain; charset=utf-8'
 };
 
+// AI 선생님: 로컬에서는 열쇠 보관소의 값으로 Vercel 함수와 같은 코드를 돌린다(진짜 요금이 든다).
+async function aiRoute(req, res) {
+  let raw = '';
+  for await (const ch of req) { raw += ch; if (raw.length > 40000) { res.writeHead(413).end(); return; } }
+  let body; try { body = JSON.parse(raw); } catch { body = null; }
+  let env = {}; try { env = aiEnv(); } catch { /* 보관소 없음 → 꺼진 상태로 답함 */ }
+  const r = await askTeacher(body, env);
+  res.writeHead(r.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }).end(JSON.stringify(r.json));
+}
+
 export function startServer(p = port) {
   const server = createServer(async (req, res) => {
+    if (req.method === 'POST' && req.url.split('?')[0] === '/api/ai-teacher') { await aiRoute(req, res); return; }
     try {
       let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
       let file = normalize(join(root, path));

@@ -5,6 +5,7 @@ const RUNTIME_CACHE = 'coding-lab-runtime-v1';
 const SHELL = [
   './',
   'css/style.css',
+  'js/ai-teacher.js',
   'js/app.js',
   'js/compare.js',
   'js/course-check.js',
