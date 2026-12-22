@@ -185,3 +185,51 @@ export function createReviewRoom(w) {
     dispose() { clear(); sheet.dispose(); room.removeFromParent(); }
   };
 }
+
+// ---------- 개념 카드(C-1) ----------
+// 책상 왼쪽에 아직 안 본 카드 더미, 가운데에 본 카드 더미. 카드를 넘기면 한 장이 뒤집히며 옮겨 간다. 카드 내용은 오른쪽 판에.
+export function createCardsRoom(w) {
+  const { mat } = w, room = new Group(), set = new Group(), sheet = createSheet(w, room, '개념 카드');
+  w.scene.add(room); room.add(set); set.position.y = FLOOR;
+  w.box(13.4, .5, 4.6, mat.desk, 0, 2.55, -.6, .14, set);
+  for (const x of [-6.2, 6.2]) for (const z of [-2.4, 1.2]) w.box(.4, 2.4, .4, mat.leg, x, 1.2, z, .08, set);
+  const TOP = 2.8, T = .13, PILE = [V(-3.6, 0, -.5), V(.4, 0, -.5)], geo = new RoundedBoxGeometry(2.6, T, 3.4, 3, .06);
+  const face = new Mesh(new BoxGeometry(2.2, .01, 2.9), mat.navy);
+  let cards = [], at = 0, n = 0;
+  function make(i) {
+    const g = new Group(), m = new Mesh(geo, i % 2 ? mat.white : mat.edge); m.castShadow = m.receiveShadow = true; g.add(m);
+    const f = face.clone(); f.position.y = T / 2 + .006; g.add(f); // 앞면(남색 칸에 카드 번호)
+    const num = w.face(String(i + 1), '#1d3f78', '#ffd09b', 150, 256, 320); f.material = [mat.navy, mat.navy, num, mat.navy, mat.navy, mat.navy];
+    const band = w.box(2.6, .02, .32, mat.orange, 0, T / 2 + .01, -1.4, .01, g); band.castShadow = false;
+    set.add(g); return g;
+  }
+  const spot = (i) => { const seen = i < at, k = seen ? i : n - 1 - i; const p = PILE[seen ? 1 : 0]; return { x: p.x + (k % 2 ? .05 : -.04), y: TOP + T / 2 + k * (T + .01), z: p.z, rz: seen ? Math.PI : 0, ry: (k % 3 - 1) * .05 }; };
+  function put(g, s) { g.position.set(s.x, s.y, s.z); g.rotation.set(0, s.ry, s.rz); }
+  function open(d) {
+    if (d.n !== n || !cards.length) { for (const g of cards) g.removeFromParent(); n = d.n; at = d.at; cards = Array.from({ length: n }, (_, i) => make(i)); cards.forEach((g, i) => put(g, spot(i))); w.wake(4); return; }
+    if (d.back !== undefined && d.at === at) { // 지금 카드를 그 자리에서 뒤집는다(뒷면 = 직접 해 보기)
+      const g = cards[at]; if (!g) return; const s = spot(at), r0 = g.rotation.z, r1 = d.back ? Math.PI : 0;
+      w.wake(2); w.tween(560, k => { g.position.y = s.y + Math.sin(k * Math.PI) * 1.1; g.rotation.z = r0 + (r1 - r0) * ease(k); }); return;
+    }
+    const was = at; at = d.at; if (was === at) return;
+    // 넘긴 한 장(앞으로: was, 뒤로: at)이 포물선을 그리며 뒤집혀 옮겨 간다
+    const i = at > was ? was : at, g = cards[i];
+    const a = { x: g.position.x, y: g.position.y, z: g.position.z, rz: g.rotation.z, ry: g.rotation.y }, b = spot(i);
+    cards.forEach((c, j) => { if (j !== i) put(c, spot(j)); });
+    w.wake(2);
+    w.tween(620, k => { const e = ease(k); g.position.set(a.x + (b.x - a.x) * e, a.y + (b.y - a.y) * e + Math.sin(k * Math.PI) * 1.6, a.z + (b.z - a.z) * e); g.rotation.set(0, a.ry + (b.ry - a.ry) * e, a.rz + (b.rz - a.rz) * e); });
+  }
+  function seat() {
+    const { W, taken } = sheetBox(w, true), d = w.fit(13 * W / (W - taken), 11), shift = taken / 2 / (w.host.clientHeight / (2 * d * Math.tan(w.cam.fov * Math.PI / 360)));
+    return { t: V(shift - 1.2, 1.2, -.4), p: V(shift - 1.2, 1.2, -.4).add(V(0, .9, 1).normalize().multiplyScalar(d)), turn: .55, up: [.7, 1.3] };
+  }
+  return {
+    group: room, name: 'cards', sheet, open,
+    layout() { const b = sheetBox(w, true); sheet.place(seat(), b.l, b.t, b.pw, b.ph); },
+    sit: (ms = 0) => w.fly(seat(), ms),
+    arrive() { const s = seat(); w.fly({ t: s.t, p: s.p.clone().add(V(-4, 4, 6)) }, 0); w.fly(s, 900); },
+    focus: () => sheet.el.querySelector('#ccNext')?.focus({ preventScroll: true }),
+    leave() { for (const g of cards) { g.traverse(o => { if (o.geometry && o.geometry !== geo && o.geometry !== face.geometry) o.geometry.dispose(); }); g.removeFromParent(); } cards = []; n = 0; },
+    dispose() { this.leave(); geo.dispose(); face.geometry.dispose(); sheet.dispose(); room.removeFromParent(); }
+  };
+}

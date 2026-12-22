@@ -124,8 +124,8 @@ export function renderPass(course, progress, lesson, onNext, keep = false, extra
   box.append(card);
 }
 
-// 학습 지도. onPick(index)
-export function renderMap(course, progress, currentId, onPick) {
+// 학습 지도. onPick(index) · cards: { [단원]: 카드 목록 } 과 onCards(단원) 이 있으면 단원 제목 옆에 「📘 n장」
+export function renderMap(course, progress, currentId, onPick, cards = null, onCards = null) {
   const root = $('unitMap'); root.replaceChildren();
   $('mapTitle').textContent = course.name + ' 학습 지도';
   course.units.forEach((u, ui) => {
@@ -134,6 +134,7 @@ export function renderMap(course, progress, currentId, onPick) {
     const cnt = ls.filter(l => progress.isDone(course.lang, l.id)).length;
     const h = node('h3', 'unit-h'), art = unitArt(u.id); if (art) h.append(art);
     h.append(node('span', '', u.id === 'p' ? u.title : `${ui + 1}단원 · ${u.title}`)); h.lastChild.append(node('small', '', `  ${cnt} / ${ls.length}`));
+    if (cards?.[u.id]?.length && onCards) { const cb = node('button', 'cc-map', `📘 ${cards[u.id].length}장`); cb.type = 'button'; cb.dataset.unit = u.id; cb.title = '개념 카드 보기'; cb.onclick = () => onCards(u.id); h.append(cb); }
     sec.append(h, node('p', 'unit-goal', u.goal));
     for (const l of ls) {
       const i = course.lessons.indexOf(l);

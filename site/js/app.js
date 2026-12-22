@@ -20,6 +20,8 @@ import { FREE } from './progress.js';
 import { setupFlow } from './flow-view.js';
 import { setupDesign } from './design-view.js';
 import { starsFor, starWhy, confetti, ding, soundOn, setSound } from './cheer.js';
+import { loadConcepts } from './concepts/index.js';
+import { renderDeck } from './concept-cards.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -376,6 +378,7 @@ function select(i, opts = {}) {
   paintMode(); if (selfMode()) paintSelf(l);
   paintRoute();
   markReady();
+  cardsFor(l);
 }
 function paintRoute() {
   hero?.refresh();
@@ -390,6 +393,48 @@ $('reset').onclick = () => {
   if (reviewing) { progress.clearRDraft(lang, l.id); select(idx, { review: true }); return; }
   progress.clearDraft(lang, l.id); select(idx);
 };
+
+// ---------- 개념 카드(C-1) ----------
+// 언어마다 불러 둔 카드. 불러오기 전이면 undefined, 카드가 없는 언어면 null
+var conceptStore; // var: 처음 실습을 고를 때 이 줄보다 먼저 쓰인다(그래서 쓸 때 ??= {})
+const conceptsOf = l => conceptStore?.[l] || null;
+const cardsAuto = () => { try { return localStorage.getItem('coding-lab-cards-auto') !== '0' && localStorage.getItem('coding-lab-tour'); } catch { return false; } };
+// 실습을 열 때: 안내 칸에 「📘 개념 카드」 단추를 달고, 단원 첫 실습을 처음 열면 카드를 한 번 저절로 연다
+async function cardsFor(l) {
+  const myLang = lang, store = (conceptStore ??= {}), cs = store[myLang] ??= await loadConcepts(myLang);
+  const cards = cs?.[l.unit]; if (!cards?.length || freeLang || lesson() !== l || lang !== myLang) return;
+  const meta = $('guide').querySelector('.meta');
+  if (meta && !meta.querySelector('.cc-open')) {
+    const b = node('button', 'cc-open', `📘 개념 카드 ${cards.length}장`); b.type = 'button'; b.id = 'cardsBtn';
+    b.onclick = () => openConcepts(l.unit); meta.append(b);
+  }
+  const first = course.lessons.find(x => x.unit === l.unit) === l;
+  if (!first || reviewing || touring || progress.cardsSeen(myLang, l.unit) || !cardsAuto()) return;
+  setTimeout(() => {
+    if (!document.body.classList.contains('view-work') || lesson() !== l || document.querySelector('dialog[open]') || hero.room) return;
+    openConcepts(l.unit, true);
+  }, 0);
+}
+// 카드 묶음 열기. auto: 저절로 연 것(본 것으로 적는다)
+function openConcepts(unitId, auto = false) {
+  const cards = conceptsOf(lang)?.[unitId]; if (!cards?.length) return;
+  progress.setCardsSeen(lang, unitId);
+  const ui = course.units.findIndex(u => u.id === unitId), u = course.units[ui];
+  const title = unitId === 'p' ? `${u.title} · 프로그램 짜는 순서` : `${ui + 1}단원 ${u.title} · 개념 카드`;
+  $('conceptTitle').textContent = title;
+  const firstIdx = course.lessons.findIndex(x => x.unit === unitId), inUnit = lesson().unit === unitId;
+  const close = () => { if (!hero.closeRoom()) $('conceptPanel').close(); };
+  const deck = renderDeck($('conceptBody'), {
+    title: auto ? '실습 전에 넘겨 보는 카드예요' : (inUnit ? '이 단원의 개념 카드' : '단원 미리 보기'), cards,
+    startLabel: inUnit ? '실습으로 돌아가기 ▶' : `${unitId === 'p' ? '프로젝트' : ui + 1 + '단원'} 1번 실습 시작하기 ▶`,
+    onMove: (at, n) => { if (hero.room === 'cards') hero.openRoom('cards', { n, at }); },
+    onFlip: back => { if (hero.room === 'cards') hero.openRoom('cards', { n: cards.length, at: deck?.at ?? 0, back }); },
+    onStart: () => { close(); if (!inUnit) { select(firstIdx); goWork(); } editor.focus({ preventScroll: true }); }
+  });
+  if (hero.openRoom('cards', { n: cards.length, at: 0 })) return;
+  if (!$('conceptPanel').open) $('conceptPanel').showModal();
+  deck.focus();
+}
 
 // ---------- 오늘의 복습 ----------
 // 틀림은 아직 못 푼 실습이거나 복습 중일 때만 센다(다 푼 실습을 다시 해 보는 것은 세지 않는다)
@@ -490,7 +535,7 @@ const unitData = (c, l) => c.units.map((u, i) => {
 // unitId: 처음에 보여 줄 단원(없으면 지금 실습의 단원)
 function openMap(unitId) {
   const id = lesson().id;
-  renderMap(course, progress, id, i => { select(i); $('mapPanel').close(); goWork(); });
+  renderMap(course, progress, id, i => { select(i); $('mapPanel').close(); goWork(); }, conceptsOf(lang), u => { if (!hero.closeRoom()) $('mapPanel').close(); openConcepts(u); });
   if (hero.openRoom('map', { units: unitData(course, lang), at: unitId || course.lessons[idx].unit })) return;
   if (!$('mapPanel').open) $('mapPanel').showModal();
   if (unitId) document.querySelector(`#unitMap section[data-unit="${unitId}"]`)?.scrollIntoView({ block: 'start' });

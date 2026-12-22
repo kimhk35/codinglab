@@ -21,12 +21,13 @@ const check = (name, fn) => checks.push({ name, fn });
 const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
 
 // 사용법 연습을 이미 본 사람으로 만든다(시험마다 연습 안내가 가리지 않게)
-const seenTour = ctx => ctx.addInitScript(() => { try { localStorage.setItem('coding-lab-tour', '1'); } catch { /* 무시 */ } });
+// 개념 카드가 저절로 뜨면 다른 시험을 가리므로 끈다(카드 시험은 opts.cards 로 켬)
+const seenTour = (ctx, cards = false) => ctx.addInitScript(c => { try { localStorage.setItem('coding-lab-tour', '1'); if (!c) localStorage.setItem('coding-lab-cards-auto', '0'); } catch { /* 무시 */ } }, cards);
 const WORK = () => base.replace(/#.*$/, '') + '#work';
 // opts.home: 첫 화면으로 연다(기본은 실습 화면) · opts.tour: 연습 안내를 아직 안 본 사람
 async function open(opts = {}) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 }, acceptDownloads: true });
-  if (!opts.tour) await seenTour(ctx);
+  if (!opts.tour) await seenTour(ctx, opts.cards);
   // 3D는 open3d 시험에서 따로 본다. 여기서는 3D를 끈 화면(느린 기기가 보는 화면)
   await ctx.addInitScript(() => { try { localStorage.setItem('coding-lab-3d', 'off'); } catch { /* 무시 */ } });
   const page = await ctx.newPage();
@@ -1644,6 +1645,53 @@ check('순서도: 3D 실습 방에서도 탭과 상자를 누를 수 있음', as
   await page.click('#flowTab'); await page.waitForSelector('#flowView .flow-svg');
   const hit = await page.evaluate(() => { const g = document.querySelector('#flowView .fn[data-lines="1"]'), r = g.getBoundingClientRect(); return r.width > 20 && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.fn') === g; });
   assert(hit, '3D 판에서 상자가 안 보이거나 못 누름');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.done();
+});
+
+// ---------- 개념 카드(C-1) ----------
+check('개념 카드: 모든 카드 코드를 진짜 Python으로 돌리면 적힌 결과와 같음', async () => {
+  const page = await open();
+  const bad = await page.evaluate(async () => {
+    const { createPythonRunner } = await import('./js/runtime/python.js');
+    const cards = (await import('./js/concepts/py.js')).default, runner = createPythonRunner(), bad = [];
+    for (const [u, list] of Object.entries(cards)) for (const c of list) {
+      if (!c.code) continue;
+      const r = await runner.run(c.code, c.stdin || []);
+      if (!r.ok || r.stdout.replace(/\s+$/, '') !== c.out) bad.push(`${u} 「${c.t}」 → ${JSON.stringify(r.stdout || r.error)}`);
+    }
+    return bad;
+  });
+  assert(bad.length === 0, bad.join(' / '));
+  await page.context().close();
+});
+check('개념 카드: 단원 첫 실습에서 한 번 저절로 열리고, 넘겨서 실습으로·단추·학습 지도에서 다시 열림', async () => {
+  const page = await open({ cards: true }); await ready(page);
+  await page.waitForSelector('#conceptPanel[open] .cc-card', { timeout: 8000 });
+  assert((await page.textContent('#conceptTitle')).includes('1단원'), '제목: ' + await page.textContent('#conceptTitle'));
+  await page.click('.cc-card .cc-flip'); await page.waitForFunction(() => document.querySelector('.cc-card').classList.contains('flip'));
+  for (let k = 0; k < 3; k++) await page.click('#ccNext');
+  assert((await page.textContent('#ccNext')).includes('실습'), '마지막 카드 단추: ' + await page.textContent('#ccNext'));
+  await page.click('#ccNext'); await page.waitForFunction(() => !document.getElementById('conceptPanel').open);
+  await page.reload(); await ready(page); await page.waitForTimeout(600);
+  assert(!(await page.evaluate(() => document.getElementById('conceptPanel').open)), '두 번째에도 저절로 열림');
+  await page.click('#cardsBtn'); await page.waitForSelector('#conceptPanel[open] .cc-card');
+  await page.keyboard.press('ArrowRight'); assert((await page.textContent('.cc-card .cc-count')).startsWith('2 /'), '화살표 키로 안 넘어감');
+  await page.click('#conceptPanel [data-close]');
+  await page.click('#mapBtn'); await page.click('#unitMap .cc-map[data-unit="u4"]');
+  await page.waitForSelector('#conceptPanel[open]'); assert((await page.textContent('#conceptTitle')).includes('4단원'), '지도에서 연 단원');
+  await page.click('#ccNext'); await page.click('#ccNext'); await page.click('#ccNext'); await page.click('#ccNext');
+  await page.waitForFunction(() => document.getElementById('filename').textContent.startsWith('u4-'));
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('개념 카드: 3D 카드 방에서 넘기고 닫으면 창으로 돌아감', async () => {
+  const page = await openWork3d();
+  await page.click('#cardsBtn'); await page.waitForFunction(() => document.body.classList.contains('room-cards'));
+  await page.click('.sheet3d #ccNext'); await page.click('.sheet3d #ccNext');
+  assert((await page.textContent('.sheet3d .cc-count')).startsWith('3 /'), '3D 방에서 안 넘어감');
+  await page.click('.sheet3d [data-close]');
+  await page.waitForFunction(() => !document.body.classList.contains('room-cards') && !!document.querySelector('#conceptPanel #conceptBody'));
   assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
   await page.done();
 });
