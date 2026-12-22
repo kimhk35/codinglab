@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>자유 실습장 — 시안</title>
+<style>
+body{margin:0;background:#eef2f6;color:#1f3042;font:16px/1.65 "Malgun Gothic",system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:26px 20px 60px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:21px;margin:34px 0 10px;border-left:6px solid #2f6db5;padding-left:10px}
+.sub{color:#56697c;margin:0 0 14px}
+.card{background:#fff;border-radius:14px;box-shadow:0 4px 0 #c9d4df;padding:16px 20px;margin:12px 0}
+.q{background:#fff6e8;border-left:5px solid #e39b2f}
+.bar{display:flex;gap:8px;align-items:center;background:#132a47;border-radius:12px;padding:10px 14px;color:#fff;flex-wrap:wrap}
+.bar b.brand{margin-right:auto}
+.bar span{background:#24456f;border-radius:8px;padding:4px 10px;font-size:14px}
+.bar .on{background:linear-gradient(#ffcf7a,#f3a43c);color:#3b2300;font-weight:700;box-shadow:0 3px 0 #b8731c}
+.bar .new{background:#e5484d;color:#fff;border-radius:5px;padding:0 5px;font-size:11px;margin-left:4px}
+.room{position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#2b5288,#0d1f37 75%);padding:22px 22px 80px}
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:18px;perspective:1100px}
+.panel{background:#fff;border-radius:12px;padding:14px;box-shadow:10px 12px 0 #9db0c1,0 24px 40px rgba(0,0,0,.35);transform:rotateY(8deg);transform-origin:right}
+.panel h3{margin:0 0 4px;font-size:18px}
+.panel .note{font-size:12.5px;color:#8a5a12;background:#fff3dc;border-radius:8px;padding:6px 8px;margin:6px 0 10px}
+.tabs{display:flex;gap:5px;margin-bottom:8px}.tabs span{flex:1;text-align:center;border-radius:8px;padding:3px 0;font-size:13px;font-weight:700;background:#eef2f6}
+.tabs .on{background:#1b3a6e;color:#fff}.tabs .off{opacity:.45}
+.file{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;font:14px Consolas,monospace;margin:3px 0}
+.file.on{background:#e7f0fb;outline:2px solid #2f6db5}
+.file i{margin-left:auto;font-style:normal;font-family:"Malgun Gothic";font-size:12px;color:#6a7d90}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.btns b{border-radius:9px;padding:4px 10px;font-size:13px;background:linear-gradient(#fff,#e6edf3);box-shadow:0 3px 0 #9db0c1}
+.btns b.go{background:linear-gradient(#7fd3a8,#4fb383);color:#08321d;box-shadow:0 3px 0 #2f8a5f}
+.btns b.del{color:#9b2327}
+.mon{background:#14263f;border-radius:12px;color:#dfe9f3;font:14px/1.7 Consolas,monospace;padding:12px 16px;box-shadow:0 12px 0 #0a1626,0 24px 40px rgba(0,0,0,.4)}
+.mon .head{font-family:"Malgun Gothic";font-size:13px;color:#9fb6cf;display:flex;justify-content:space-between;margin-bottom:6px}
+.mon pre{margin:0}.mon .out{border-top:1px dashed #33506f;margin-top:10px;padding-top:8px;color:#b9f0cf}
+.keys{position:absolute;left:50%;bottom:14px;transform:translateX(-50%) perspective(500px) rotateX(28deg);display:flex;gap:8px}
+.keys b{background:linear-gradient(#fff,#dfe7ef);color:#172f50;border-radius:10px;padding:10px 18px;box-shadow:0 7px 0 #8fa3b6;font-size:15px}
+.keys b.run{background:linear-gradient(#ffcf7a,#f3a43c);box-shadow:0 7px 0 #b8731c}
+.dlg{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.dlg{grid-template-columns:1fr}.wrap{grid-template-columns:1fr}}
+.box{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 4px 0 #c9d4df;font-size:14px}
+.box input{font:inherit;width:60%;padding:3px 6px;border:1px solid #c3d2e2;border-radius:6px}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 0 #c9d4df}
+th,td{padding:9px 12px;border-bottom:1px solid #e3e9ef;text-align:left;vertical-align:top}th{background:#1b3a6e;color:#fff}
+</style></head><body><main>
+<h1>조각 7 · 자유 실습장 — 시안</h1>
+<p class="sub">과제 없이 내 마음대로 코드를 쓰고, 파일로 모아 두는 곳이에요. 지금 실습 화면(3D 방·편집기·실행·한 줄씩 보기)을 그대로 쓰고, 왼쪽 과제 판 자리에 <b>「내 파일」 판</b>이 들어가요.</p>
+
+<h2>1. 들어가는 곳</h2>
+<div class="bar"><b class="brand">⌁ Coding Lab</b><span>Python ▾</span><span>학습 지도</span><span>오늘의 복습</span><span class="on">자유 실습<b class="new">NEW</b></span><span>확인 화면</span><span>? 사용법</span></div>
+<p class="sub">위쪽 메뉴에 「자유 실습」 단추가 생기고, 첫 화면에도 「자유 실습장 열기」 글자 단추가 생겨요. 좁은 화면에서는 「자유」로 줄여요.</p>
+
+<h2>2. 자유 실습장 화면 (3D)</h2>
+<div class="room"><div class="wrap">
+  <div class="panel">
+    <h3>내 파일</h3>
+    <div class="note">이 브라우저에만 저장돼요. 다른 컴퓨터로 옮기려면 확인 화면의 「진도 파일 내보내기」를 쓰세요.</div>
+    <div class="tabs"><span class="on">Python 3</span><span>R 1</span><span>C 0</span><span class="off" title="실행기가 없어요">MATLAB ✕</span></div>
+    <div class="file on">📄 hello.py <i>방금</i></div>
+    <div class="file">📄 별찍기.py <i>어제</i></div>
+    <div class="file">📄 성적표.py <i>12월 20일</i></div>
+    <div class="btns"><b class="go">＋ 새 파일</b><b>이름 바꾸기</b><b>복사</b><b class="del">지우기</b></div>
+  </div>
+  <div class="mon"><div class="head"><span>hello.py</span><span>채점 없음 · 자유롭게 실행해 보세요</span></div>
+<pre>name = input()
+for i in range(3):
+    print(name, "안녕!", i + 1)</pre>
+<div class="out">민지 안녕! 1
+민지 안녕! 2
+민지 안녕! 3</div></div>
+</div>
+<div class="keys"><b class="run">▶ 코드 실행</b><b>한 줄씩 보기</b><b>■ 중지</b><b>코드 저장</b></div></div>
+<p class="sub">언어는 위의 탭으로 바꿔요. 실행, 입력칸, 한 줄씩 보기(값 상자), 오류 풀이, AI 선생님의 「직접 묻기」는 실습 화면과 똑같아요. 채점과 정답 보기만 없어요.</p>
+
+<h2>3. 파일 다루기</h2>
+<div class="dlg">
+<div class="box"><b>＋ 새 파일</b><br>이름 <input value="새 파일"> .py<br><small>처음 내용은 그 언어의 짧은 예제(인사 한 줄)예요.</small></div>
+<div class="box"><b>지우기</b><br>"별찍기.py"를 지울까요? 지우면 되돌릴 수 없어요.<br><small>[지우기] [그만두기] — 꼭 한 번 물어봐요.</small></div>
+</div>
+
+<h2>4. 정한 것</h2>
+<table>
+<tr><th>항목</th><th>제안</th></tr>
+<tr><td>언어</td><td>Python·R·C (MATLAB은 실행기가 없어서 뺌 — 탭에 이유를 보여 줘요)</td></tr>
+<tr><td>파일 수·크기</td><td>언어마다 <b>30개</b>까지, 한 파일 <b>50,000자</b>까지(넘으면 안내)</td></tr>
+<tr><td>이름</td><td>한글 가능, 확장자(.py/.R/.c)는 저절로 붙음, 같은 이름은 안 됨</td></tr>
+<tr><td>저장</td><td>쓰는 즉시 이 브라우저에 저장, 진도 파일 내보내기·불러오기에 함께 담김</td></tr>
+<tr><td>처음 열 때</td><td>언어마다 예제 파일 1개(hello)를 만들어 둠</td></tr>
+</table>
+
+<h2>5. 정해 주실 것</h2>
+<div class="card q">
+① 들어가는 곳(위쪽 메뉴 「자유 실습」 + 첫 화면 글자 단추), 파일 수 30개·크기 5만 자를 이대로 할까요? <b>추천: 이대로</b><br>
+② <b>덤 기능 제안:</b> 실습 화면에 「자유 실습장으로 가져가기」 단추를 두면, 지금 푼 코드를 복사해 자유롭게 바꿔 볼 수 있어요. 넣을까요? <b>추천: 넣기</b>
+</div>
+</main></body></html>
