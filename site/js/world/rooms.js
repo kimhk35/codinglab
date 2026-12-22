@@ -132,3 +132,54 @@ export function createCheckRoom(w) {
     dispose() { w.dom.removeEventListener('pointermove', onMove); clear(); sheet.dispose(); room.removeFromParent(); }
   };
 }
+
+// ---------- 오늘의 복습(조각 6) ----------
+// 책상 위에 오늘 할 실습 카드가 서 있고, 앞쪽 바닥에 앞으로 7일 동안 꺼낼 개수가 블록으로 쌓인다. 창 내용은 오른쪽 판에.
+export function createReviewRoom(w) {
+  const { mat } = w, room = new Group(), set = new Group(), sheet = createSheet(w, room, '오늘의 복습');
+  w.scene.add(room); room.add(set); set.position.y = FLOOR;
+  w.box(13.4, .5, 4.6, mat.desk, 0, 2.55, -.6, .14, set);
+  for (const x of [-6.2, 6.2]) for (const z of [-2.4, 1.2]) w.box(.4, 2.4, .4, mat.leg, x, 1.2, z, .08, set);
+  let made = [], pins = [];
+
+  function clear() { for (const p of pins) w.unpin(p); for (const m of made) { m.traverse(o => o.geometry?.dispose?.()); m.removeFromParent(); } made = []; pins = []; }
+  function card(item, i, n) {
+    const g = new Group(), x = (i - (n - 1) / 2) * 4.1; g.position.set(x, 2.8, -.7); g.rotation.y = ((n - 1) / 2 - i) * .09; set.add(g); made.push(g);
+    w.box(3.3, 4, .26, mat.white, 0, 2, 0, .16, g); w.box(3.3, .22, .3, item ? mat.orange : mat.green, 0, .11, .02, .06, g);
+    const el = node('div', 'rv-card' + (item ? '' : ' empty'));
+    if (item) {
+      el.append(node('span', 'rv-tag', item.langName), node('b', '', item.title), node('span', 'rv-why', item.whyText), node('span', 'rv-stage', item.stageText));
+      const go = node('button', 'rv-go', '다시 풀기'); go.type = 'button'; go.dataset.lang = item.lang; go.dataset.id = item.id; go.onclick = () => item.open(); el.append(go);
+    } else el.append(node('b', '', '오늘 복습 끝!'), node('span', 'rv-why', item === null ? '오늘 꺼낼 실습이 없어요.' : ''));
+    pins.push(w.pin(el, 0, 2.05, .14, g));
+    return g;
+  }
+  function open(d) {
+    clear();
+    const cards = d.items.length ? d.items.map((it, i) => card(it, i, d.items.length)) : [card(null, 0, 1)];
+    d.plan.forEach((p, k) => {
+      const col = new Group(); col.position.set(-5.4 + k * 1.8, 0, 2.9); set.add(col); made.push(col);
+      const plate = new Mesh(new BoxGeometry(1.5, .46, .12), [mat.edge, mat.edge, mat.edge, mat.edge, w.face(p.label, k ? '#e7eef5' : '#4fb383', k ? '#1d3f78' : '#08321d', 74, 330, 104), mat.edge]);
+      plate.position.set(0, .3, .9); plate.rotation.x = -.6; col.add(plate);
+      for (let j = 0; j < p.n; j++) { const b = w.box(1.2, .4, 1.2, k ? mat.orange : mat.green, 0, .24 + j * .46, 0, .08, col); b.userData.y = b.position.y; }
+    });
+    // 카드는 책상에서 솟아오르고 블록은 차례로 떨어져 쌓인다
+    w.tween(900, k => {
+      cards.forEach((g, i) => { const e = ease(Math.max(0, Math.min(1, k * 1.6 - i * .2))); g.scale.y = Math.max(.01, e); });
+      for (const col of made) col.children.forEach((b, j) => { if (b.userData.y === undefined) return; const e = ease(Math.max(0, Math.min(1, k * 2 - j * .15))); b.position.y = b.userData.y + (1 - e) * 4; });
+    });
+  }
+  function seat() {
+    const { W, taken } = sheetBox(w, true), d = w.fit(15 * W / (W - taken), 12.4), shift = taken / 2 / (w.host.clientHeight / (2 * d * Math.tan(w.cam.fov * Math.PI / 360)));
+    return { t: V(shift, 1.1, .9), p: V(shift, 1.1, .9).add(V(0, .5, 1).normalize().multiplyScalar(d)), turn: .55, up: [.9, 1.4] };
+  }
+  return {
+    group: room, name: 'review', sheet, open,
+    layout() { const b = sheetBox(w, true); sheet.place(seat(), b.l, b.t, b.pw, b.ph); },
+    sit: (ms = 0) => w.fly(seat(), ms),
+    arrive() { const s = seat(); w.fly({ t: s.t, p: s.p.clone().add(V(4, 4, 6)) }, 0); w.fly(s, 900); },
+    focus: () => (room.parent && document.querySelector('.rv-go') || sheet.el.querySelector('button'))?.focus({ preventScroll: true }),
+    leave() {},
+    dispose() { clear(); sheet.dispose(); room.removeFromParent(); }
+  };
+}

@@ -36,3 +36,6 @@
   프로젝트의 표 `codinglab_ai_usage` + 함수 `codinglab_ai_reserve`·`codinglab_ai_settle`(service_role만 부를 수 있음). Vercel 환경 변수에 넣을 것:
   OPENAI_API_KEY·SUPABASE_URL·SUPABASE_SECRET_KEY·CODINGLAB_CLASS_PASSWORD(바꿀 땐 CODINGLAB_AI_MODEL·_PER_PERSON·_DAILY_WON). 값은 열쇠 보관소에서.
   `npm run serve` 미리보기에서 누르면 진짜로 돈이 든다(한 번 약 0.1~0.3원). smoke는 가짜 응답(page.route)으로 본다. 모델 비교 다시 하기: `node tools/ai-compare.mjs 결과.html`(약 200원).
+- 오늘의 복습(조각 6): 규칙은 `js/progress.js`(review·rdrafts·rday, REVIEW 값), 목록·말은 `js/review.js`, 3D 방은 `rooms.js`의 createReviewRoom(책상 카드 + 7일 블록).
+  복습으로 연 실습(`select(i, { review: true })`)은 처음 코드로 시작하고 코드를 rdrafts 에 따로 둔다. 틀림 = 실행 오류·틀린 결과·MATLAB 비교 다름(빈칸은 안 셈), 이미 푼 실습은 복습 중일 때만 셈.
+  메뉴가 꽉 차 있어 좁은 폭에서는 글자를 줄인다(.nav-long, .rv-long) — 메뉴 단추를 더하면 폭 시험(360~1024)을 꼭 돌릴 것. 사진은 `tools/shot-review.mjs`.

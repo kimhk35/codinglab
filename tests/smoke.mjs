@@ -1306,6 +1306,79 @@ check('AI 선생님: 3D 실습 판에서도 보이고 누를 수 있음', async 
   await page.done();
 });
 
+// ---------- 고도화 5 조각 6: 오늘의 복습 ----------
+// 날짜가 지난 복습 둘(Python 마지막 복습, R 첫 복습)을 넣어 둔 진도
+const SEED = { app: 'coding-lab', v: 2, name: '', done: { py: { 'py-u4-03': 1 }, r: { 'r-u5-02': 1 } }, drafts: { py: { 'py-u4-03': '# 맞힌 코드' } }, last: {},
+  review: { py: { 'py-u4-03': { miss: 0, saw: false, stage: 2, due: 0, why: 'miss' } }, r: { 'r-u5-02': { miss: 0, saw: true, stage: 1, due: 0, why: 'saw' } } }, rdrafts: {}, rday: { day: '', n: 0 } };
+const seed = async page => { await page.evaluate(s => localStorage.setItem('coding-lab-v2', JSON.stringify(s)), SEED); await page.reload(); };
+const saved = page => page.evaluate(() => JSON.parse(localStorage.getItem('coding-lab-v2')));
+check('복습: 개수 표시 → 목록 → 처음 코드로 다시 풀기 → 다음 복습(다른 언어)으로', async () => {
+  const page = await open({ home: true }); await seed(page);
+  assert(await page.isVisible('#reviewHome') && (await page.textContent('#reviewHome')).includes('2개'), '첫 화면 복습 단추');
+  assert((await page.textContent('#reviewCount')) === '2', '메뉴 개수: ' + await page.textContent('#reviewCount'));
+  await page.click('#reviewHome'); await page.waitForSelector('#reviewPanel[open] .rv-row');
+  const rows = await page.$$eval('#reviewPanel .rv-row', r => r.map(x => x.textContent));
+  assert(rows.length === 2 && rows[0].includes('Python') && rows[0].includes('마지막 복습') && rows[1].includes('정답을 보고 푼'), '목록: ' + rows.join(' / '));
+  assert(await page.locator('.rv-plan span').count() === 7, '7일 칸');
+  await page.click('#reviewPanel .rv-go[data-id="py-u4-03"]');
+  await page.waitForSelector('#reviewBar'); await ready(page);
+  assert(!(await page.inputValue('#editor')).includes('맞힌 코드') && (await page.inputValue('#editor')).includes('range(1, 100)'), '처음 코드가 아님');
+  await page.fill('#editor', 'total = 0\nfor i in range(1, 101):\n    total = total + i\nprint(total)');
+  await page.click('#runBtn'); await page.waitForSelector('.review-note', { timeout: 60000 });
+  assert((await page.textContent('.review-note')).includes('완전히 익혔어요'), '맞힘 말: ' + await page.textContent('.review-note'));
+  assert((await page.textContent('#passNext')).includes('다음 복습') && (await page.textContent('#reviewCount')) === '1', '다음 복습 단추·개수');
+  let s = await saved(page);
+  assert(!s.review.py['py-u4-03'] && s.drafts.py['py-u4-03'] === '# 맞힌 코드' && s.rday.n === 1, '저장: ' + JSON.stringify(s.review) + JSON.stringify(s.rday));
+  await page.click('#passNext');
+  await page.waitForFunction(() => document.getElementById('guide').dataset.lesson === 'r-u5-02');
+  assert(await page.inputValue('#langSel') === 'r' && await page.isVisible('#reviewBar'), 'R 복습으로 안 넘어감');
+  // 복습 중에 쓴 코드는 따로, 그냥 열면 복습 띠 없음
+  await page.fill('#editor', '# 복습 중'); s = await saved(page);
+  assert(s.rdrafts.r['r-u5-02'] === '# 복습 중' && !s.drafts.r?.['r-u5-02'], '복습 코드 저장 자리');
+  await page.click('.step-nav button:first-child'); await page.click('.step-nav button:last-child');
+  assert(await page.locator('#reviewBar').count() === 0, '그냥 연 실습에 복습 띠');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('복습: 세 번 틀린 뒤 맞히면 3일 뒤로 잡힘, 오늘 몫이 없으면 다음 날짜를 알려 줌', async () => {
+  const page = await open(); await ready(page);
+  await page.click('#mapBtn'); await page.click('#unitMap [data-lesson="py-u1-05"]'); await ready(page);
+  for (let i = 0; i < 3; i++) { await page.click('#runBtn'); await page.waitForFunction(() => document.getElementById('runState').textContent === '실행 완료' && document.getElementById('feedback').textContent); await page.fill('#stdin', String(i)); }
+  await page.fill('#editor', 'print(2 + 3)'); await page.click('#runBtn'); await page.waitForSelector('.review-note', { timeout: 60000 });
+  assert((await page.textContent('.review-note')).includes('다시 만나요'), '맞힘 말: ' + await page.textContent('.review-note'));
+  const r = (await saved(page)).review.py['py-u1-05'];
+  const want = new Date(); want.setHours(0, 0, 0, 0); want.setDate(want.getDate() + 3);
+  assert(r.stage === 1 && r.due === want.getTime(), '저장: ' + JSON.stringify(r));
+  assert(await page.isHidden('#reviewCount'), '오늘 개수가 보임');
+  await page.click('#reviewBtn'); await page.waitForSelector('#reviewPanel[open]');
+  const t = await page.textContent('#reviewList');
+  assert(t.includes('오늘 복습할 실습이 없어요') && t.includes('다음 복습:') && t.includes('1개'), '빈 목록: ' + t);
+  await page.context().close();
+});
+check('복습: 3D 복습 방에서 카드를 눌러 풀기', async () => {
+  const page = await open3d({ mode: 'lite', calm: true, size: WIDE }); await on3d(page); await seed(page); await on3d(page);
+  await page.click('#reviewBtn'); await page.waitForFunction(() => document.body.classList.contains('room-review'));
+  await page.waitForTimeout(1200);
+  const cards = await page.locator('.rv-card .rv-go').count();
+  const hit = await page.evaluate(() => { const b = document.querySelector('.rv-card .rv-go'), r = b.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('.rv-go') === b; });
+  assert(cards === 2 && hit, `카드 ${cards}장, 누를 수 있음 ${hit}`);
+  assert(await page.isVisible('.sheet3d #reviewList .rv-row'), '옆 판에 목록이 없음');
+  await page.click('.rv-card .rv-go');
+  await page.waitForFunction(() => document.body.classList.contains('view-work') && !document.body.classList.contains('in-room'));
+  await page.waitForSelector('#reviewBar');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.done();
+});
+
+check('복습: 메뉴 단추가 늘어도 어느 폭에서나 가로로 넘치지 않음', async () => {
+  for (const width of [360, 390, 480, 720, 820, 1024]) {
+    const page = await open({ viewport: { width, height: 800 } });
+    const w = await page.evaluate(() => document.documentElement.scrollWidth);
+    assert(w <= width, `${width}px 실습 화면 가로 폭: ${w}`);
+    await page.context().close();
+  }
+});
+
 // ---------- 실행 ----------
 let failed = 0;
 for (const c of checks) {
