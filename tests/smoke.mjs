@@ -960,7 +960,7 @@ check('과정: 틀린 답은 기대/내 출력 비교, 맞은 답은 완료가 �
   assert(r.fb.includes('완료'), '완료 표시 없음: ' + r.fb);
   await page.reload(); await page.click('#mapBtn');
   const row = await page.textContent('#unitMap [data-lesson="py-u1-06"]');
-  assert(row.includes('✓'), '새로고침 뒤 ✓ 없음: ' + row);
+  assert(/✓|★/.test(row), '새로고침 뒤 완료 표시(✓·별) 없음: ' + row);
   await page.context().close();
 });
 check('과정: 힌트 3단계와 정답 보기', async () => {

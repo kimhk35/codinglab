@@ -1,6 +1,7 @@
 // 실습 화면: 안내 칸 그리기, 채점, 학습 지도, 확인 화면
 import { compareOutput, checkBlanks } from './grade.js';
 import { unitArt } from './unit-art.js';
+import { starText } from './cheer.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -33,7 +34,7 @@ export function renderGuide(ctx) {
   next.onclick = () => {
     const n = list.children.length;
     if (n >= 3) return;
-    list.append(node('li', '', l.hints[n]));
+    list.append(node('li', '', l.hints[n])); ctx.onHint?.();
     if (n + 1 < 3) next.textContent = `힌트 더 보기 (${n + 2}/3)`;
     else { next.remove(); const s = node('button', 'show-solution', '정답 보기'); s.id = 'showSolution'; s.onclick = () => ctx.onShowSolution(); hints.append(s); }
   };
@@ -91,7 +92,7 @@ export function mismatchMessage(m) {
 
 // 맞혔을 때 축하 카드. onNext() 는 다음 실습 열기
 // keep: 앞의 내용(예: 모범 답안 비교표)을 지우지 않고 아래에 붙인다
-export function renderPass(course, progress, lesson, onNext, keep = false) {
+export function renderPass(course, progress, lesson, onNext, keep = false, extra = {}) {
   const box = $('diff'); if (!keep) box.replaceChildren();
   const ui = course.units.findIndex(u => u.id === lesson.unit), unit = course.units[ui];
   const ls = course.lessons.filter(l => l.unit === unit.id);
@@ -111,7 +112,15 @@ export function renderPass(course, progress, lesson, onNext, keep = false) {
     const b = node('button', 'pass-next', lastInUnit ? '다음 단원 시작하기' : '다음 실습'); b.id = 'passNext'; b.onclick = onNext;
     txt.append(b);
   }
-  card.append(node('span', 'big', lastInUnit ? '🎉' : '✓'), txt);
+  const trophy = extra.trophy;
+  if (trophy) { card.classList.add('trophy-card'); txt.prepend(node('p', 'trophy-msg', `🏆 ${label} 트로피를 받았어요!`)); }
+  if (extra.stars) {
+    const st = node('div', 'pass-stars'); st.setAttribute('aria-label', `별 ${extra.stars}개`);
+    for (let k = 0; k < 3; k++) { const s = node('span', k < extra.stars ? 'on' : '', '★'); s.style.setProperty('--d', (.25 + k * .22) + 's'); st.append(s); }
+    txt.prepend(st);
+    if (extra.why) txt.append(node('p', 'star-why', extra.why));
+  }
+  card.append(node('span', 'big' + (trophy ? ' trophy' : ''), trophy ? '🏆' : lastInUnit ? '🎉' : '✓'), txt);
   box.append(card);
 }
 
@@ -131,7 +140,10 @@ export function renderMap(course, progress, currentId, onPick) {
       const b = node('button', 'map-row'); b.dataset.lesson = l.id;
       const g = node('span'); g.append(node('small', '', KIND[l.kind].label), node('strong', '', l.title));
       const done = progress.isDone(course.lang, l.id);
-      b.append(g, node('span', 'badge', done ? '✓ 완료' : l.id === currentId ? '현재 실습' : l.time + '분'));
+      const st = done ? progress.starsOf?.(course.lang, l.id) || 0 : 0;
+      const badge = node('span', 'badge' + (st ? ' stars' : ''), done ? (st ? starText(st) : '✓ 완료') : l.id === currentId ? '현재 실습' : l.time + '분');
+      if (st) badge.setAttribute('aria-label', `완료, 별 ${st}개`);
+      b.append(g, badge);
       b.onclick = () => onPick(i);
       sec.append(b);
     }

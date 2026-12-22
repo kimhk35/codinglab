@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>코딩랩 교육 콘텐츠 늘리기 — 설계안</title>
+<style>
+body{margin:0;background:#f3f6fa;color:#1d3046;font:16px/1.65 'Malgun Gothic',system-ui,sans-serif;word-break:keep-all}
+main{max-width:1060px;margin:0 auto;padding:28px 22px 60px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:21px;margin:34px 0 10px}
+.lead{color:#526577;margin:0 0 18px}
+.now{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.now div{background:#fff;border-radius:10px;padding:12px 14px;box-shadow:3px 3px 0 #c9d4df}
+.now b{font-size:24px;display:block}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.card{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:4px 4px 0 #c9d4df;position:relative}
+.card h3{margin:0 0 4px;font-size:18px}.card .n{position:absolute;right:14px;top:12px;font-weight:800;color:#e29a00}
+.card .amt{display:inline-block;background:#e8f3ee;color:#1d5c3a;border-radius:6px;padding:1px 8px;font-size:13.5px;font-weight:700;margin:2px 0 8px}
+.card p{margin:4px 0}.small{font-size:14px;color:#526577}
+.rec{outline:3px solid #ffb45f}.rec::before{content:"추천";position:absolute;left:-8px;top:-10px;background:#ffb45f;color:#2b1c08;font-size:12.5px;font-weight:800;padding:1px 8px;border-radius:5px}
+.demo{border:1px dashed #c3d2e2;border-radius:10px;padding:10px 12px;margin-top:8px;background:#fbfcfe;font-size:14.5px}
+.demo pre{background:#16263d;color:#e7f0fb;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13.5px}
+.opt{display:block;margin:5px 0;padding:6px 10px;border:1px solid #d2dce3;border-radius:7px;background:#fff;cursor:pointer;text-align:left;width:100%;font:inherit;font-size:14px}
+.opt.ok{background:#c9eed9;border-color:#4fb383}.opt.no{background:#fdecea;border-color:#e05a4a}
+.flip{background:#fff3dc;border-radius:8px;padding:8px 10px;margin-top:6px}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden;font-size:14.5px}
+td,th{padding:8px 10px;border-bottom:1px solid #e1e7ec;text-align:left}th{background:#e8eef4}
+.order{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.order span{background:#fff;border-radius:8px;padding:6px 12px;box-shadow:3px 3px 0 #c9d4df;font-weight:700}
+.order i{color:#8fa5b8;font-style:normal}
+.q{background:#fff;border-left:5px solid #ffb45f;border-radius:8px;padding:12px 16px;margin:10px 0}
+.q b{display:block}
+</style></head><body><main>
+<h1>📚 교육 콘텐츠 엄청 많이 넣기 — 설계안</h1>
+<p class="lead">지금 코딩랩에 들어 있는 것과, 늘릴 수 있는 콘텐츠 일곱 가지예요. 각 카드의 작은 상자는 실제 화면에서 어떻게 보일지 맛보기예요(눌러 볼 수 있어요).</p>
+
+<h2>지금 들어 있는 것</h2>
+<div class="now">
+<div><b>400개</b>실습(언어 4개 × 100개)</div>
+<div><b>12단원</b>언어마다 같은 순서</div>
+<div><b>1권</b>책 『처음 만나는 파이썬』</div>
+<div><b>0개</b>개념 퀴즈·설명 카드·사전</div>
+</div>
+<p class="small">실습은 「읽기·따라 하기·바꾸기·빈칸·직접 쓰기」 다섯 종류예요. 실습 말고 <b>“읽고 이해하는” 콘텐츠</b>가 거의 없는 게 지금 가장 비어 있는 곳이에요.</p>
+
+<h2>늘릴 수 있는 콘텐츠 일곱 가지</h2>
+<div class="cards">
+
+<div class="card rec"><span class="n">C-1</span><h3>개념 카드(단원마다 읽을거리)</h3><span class="amt">단원 11개 × 언어 4개 × 카드 3~5장 ≈ 170장</span>
+<p>실습을 시작하기 전에 넘겨 보는 짧은 설명 카드. 그림 한 장 + 예시 코드 + “이것만 기억해요” 한 줄.</p>
+<div class="demo"><b>반복 · 카드 2/4 — for는 “차례로 하나씩 꺼내기”</b>
+<pre>for i in range(1, 4):
+    print(i)</pre>
+상자 i 에 1 → 2 → 3이 차례로 들어가요. <b>기억:</b> range(1, 4)는 4를 빼고 1·2·3.</div>
+</div>
+
+<div class="card rec"><span class="n">C-2</span><h3>개념 퀴즈(결과 맞히기)</h3><span class="amt">단원마다 8문제 × 11 × 4 ≈ 350문제</span>
+<p>코드를 보고 무엇이 찍힐지 고르는 문제. 틀리면 「한 줄씩 보기」로 바로 연결해 왜 그런지 보여 줌. 복습(조각 6)에도 들어감.</p>
+<div class="demo"><b>다음 코드는 무엇을 찍을까요?</b>
+<pre>x = 3
+x = x * 2 + 1
+print(x)</pre>
+<button class="opt" data-a="no">6</button><button class="opt" data-a="ok">7</button><button class="opt" data-a="no">9</button>
+<div class="flip" hidden>3 × 2 = 6, 6 + 1 = 7. 곱하기를 먼저 해요. ▶ 한 줄씩 보기로 확인</div></div>
+</div>
+
+<div class="card rec"><span class="n">C-3</span><h3>수학과 함께 코딩(새 과정)</h3><span class="amt">언어마다 40개 → 160개</span>
+<p>중고등 수학 단원과 짝을 이룬 실습: 소수 찾기, 최대공약수(유클리드), 수열의 합, 함수 그래프 값 표, 확률 시뮬레이션(주사위 1만 번), 통계(평균·분산), 피타고라스 수 등. 수업에서 바로 쓰기 좋게 <b>학년·수학 단원 이름표</b>를 붙임.</p>
+<div class="demo"><b>중2 · 확률 — 주사위를 6000번 던지면?</b><br>코드를 돌릴 때마다 결과가 조금씩 달라져요. 1000에 가까워지는지 보세요.</div>
+</div>
+
+<div class="card"><span class="n">C-4</span><h3>실습 더 늘리기(100 → 150)</h3><span class="amt">언어마다 +50 → 200개</span>
+<p>새 단원 3개: ① 재귀(스스로 부르는 함수) ② 자료 다루기(Python 사전 심화·R 데이터 표·C 포인터 맛보기·MATLAB 행렬 연산) ③ 작은 게임 만들기(숫자 맞히기·가위바위보·틱택토).</p>
+</div>
+
+<div class="card"><span class="n">C-5</span><h3>오류 사전 · 용어 사전</h3><span class="amt">오류 약 60개 + 용어 약 120개</span>
+<p>“IndexError가 뭐예요?” 같은 질문에 쉬운 말 설명 + 자주 하는 실수 예시. 실행 오류가 나면 그 칸으로 바로 연결.</p>
+</div>
+
+<div class="card"><span class="n">C-6</span><h3>예제 갤러리(보고 따라 하는 완성 작품)</h3><span class="amt">언어마다 20개 → 80개</span>
+<p>별 그리기 무늬, 구구단 표, 달력, 성적표, 간단한 암호(시저 암호) 등 완성 코드를 자유 실습장으로 바로 가져가 고쳐 보기.</p>
+</div>
+
+<div class="card"><span class="n">C-7</span><h3>책 늘리기(R·C·MATLAB 판)</h3><span class="amt">책 3권</span>
+<p>『처음 만나는 파이썬』과 같은 틀로 세 언어 책. 시간이 가장 많이 들어서 마지막에 추천.</p>
+</div>
+</div>
+
+<h2>다 하면 얼마나 늘어나나</h2>
+<table>
+<tr><th>콘텐츠</th><th>늘어나는 양</th><th>추천 순서</th><th>비용</th></tr>
+<tr><td>C-1 개념 카드</td><td>약 170장</td><td>1</td><td>없음</td></tr>
+<tr><td>C-2 개념 퀴즈</td><td>약 350문제</td><td>2</td><td>없음</td></tr>
+<tr><td>C-3 수학과 함께 코딩</td><td>160개 실습</td><td>3</td><td>없음</td></tr>
+<tr><td>C-5 오류·용어 사전</td><td>약 180칸</td><td>4</td><td>없음</td></tr>
+<tr><td>C-6 예제 갤러리</td><td>80개</td><td>5</td><td>없음</td></tr>
+<tr><td>C-4 실습 더 늘리기</td><td>200개 실습</td><td>6</td><td>없음</td></tr>
+<tr><td>C-7 책 3권</td><td>책 3권</td><td>7</td><td>없음</td></tr>
+</table>
+<p class="small">모두 제가 써서 넣는 것이라 돈이 들지 않아요(AI 그림·유료 음성 없음). 실습·퀴즈는 언제나 <b>진짜 실행기로 정답을 돌려 보는 시험</b>을 붙여 틀린 문제가 들어가지 않게 해요.</p>
+
+<h2>정해 주실 것</h2>
+<div class="q"><b>① 어느 것을 넣을까요?</b>추천: 일곱 가지 모두, 위 표의 순서대로(읽을거리 → 퀴즈 → 수학 → 사전 → 갤러리 → 실습 → 책).</div>
+<div class="q"><b>② 지금 하던 일과 순서</b>추천: 정답 효과(G-3, 거의 끝) → 3D 방 작은 변화(G-4) → <b>교육 콘텐츠</b> → 기능 4가지 → Google 로그인.<br>
+<span class="small">기능 중 「도전 문제」는 콘텐츠 C-4와 겹쳐서 콘텐츠 쪽에 합쳐요.</span></div>
+<div class="q"><b>③ 네 언어 똑같이?</b>추천: Python을 먼저 다 넣어 보여 드리고, 좋으면 R → C → MATLAB 차례로(100개 늘릴 때와 같은 방식).</div>
+</main>
+<script>
+document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{b.classList.add(b.dataset.a);b.parentElement.querySelector('.flip').hidden=false;});
+</script>
+</body></html>

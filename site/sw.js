@@ -8,6 +8,7 @@ const SHELL = [
   'js/ai-teacher.js',
   'js/theme.js',
   'js/unit-art.js',
+  'js/cheer.js',
   'js/app.js',
   'js/compare.js',
   'js/course-check.js',

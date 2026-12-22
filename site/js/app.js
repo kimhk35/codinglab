@@ -19,6 +19,7 @@ import { renderFreePanel, FREE_LESSON } from './free.js';
 import { FREE } from './progress.js';
 import { setupFlow } from './flow-view.js';
 import { setupDesign } from './design-view.js';
+import { starsFor, starWhy, confetti, ding, soundOn, setSound } from './cheer.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -248,9 +249,9 @@ async function onRun() {
   else if (g.status === 'wrong') { $('runState').textContent = '실행 완료'; renderDiff(g.mismatch); fb.textContent = mismatchMessage(g.mismatch); }
   else if (g.status === 'pass') {
     $('runState').textContent = '실행 완료'; fb.textContent = '✓ 도전 과제 완료!'; hero.cheer();
-    const was = progress.isDone(lang, l.id);
+    const was = progress.isDone(lang, l.id), full = unitFull(l);
     progress.markDone(lang, l.id); paintRoute(); $('position').textContent = `${idx + 1} / ${course.lessons.length}  ✓`;
-    renderPass(course, progress, l, () => { select(idx + 1); $('guide').scrollIntoView({ block: 'nearest' }); });
+    renderPass(course, progress, l, () => { select(idx + 1); $('guide').scrollIntoView({ block: 'nearest' }); }, false, award(l, full));
     afterPass(l, was);
   }
 }
@@ -314,11 +315,11 @@ function onCompare() {
   const done = progress.isDone(lang, l.id) && !reviewing;
   const btn = node('button', 'self-done', done ? '✓ 완료한 실습이에요' : '✓ 맞게 썼어요 (완료)'); btn.id = 'selfDone'; btn.disabled = done;
   btn.onclick = () => {
-    const was = progress.isDone(lang, l.id);
+    const was = progress.isDone(lang, l.id), full = unitFull(l);
     progress.markDone(lang, l.id); hero.cheer(); btn.disabled = true; btn.textContent = '✓ 완료한 실습이에요';
     $('feedback').textContent = '✓ 완료! 확인 화면에는 "자기 확인"으로 적혀요.';
     paintRoute(); $('position').textContent = `${idx + 1} / ${course.lessons.length}  ✓`;
-    renderPass(course, progress, l, () => { select(idx + 1); $('guide').scrollIntoView({ block: 'nearest' }); }, true);
+    renderPass(course, progress, l, () => { select(idx + 1); $('guide').scrollIntoView({ block: 'nearest' }); }, true, award(l, full));
     afterPass(l, was);
   };
   box.append(verdict, t, btn);
@@ -345,12 +346,14 @@ function select(i, opts = {}) {
   idx = Math.max(0, Math.min(course.lessons.length - 1, i));
   const l = lesson();
   reviewing = Boolean(opts.review);
+  attempt = { miss: 0, hint: false, saw: false };
   progress.setLast(lang, l.id);
   renderGuide({
     course, lesson: l, index: idx, done: progress.isDone(lang, l.id),
-    onPrev: () => select(idx - 1), onNext: () => select(idx + 1),
+    onPrev: () => select(idx - 1), onNext: () => select(idx + 1), onHint: () => { attempt.hint = true; },
     onShowSolution: () => {
       if (document.getElementById('solutionBox')) return;
+      attempt.saw = true;
       if (reviewing || !progress.isDone(lang, l.id)) progress.noteSaw(lang, l.id);
       const box = node('div', 'solution'); box.id = 'solutionBox';
       box.append(node('pre', '', l.solution));
@@ -390,7 +393,16 @@ $('reset').onclick = () => {
 
 // ---------- 오늘의 복습 ----------
 // 틀림은 아직 못 푼 실습이거나 복습 중일 때만 센다(다 푼 실습을 다시 해 보는 것은 세지 않는다)
-function countMiss(l) { if (reviewing || !progress.isDone(lang, l.id)) progress.noteMiss(lang, l.id); }
+function countMiss(l) { attempt.miss++; if (reviewing || !progress.isDone(lang, l.id)) progress.noteMiss(lang, l.id); }
+// 한 번 풀기(실습을 열 때마다 새로): 틀린 횟수·힌트·정답 보기 → 별
+var attempt = { miss: 0, hint: false, saw: false }; // var: 처음 실습을 고를 때 이 줄보다 먼저 쓰인다
+const unitFull = (l) => course.lessons.filter(x => x.unit === l.unit).every(x => progress.isDone(lang, x.id));
+// 맞혔을 때 별을 매기고 효과를 낸다. 돌려준 값은 renderPass 의 extra
+function award(l, fullBefore) {
+  const n = starsFor(attempt), r = progress.setStars(lang, l.id, n), trophy = !fullBefore && unitFull(l);
+  confetti(trophy); ding(trophy);
+  return { stars: n, trophy, why: starWhy(attempt) + (r.before > n ? ` (가장 좋았던 기록 ★${r.before}은 그대로 남아요)` : '') };
+}
 function afterPass(l, wasDone) {
   const res = progress.notePass(lang, l.id, { review: reviewing, wasDone });
   const card = document.querySelector('#diff .pass-card > div');
@@ -561,3 +573,9 @@ hero = mountHero({ course, progress, lang, onTour: () => tour.start(), onPick(i)
 } });
 setView();
 paintReview();
+
+// 정답 소리 켜고 끄기(G-3, 기본 끔)
+{
+  const b = $('soundBtn'), paint = () => { const on = soundOn(); b.textContent = on ? '🔔 정답 소리 켬' : '🔇 정답 소리 끔'; b.setAttribute('aria-pressed', String(on)); };
+  paint(); b.onclick = () => { setSound(!soundOn()); paint(); if (soundOn()) ding(); };
+}

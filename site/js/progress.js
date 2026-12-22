@@ -53,6 +53,9 @@ export function createProgress(storage) {
     setLang(lang) { state.lang = lang; save(); },
     getLang: () => state.lang || 'py',
     setName(name) { state.name = String(name); save(); },
+    // ---------- 별 점수(G-3): 가장 좋았던 별만 남긴다 ----------
+    starsOf: (lang, id) => state.stars?.[lang]?.[id] || 0,
+    setStars(lang, id, n) { const b = bucket('stars', lang), before = b[id] || 0; if (n > before) { b[id] = n; save(); } return { stars: n, best: Math.max(n, before), before }; },
     // ---------- 오늘의 복습 ----------
     noteMiss(lang, id) { const b = bucket('review', lang); (b[id] ??= { miss: 0, saw: false, stage: 0 }).miss++; save(); },
     noteSaw(lang, id) { const b = bucket('review', lang); (b[id] ??= { miss: 0, saw: false, stage: 0 }).saw = true; save(); },
@@ -133,7 +136,7 @@ export function createProgress(storage) {
       try { s = JSON.parse(text); } catch { return { ok: false, message: '진도 파일을 읽을 수 없어요. 코딩랩에서 내보낸 파일인지 확인하세요.' }; }
       if (s?.app !== 'coding-lab') return { ok: false, message: '코딩랩 진도 파일이 아니에요.' };
       const isObj = v => v === undefined || (v !== null && typeof v === 'object' && !Array.isArray(v));
-      if (!isObj(s.done) || !isObj(s.drafts) || !isObj(s.last) || !isObj(s.review) || !isObj(s.rdrafts) || !isObj(s.free)) return { ok: false, message: '진도 파일 내용이 손상됐어요. 다시 내보낸 파일로 불러오세요.' };
+      if (!isObj(s.done) || !isObj(s.drafts) || !isObj(s.last) || !isObj(s.review) || !isObj(s.rdrafts) || !isObj(s.free) || !isObj(s.stars)) return { ok: false, message: '진도 파일 내용이 손상됐어요. 다시 내보낸 파일로 불러오세요.' };
       state = { ...empty(), ...s }; save();
       return { ok: true, message: '진도를 불러왔어요.' };
     }
