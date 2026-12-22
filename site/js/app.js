@@ -248,7 +248,7 @@ async function onRun() {
   }
   else if (g.status === 'wrong') { $('runState').textContent = '실행 완료'; renderDiff(g.mismatch); fb.textContent = mismatchMessage(g.mismatch); }
   else if (g.status === 'pass') {
-    $('runState').textContent = '실행 완료'; fb.textContent = '✓ 도전 과제 완료!'; hero.cheer();
+    $('runState').textContent = '실행 완료'; fb.textContent = '✓ 도전 과제 완료!';
     const was = progress.isDone(lang, l.id), full = unitFull(l);
     progress.markDone(lang, l.id); paintRoute(); $('position').textContent = `${idx + 1} / ${course.lessons.length}  ✓`;
     renderPass(course, progress, l, () => { select(idx + 1); $('guide').scrollIntoView({ block: 'nearest' }); }, false, award(l, full));
@@ -316,7 +316,7 @@ function onCompare() {
   const btn = node('button', 'self-done', done ? '✓ 완료한 실습이에요' : '✓ 맞게 썼어요 (완료)'); btn.id = 'selfDone'; btn.disabled = done;
   btn.onclick = () => {
     const was = progress.isDone(lang, l.id), full = unitFull(l);
-    progress.markDone(lang, l.id); hero.cheer(); btn.disabled = true; btn.textContent = '✓ 완료한 실습이에요';
+    progress.markDone(lang, l.id); btn.disabled = true; btn.textContent = '✓ 완료한 실습이에요';
     $('feedback').textContent = '✓ 완료! 확인 화면에는 "자기 확인"으로 적혀요.';
     paintRoute(); $('position').textContent = `${idx + 1} / ${course.lessons.length}  ✓`;
     renderPass(course, progress, l, () => { select(idx + 1); $('guide').scrollIntoView({ block: 'nearest' }); }, true, award(l, full));
@@ -400,7 +400,7 @@ const unitFull = (l) => course.lessons.filter(x => x.unit === l.unit).every(x =>
 // 맞혔을 때 별을 매기고 효과를 낸다. 돌려준 값은 renderPass 의 extra
 function award(l, fullBefore) {
   const n = starsFor(attempt), r = progress.setStars(lang, l.id, n), trophy = !fullBefore && unitFull(l);
-  confetti(trophy); ding(trophy);
+  hero.cheer(n); confetti(trophy); ding(trophy);
   return { stars: n, trophy, why: starWhy(attempt) + (r.before > n ? ` (가장 좋았던 기록 ★${r.before}은 그대로 남아요)` : '') };
 }
 function afterPass(l, wasDone) {

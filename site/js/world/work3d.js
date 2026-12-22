@@ -1,6 +1,6 @@
 // 실습 화면의 3D 방: 과제 판(왼쪽), 모니터(편집기·결과), 단원 표지판(위), 눌리는 조작대와 값 상자(아래).
 // 정면에서는 z=0 평면의 100px 이 화면 100px 과 똑같아 글자가 기울거나 흐려지지 않는다.
-import { Group, Mesh, RoundedBoxGeometry } from '../lib/three-kit.js';
+import { Group, Mesh, RoundedBoxGeometry, Shape, ExtrudeGeometry, MeshStandardMaterial } from '../lib/three-kit.js';
 import { V, ease } from './world.js';
 import { createCubes } from './cubes.js';
 
@@ -133,9 +133,31 @@ export function createWork3d(w) {
     w.tween(460, k => { if (board) board.g.rotation.y = (1 - ease(k)) * -1.5; }); // 판이 돌아서며 내용이 바뀐다
   }
 
-  // 맞혔을 때: 색 조각이 모니터 앞에서 쏟아진다
-  function cheer() {
+  // 별(G-4): 받은 별 수만큼 금색 별이 값 상자 위로 튀어 올랐다가 사라진다
+  let starGeo = null; const starMat = new MeshStandardMaterial({ color: '#ffc531', roughness: .3, metalness: .5, emissive: '#7a4a00', emissiveIntensity: .35 });
+  function starShape() {
+    const s = new Shape();
+    for (let i = 0; i < 10; i++) { const r = i % 2 ? .21 : .5, a = Math.PI / 2 + i * Math.PI / 5; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+    s.closePath(); const g = new ExtrudeGeometry(s, { depth: .14, bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 2 }); g.center(); return g;
+  }
+  // 판(진짜 화면)은 3D 그림보다 늘 위에 그려지므로, 별은 판이 없는 책상 띠(조작대 오른쪽)에서 튄다
+  function popStars(n) {
+    starGeo ??= starShape();
+    const W = host.clientWidth, D = seat().p.z, z = 2.9, k3 = (D - z) / D, xc = W * .392 / 100 * k3;
+    const g = new Group(); room.add(g);
+    const stars = Array.from({ length: n }, (_, i) => { const m = new Mesh(starGeo, starMat); m.castShadow = true; m.scale.setScalar(.01); g.add(m); return { m, x: xc + (i - (n - 1) / 2) * 1.12 * k3, d: i * .14 }; });
+    const R = .36; // 별 반지름(크기 .72)
+    w.tween(3600, k => stars.forEach(s => {
+      const q = Math.max(0, Math.min(1, (k - s.d) / .32)), out = Math.max(0, (k - .86) / .14);
+      const hop = Math.sin(q * Math.PI) * .55 * (1 - q * .3), sc = (q > 0 ? Math.min(1, q * 3) : 0) * (1 - out) * .72;
+      s.m.position.set(s.x, R * .72 / .5 * .5 + hop, z); s.m.scale.setScalar(Math.max(.01, sc)); s.m.rotation.set(0, (1 - ease(q)) * Math.PI * 2, 0);
+    }), () => { g.removeFromParent(); w.wake(4); });
+  }
+
+  // 맞혔을 때: 색 조각이 모니터 앞에서 쏟아지고, 받은 별(stars)이 튀어 오른다
+  function cheer(stars = 0) {
     if (!full) return;
+    if (stars) popStars(stars);
     const g = new Group(), cx = parts.screen.position.x, ms = ['orange', 'green', 'white', 'red']; room.add(g);
     const bits = Array.from({ length: 34 }, (_, i) => ({ o: w.box(.16, .16, .16, mat[ms[i % 4]], 0, 0, 0, .03, g), x: cx + (i / 33 - .5) * 8, up: 1.6 + (i * 7 % 10) / 6, z: .9 + (i * 3 % 7) / 5, r: i }));
     w.tween(1700, k => bits.forEach(b => { b.o.position.set(b.x, Math.max(.08, 1.2 + b.up * 4.4 * k - 8.6 * k * k), b.z); b.o.rotation.set(b.r + k * 9, k * 7, b.r); }),

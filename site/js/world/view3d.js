@@ -113,9 +113,9 @@ export function createView3d({ host, slot, demo, next, select, frontBtn, dialogs
       if (flip && !roomy()) { stage(); work.sit(); }
       work.boxes(f);
     },
-    cheer() {
+    cheer(stars) {
       if (!w || view !== 'work') return;
-      work.cheer();
+      work.cheer(stars);
       // 세로가 짧으면 결과 칸 안에 숨는 「다음 실습」이 보이게
       if (roomy()) requestAnimationFrame(() => document.getElementById('passNext')?.scrollIntoView({ block: 'nearest' }));
     },

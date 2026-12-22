@@ -1,5 +1,5 @@
 // 3D 공간의 바탕: 그리기·카메라·움직임·상자·글자 붙이기. 장면(첫 화면 등)은 이 위에 물건을 놓는다.
-import { WebGLRenderer, Scene, Color, Fog, PerspectiveCamera, HemisphereLight, DirectionalLight, MeshStandardMaterial, Mesh, Vector3, CircleGeometry, GridHelper, CanvasTexture, SRGBColorSpace, PCFShadowMap, OrbitControls, RoundedBoxGeometry, CSS3DRenderer, CSS3DObject } from '../lib/three-kit.js';
+import { WebGLRenderer, Scene, Color, Fog, PerspectiveCamera, HemisphereLight, DirectionalLight, PointLight, MeshStandardMaterial, Mesh, Vector3, CircleGeometry, GridHelper, CanvasTexture, SRGBColorSpace, PCFShadowMap, OrbitControls, RoundedBoxGeometry, CSS3DRenderer, CSS3DObject } from '../lib/three-kit.js';
 
 export const V = (x, y, z) => new Vector3(x, y, z);
 export const ease = k => (k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
@@ -17,7 +17,7 @@ export function createWorld(host, { strict = true, onLost } = {}) {
 
   const scene = new Scene(); scene.background = new Color(SKY); scene.fog = new Fog(SKY, 30, 78);
   const cam = new PerspectiveCamera(40, 1, .1, 200);
-  scene.add(new HemisphereLight('#e6f0ff', '#8c9fc2', 2.3));
+  const hemi = new HemisphereLight('#e6f0ff', '#8c9fc2', 2.3); scene.add(hemi);
   const sun = new DirectionalLight('#fff1dc', 2.6);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03;
   Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 70 });
@@ -112,17 +112,34 @@ export function createWorld(host, { strict = true, onLost } = {}) {
     const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return false;
     cam.aspect = w / h; cam.updateProjectionMatrix(); gl.setSize(w, h); css.setSize(w, h); wake(4); return true;
   }
+  // 가볍게(lite)일 때는 저녁 빛·소품을 끈다(G-4). 장면은 onQuality 로 듣는다
+  const listeners = []; let lite = false;
   function quality(mode) {
     gl.setPixelRatio(mode === 'lite' ? Math.min(1, devicePixelRatio) : Math.min(1.75, devicePixelRatio));
-    sun.castShadow = mode !== 'lite'; wake(6);
+    sun.castShadow = mode !== 'lite'; lite = mode === 'lite'; evening(); wake(6);
   }
+  const onQuality = fn => { listeners.push(fn); fn(lite); };
+
+  // ---------- 저녁 빛(G-4): 저녁 6시~새벽 6시면 방이 살짝 어두워지고 스탠드(lamp)가 따뜻하게 비춘다 ----------
+  const lamp = new PointLight('#ffc27a', 0, 22, 1.3); lamp.position.set(8.9, 3.1, -1.2); scene.add(lamp);
+  // 사진·시험용: localStorage coding-lab-night = '1'(늘 저녁)·'0'(늘 낮)
+  const isNight = (h = new Date().getHours()) => { let o = null; try { o = localStorage.getItem('coding-lab-night'); } catch { /* 무시 */ } return o ? o === '1' : h >= 18 || h < 6; };
+  let night = false;
+  function evening(force) {
+    const on = !lite && (force ?? isNight());
+    night = on;
+    hemi.intensity = on ? 1.25 : 2.3; sun.intensity = on ? 1.2 : 2.6; lamp.intensity = on ? 70 : 0;
+    scene.background.set(on ? '#121f3d' : SKY); scene.fog.color.set(on ? '#121f3d' : SKY);
+    listeners.forEach(fn => fn(lite)); wake(4); return on;
+  }
+  const clock = setInterval(() => { if (!gone && isNight() !== night) evening(); }, 60000);
   // 안 보일 때(실습 화면)는 그리지 않는다
   function show(on) { shown = on; if (on) { resize(); wake(6); } else if (raf) { cancelAnimationFrame(raf); raf = 0; } }
   function dispose() {
-    gone = true; cancelAnimationFrame(raf); tweens.clear(); ctl.dispose();
+    gone = true; clearInterval(clock); cancelAnimationFrame(raf); tweens.clear(); ctl.dispose();
     scene.traverse(o => { o.geometry?.dispose?.(); for (const m of [o.material].flat()) { m?.map?.dispose(); m?.dispose(); } });
     for (const m of faces.values()) { m.map.dispose(); m.dispose(); }
     gl.dispose(); gl.forceContextLoss(); gl.domElement.remove(); css.domElement.remove();
   }
-  return { host, scene, cam, ctl, mat, box, face, pin, unpin, fit, fly, tween, wake, measure, resize, quality, show, dispose, dom: css.domElement, get flying() { return Boolean(flight); } };
+  return { host, scene, cam, ctl, mat, box, face, onQuality, evening, get night() { return night; }, get lite() { return lite; }, lamp, pin, unpin, fit, fly, tween, wake, measure, resize, quality, show, dispose, dom: css.domElement, get flying() { return Boolean(flight); } };
 }

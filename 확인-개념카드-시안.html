@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>코딩랩 C-1 개념 카드 — 시안</title>
+<style>
+body{margin:0;background:#f3f6fa;color:#1d3046;font:16px/1.65 'Malgun Gothic',system-ui,sans-serif;word-break:keep-all}
+main{max-width:1100px;margin:0 auto;padding:26px 20px 60px}h1{margin:0 0 4px;font-size:27px}h2{font-size:20px;margin:30px 0 8px}
+.lead{color:#526577;margin:0 0 14px}
+.row{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
+/* 카드 묶음 */
+.deck{background:#16305a;border-radius:16px;padding:22px;box-shadow:0 12px 30px #0003;color:#e7f0fb}
+.deck-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.deck-head b{font-size:17px}.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#3d5f8f}.dots i.on{background:#ffb45f}
+.stage{perspective:1200px;height:360px;position:relative}
+.card{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1)}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;background:#fff;color:#1d3046;border-radius:14px;padding:20px 22px;box-shadow:6px 8px 0 #0b1f40}
+.back{transform:rotateY(180deg);background:#fff8ea}
+.face h3{margin:0 0 6px;font-size:21px}.tagk{display:inline-block;background:#e7f0fb;color:#1d3f78;border-radius:6px;padding:0 8px;font-size:13px;font-weight:700;margin-bottom:6px}
+pre{background:#16263d;color:#e7f0fb;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14.5px;line-height:1.5}
+.memo{background:#fff3dc;border-left:4px solid #ffb45f;border-radius:6px;padding:6px 10px;font-weight:700;font-size:14.5px}
+.pic{display:flex;gap:8px;align-items:flex-end;margin:8px 0}
+.pic span{width:46px;border-radius:6px 6px 2px 2px;background:#4fb383;color:#fff;text-align:center;font-weight:800;box-shadow:3px 3px 0 #1d5c3a}
+.btns{display:flex;justify-content:space-between;margin-top:16px}
+.btns button{font:inherit;font-weight:700;border:0;border-radius:9px;padding:8px 16px;cursor:pointer;background:#e7f0fb;color:#1d3046;box-shadow:0 4px 0 #8fa5b8}
+.btns .go{background:linear-gradient(#ffd09b,#ffb45f);box-shadow:0 4px 0 #b86d1c}
+.hint{font-size:13px;color:#a9bccf;text-align:center;margin-top:8px}
+.card .face:hover{cursor:pointer}
+.box{background:#fff;border-radius:12px;padding:12px 16px;box-shadow:3px 3px 0 #c9d4df;margin-bottom:12px}
+.box b.k{display:inline-block;min-width:24px;background:#1d3f78;color:#fff;border-radius:6px;text-align:center;margin-right:6px}
+.rec{color:#1d5c3a;font-weight:800}
+.mini{display:inline-block;border-radius:7px;padding:2px 10px;font-weight:700;font-size:14px;background:#e7f0fb;box-shadow:0 3px 0 #8fa5b8;margin:2px}
+.q{background:#fff;border-left:5px solid #ffb45f;border-radius:8px;padding:12px 16px;margin:10px 0}.q b{display:block}
+</style></head><body><main>
+<h1>📘 C-1 개념 카드 — 시안</h1>
+<p class="lead">단원마다 실습을 시작하기 전에 넘겨 보는 짧은 설명 카드예요. 아래는 Python 4단원 「반복」 카드 네 장을 실제처럼 만든 것이에요. <b>카드를 누르면 뒤집혀 “직접 해 보기” 문제가 나와요.</b></p>
+<div class="row">
+<div class="deck">
+  <div class="deck-head"><b>4단원 반복 · 개념 카드</b><div class="dots" id="dots"></div></div>
+  <div class="stage" id="stage"></div>
+  <div class="btns"><button id="prev">◀ 앞 카드</button><button class="go" id="next">다음 카드 ▶</button></div>
+  <p class="hint">카드를 누르면 뒤집혀요 · 다 보면 「1번 실습 시작하기」</p>
+</div>
+<div>
+<div class="box"><b class="k">1</b><b>카드 한 장 = 한 가지 생각</b><br>앞면: 제목 · 그림이나 작은 코드 · <span style="background:#fff3dc;padding:0 4px">「이것만 기억해요」</span> 한 줄<br>뒷면: 손으로 풀어 보는 짧은 질문(답은 누르면 보임)</div>
+<div class="box"><b class="k">2</b><b>어디서 여나요?</b><br>
+· 단원 첫 실습을 처음 열 때 저절로 한 번 <span class="rec">(추천)</span><br>
+· 안내 칸 위 <span class="mini">📘 개념 카드</span> 단추 — 언제든 다시<br>
+· 학습 지도 단원 제목 옆 <span class="mini">📘 4장</span><br>
+· 3D 화면에서는 책상 위 카드 묶음이 한 장씩 넘어가요</div>
+<div class="box"><b class="k">3</b><b>얼마나?</b><br>11단원 × 4장 = 언어마다 <b>44장</b>, 네 언어 <b>176장</b>. 프로젝트 단원은 「프로그램 짜는 순서」 카드 4장 더.<br>Python을 먼저 다 넣어 보여 드리고 → R → C → MATLAB.</div>
+<div class="box"><b class="k">4</b><b>틀리지 않게</b><br>카드 속 코드는 시험이 진짜 실행기로 돌려 보고, 카드에 적은 결과와 다르면 멈춰요.</div>
+</div>
+</div>
+
+<h2>정해 주실 것</h2>
+<div class="q"><b>① 단원 첫 실습을 처음 열 때 카드가 저절로 뜰까요?</b>추천: 예(한 번만). 건너뛰기 단추가 늘 있어요.</div>
+<div class="q"><b>② 카드 뒷면 “직접 해 보기” 질문을 넣을까요?</b>추천: 예. 다음 조각 C-2 퀴즈와는 따로, 아주 쉬운 한 문제만.</div>
+<div class="q"><b>③ 단원마다 몇 장?</b>추천: 4장(어려운 단원은 5장까지).</div>
+</main>
+<script>
+const C=[
+{t:'반복은 “같은 일을 여러 번”',f:`<span class="tagk">왜 필요할까?</span><p>“안녕”을 5번 찍으려면 print를 5줄 써야 할까요? 반복을 쓰면 한 줄로 끝나요.</p><pre>for i in range(5):
+    print("안녕")</pre><div class="memo">이것만 기억해요: 들여 쓴 줄이 되풀이돼요.</div>`,b:`<h3>직접 해 보기</h3><p>위 코드에서 5를 3으로 바꾸면 “안녕”은 몇 번 나올까요?</p><p><b>답: 3번</b> — range(3)은 0, 1, 2 세 번 돌아요.</p>`},
+{t:'for는 “차례로 하나씩 꺼내기”',f:`<span class="tagk">상자 i 를 보세요</span><pre>for i in range(1, 4):
+    print(i)</pre><div class="pic"><span style="height:30px">1</span><span style="height:50px">2</span><span style="height:70px">3</span></div><div class="memo">이것만 기억해요: range(1, 4)는 4를 빼고 1·2·3.</div>`,b:`<h3>직접 해 보기</h3><p>range(2, 6)에서 i 는 어떤 수들이 될까요?</p><p><b>답: 2, 3, 4, 5</b> — 끝 수 6은 빠져요.</p>`},
+{t:'모아 가며 더하기(누적)',f:`<span class="tagk">합계 상자 total</span><pre>total = 0
+for i in range(1, 5):
+    total = total + i
+print(total)</pre><p>total: 0 → 1 → 3 → 6 → <b>10</b></p><div class="memo">이것만 기억해요: 반복 밖에서 0으로 시작해요.</div>`,b:`<h3>직접 해 보기</h3><p>total = 0 줄을 반복 <b>안</b>에 넣으면 어떻게 될까요?</p><p><b>답: 마지막 수 4만 남아요</b> — 돌 때마다 0으로 지워지니까요.</p>`},
+{t:'while은 “~인 동안 계속”',f:`<span class="tagk">조건이 참인 동안</span><pre>n = 3
+while n > 0:
+    print(n)
+    n = n - 1</pre><p>3, 2, 1을 찍고 n이 0이 되면 멈춰요.</p><div class="memo">이것만 기억해요: 조건을 바꾸는 줄이 없으면 끝나지 않아요.</div>`,b:`<h3>직접 해 보기</h3><p>n = n - 1 줄을 지우면?</p><p><b>답: 3이 끝없이 찍혀요(무한 반복)</b> — 코딩랩은 1000단계에서 멈춰 줘요.</p>`}];
+let at=0;const st=document.getElementById('stage'),dots=document.getElementById('dots');
+function draw(){st.innerHTML=`<div class="card" id="cd"><div class="face"><span class="tagk">카드 ${at+1} / ${C.length}</span><h3>${C[at].t}</h3>${C[at].f}</div><div class="face back">${C[at].b}</div></div>`;
+dots.innerHTML=C.map((_,i)=>`<i class="${i===at?'on':''}"></i>`).join('');
+document.getElementById('cd').onclick=e=>e.currentTarget.classList.toggle('flip');
+document.getElementById('next').textContent=at===C.length-1?'1번 실습 시작하기 ▶':'다음 카드 ▶';}
+document.getElementById('prev').onclick=()=>{if(at>0){at--;draw();}};
+document.getElementById('next').onclick=()=>{if(at<C.length-1){at++;draw();}};
+draw();
+</script>
+</body></html>

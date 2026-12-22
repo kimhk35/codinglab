@@ -1,5 +1,5 @@
 // 첫 화면의 3D 책상: 모니터(한 줄씩 보기), 값 상자, 눌리는 단추, 단원마다 하나씩 선 진도 기둥.
-import { Group, Mesh, BoxGeometry, Raycaster, Vector2 } from '../lib/three-kit.js';
+import { Group, Mesh, BoxGeometry, CylinderGeometry, ConeGeometry, SphereGeometry, MeshStandardMaterial, Raycaster, Vector2 } from '../lib/three-kit.js';
 import { V, ease } from './world.js';
 
 const BOX_X = { total: 1.1, i: 3.9 };
@@ -18,6 +18,24 @@ export function createHome3d(w, { demo, next, onUnit }) {
   box(5.6, .7, 1.9, mat.dark, 2.5, .35, .35, .12); // 값 상자 받침
 
   const pins = [];
+
+  // ---------- 스탠드와 머그컵(G-4): 가볍게(lite)에서는 숨긴다. 스탠드는 저녁에 켜진다 ----------
+  const gold = new MeshStandardMaterial({ color: '#f2b632', roughness: .28, metalness: .65 });
+  const bulbOff = new MeshStandardMaterial({ color: '#f3ead8', roughness: .4 }), bulbOn = new MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffd08a', emissiveIntensity: 3 });
+  const cyl = (rt, rb, h, m, x, y, z, parent) => { const o = new Mesh(new CylinderGeometry(rt, rb, h, 28), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; parent.add(o); return o; };
+  const props = new Group(); scene.add(props);
+  const lampG = new Group(); lampG.position.set(9.7, 0, -1.7); props.add(lampG);
+  cyl(.62, .7, .16, mat.dark, 0, .08, 0, lampG);
+  const pole = cyl(.07, .07, 3.7, mat.edge, 0, 1.95, 0, lampG); pole.rotation.z = .12; pole.position.x = -.22;
+  const head = new Mesh(new ConeGeometry(.72, .95, 28, 1, true), mat.dark); head.position.set(-.62, 3.75, .1); head.rotation.z = .5; head.castShadow = true; lampG.add(head);
+  const bulb = new Mesh(new SphereGeometry(.26, 20, 14), bulbOff); bulb.position.set(-.86, 3.28, .1); lampG.add(bulb);
+  const mug = new Group(); mug.position.set(9.9, 0, 2); props.add(mug);
+  const cup = new MeshStandardMaterial({ color: '#f4efe6', roughness: .45 });
+  cyl(.44, .4, .95, cup, 0, .48, 0, mug); cyl(.45, .45, .2, mat.orange, 0, .62, 0, mug);
+  cyl(.37, .37, .02, new MeshStandardMaterial({ color: '#5a3a22', roughness: .3 }), 0, .94, 0, mug);
+  box(.14, .5, .14, cup, .56, .5, 0, .06, mug); // 손잡이
+  box(.26, .12, .14, cup, .46, .72, 0, .05, mug); box(.26, .12, .14, cup, .46, .28, 0, .05, mug);
+  w.onQuality(lite => { props.visible = !lite; bulb.material = w.night ? bulbOn : bulbOff; w.wake(3); });
 
   // ---------- 눌리는 「다음 줄」 자판 ----------
   const key = new Group(); key.position.set(7.2, 0, .45); scene.add(key);
@@ -51,20 +69,30 @@ export function createHome3d(w, { demo, next, onUnit }) {
   let bars = [], hover = null;
   const tall = u => .4 + u.done / u.total * .65;
   function setUnits(units) {
-    for (const b of bars) { b.m.geometry.dispose(); b.m.removeFromParent(); }
+    for (const b of bars) { b.m.geometry.dispose(); b.m.removeFromParent(); b.tro?.removeFromParent(); }
     const gap = 9.8 / units.length;
     bars = units.map((u, i) => {
       const full = u.done === u.total, color = full ? '#4fb383' : u.done ? '#ffab4d' : '#e3ebf2';
       const side = full ? mat.green : u.done ? mat.orange : mat.white, f = w.face(u.last ? '★' : String(i + 1), color, '#13283f', 140);
       const m = new Mesh(new BoxGeometry(gap * .8, 1, gap * .8), [side, side, f, side, side, side]);
       m.castShadow = m.receiveShadow = true; m.position.x = (i - (units.length - 1) / 2) * gap; row.add(m);
-      return { m, h: tall(u), i, label: u.label, up: 0 };
+      const b = { m, h: tall(u), i, label: u.label, up: 0 };
+      if (full) { b.tro = trophy(); b.tro.position.x = m.position.x; b.tro.scale.setScalar(Math.min(1, gap * .9)); row.add(b.tro); } // 끝낸 단원 위 트로피(G-3·G-4)
+      return b;
     });
     hover = null; host.title = '';
     w.tween(1100, k => bars.forEach(b => { const q = ease(Math.max(0, Math.min(1, k * 1.8 - b.i * .06))); size(b, .08 + (b.h - .08) * q); }));
   }
   // 올리면 떠오르지 않고 키가 자란다(떠오르면 밑으로 옆 기둥이 눌린다)
-  const size = (b, h) => { b.m.scale.y = h + b.up; b.m.position.y = (h + b.up) / 2; };
+  const size = (b, h) => { b.m.scale.y = h + b.up; b.m.position.y = (h + b.up) / 2; if (b.tro) b.tro.position.y = h + b.up; };
+  // 작은 금색 트로피: 받침·기둥·잔·손잡이. 모양은 한 번 만들어 같이 쓴다
+  const tg = { base: new CylinderGeometry(.2, .24, .1, 20), stem: new CylinderGeometry(.045, .07, .2, 16), cup: new CylinderGeometry(.27, .1, .3, 24), ear: new BoxGeometry(.07, .16, .05) };
+  function trophy() {
+    const g = new Group(), add = (geo, y, x = 0) => { const o = new Mesh(geo, gold); o.position.set(x, y, 0); o.castShadow = true; g.add(o); return o; };
+    const base = add(tg.base, .05); base.material = mat.dark;
+    add(tg.stem, .2); add(tg.cup, .45); add(tg.ear, .47, -.3); add(tg.ear, .47, .3);
+    return g;
+  }
   const ray = new Raycaster(), at = new Vector2();
   function hit(e) {
     const r = w.dom.getBoundingClientRect(); at.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
