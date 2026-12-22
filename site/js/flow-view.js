@@ -1,11 +1,12 @@
 // 순서도 화면(조각 8): 결과 칸의 「순서도」 탭, 한 줄씩 보기의 순서도, 크게 보기, 그림으로 저장
 import { flowChart, FLOW_MERGE_AT } from './flow.js';
 import { watchLine } from './stepper.js';
-import { lineCounts } from './viz.js';
+import { lineCounts, outputSources } from './viz.js';
+import { describeStep } from './explain-step.js';
 
 const $ = id => document.getElementById(id);
 
-export function setupFlow({ editor, lang, fileName, trace }) {
+export function setupFlow({ editor, lang, fileName, trace, openRoom }) {
   const con = document.querySelector('.console');
   let tab = 'out', last = '', timer = 0, poll = 0, cur = -1, stepping = false;
   let heat = null, heatKey = '', stepCounts = null;   // heat = 「지나간 길 보기」로 센 { 줄: 횟수 }
@@ -116,6 +117,43 @@ export function setupFlow({ editor, lang, fileName, trace }) {
       $('flowMsg').textContent = `「${name}」으로 저장했어요.`;
     }, 'image/png');
   };
+
+  // 3D 순서도 길: 한 번 돌려 본 기록을 판 옆의 단추로 넘기며 공을 옮긴다(3D가 안 되면 같은 판을 창으로)
+  let room = null;   // { t, code, lines, api, k }
+  function roomShow(n) {
+    const R = room; if (!R) return;
+    const steps = R.t.steps; R.k = Math.max(0, Math.min(steps.length, n));
+    const k = R.k, cur = k ? steps[k - 1] : null, state = k < steps.length ? steps[k] : steps[steps.length - 1];
+    $('frSlider').max = String(steps.length); $('frSlider').value = String(k);
+    $('frCount').textContent = `${k} / ${steps.length}`;
+    $('frPrev').disabled = k === 0; $('frNext').disabled = k === steps.length;
+    const line = cur ? cur.line : -1;
+    $('frSay').innerHTML = !cur ? '「한 줄씩 ▶」을 누르면 공이 출발해요.' : line === 0 ? '프로그램이 끝났어요. 공이 「끝」에 왔어요.'
+      : `<b>${line}번째 줄</b> <code></code><br>` + (state ? describeStep(cur, state, R.lines[line - 1] || '') : '');
+    const code = $('frSay').querySelector('code'); if (code) code.textContent = (R.lines[line - 1] || '').trim();
+    const fr = state?.stack?.at(-1)?.vars || state?.locals || state?.globals || {};
+    $('frVars').replaceChildren(...Object.entries(fr).map(([name, v]) => { const d = document.createElement('span'); d.className = 'fr-var'; d.textContent = `${name} = ${v.v}`; return d; }));
+    if (!$('frVars').children.length) $('frVars').textContent = '아직 만든 상자가 없어요.';
+    $('frOut').textContent = k ? outputSources(steps.slice(0, Math.min(k, steps.length - 1) + 1), R.t.meta).map(o => o.text).join('\n') : '';
+    const counts = lineCounts(steps, k);
+    R.api?.move(line, counts, flowChart(R.code, R.lang, { counts }).paths);
+  }
+  $('frPrev').onclick = () => roomShow(room ? room.k - 1 : 0);
+  $('frNext').onclick = () => roomShow(room ? room.k + 1 : 0);
+  $('frSlider').oninput = () => roomShow(Number($('frSlider').value));
+  $('flowRoom').onclick = async () => {
+    if (lang() === 'm') { $('flowMsg').textContent = 'MATLAB 은 이 사이트에서 실행하지 않아서 3D 길을 따라갈 수 없어요.'; return; }
+    const b = $('flowRoom'), code = editor.value, chart = flowChart(code, lang());
+    if (!chart.svg) { $('flowMsg').textContent = '그릴 순서도가 없어요.'; return; }
+    b.disabled = true; const label = b.textContent; b.textContent = '돌려 보는 중…';
+    const t = await trace(code);
+    b.disabled = false; b.textContent = label;
+    if (!t || t.error === 'KeyboardInterrupt' || !t.steps.length) { $('flowMsg').textContent = '지금은 돌려 볼 수 없어요. 실행이 끝난 뒤 다시 눌러 주세요.'; return; }
+    room = { t, code, lang: lang(), lines: code.split('\n'), api: null, k: 0 };
+    const data = { chart, bind: api => { if (room) { room.api = api; roomShow(room.k); } } };
+    if (!openRoom('flow', data)) { $('flowRoomPanel').showModal(); roomShow(0); }
+  };
+  $('flowRoomPanel').addEventListener('close', () => { room = null; });
 
   // 한 줄씩 보기: 순서도를 함께 보면 지금 줄 상자가 빛난다
   const showStepFlow = on => {

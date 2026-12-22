@@ -46,4 +46,5 @@
   한 줄 = 한 상자, 40상자 넘으면 계산 줄 묶기, 220 넘으면 안 그림. 지금 줄은 stepper.js 의 `watchLine` 으로 받는다. 실행·비교를 누르면 결과 탭으로 돌아간다.
   시험 `tests/flow.test.mjs`가 네 언어 실습 모범 답안을 모두 그려 본다. 사진은 `tools/shot-flow.mjs`.
   8-1 흔적: `flowChart(code, lang, { counts })`(viz.js lineCounts)로 칠함. 반복 머리 줄은 돌 때마다 세므로 들어온 횟수 = 머리 − 몸통 첫 줄. 「지나간 길 보기」는 app.js traceForFlow 로 한 번 더 돌린다.
-  geo·paths(상자 자리·화살표)는 3D 순서도 길(8-2)용.
+  8-2 3D 길: `js/world/flow-room.js`(방 이름 flow, 판은 `#flowRoomPanel` 창을 빌림, geo·paths 로 판·길을 깔고 공은 튀어 옮김). 3D 아니면 단추 숨김, 좁으면 창으로.
+  방 카메라 up(위아래 각도 제한)을 seat 높이에 맞출 것 — 안 맞으면 판이 화면 밖으로 간다. 사진 `tools/shot-flow-room.mjs`.

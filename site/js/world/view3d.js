@@ -19,7 +19,7 @@ export function createView3d({ host, slot, demo, next, select, frontBtn, dialogs
   function leaveRoom() {
     if (!room) return null;
     const name = room.name; room.leave(); room.sheet.release(); room = null;
-    document.body.classList.remove('in-room', 'room-map', 'room-check', 'room-review'); return name;
+    document.body.classList.remove('in-room', 'room-map', 'room-check', 'room-review', 'room-flow'); return name;
   }
   function off() {
     turn++; const gone = w, was = leaveRoom(); if (host.previousSibling !== spot) spot.after(host);
@@ -55,14 +55,14 @@ export function createView3d({ host, slot, demo, next, select, frontBtn, dialogs
     const my = turn, want = pref(), first = startMode(want, read('sessionStorage', KEY));
     if (first === 'off') return;
     let kit;
-    try { kit = await Promise.all([import('./world.js'), import('./home3d.js'), import('./work3d.js'), import('./rooms.js')]); } catch { return; } // 인터넷이 끊겨 못 받음
+    try { kit = await Promise.all([import('./world.js'), import('./home3d.js'), import('./work3d.js'), import('./rooms.js'), import('./flow-room.js')]); } catch { return; } // 인터넷이 끊겨 못 받음
     if (my !== turn) return;
     document.body.classList.add('has-3d'); // 크기를 재려면 자리가 먼저 있어야 한다
     try { w = kit[0].createWorld(host, { strict: want === 'auto', onLost: () => { if (my === turn) off(); } }); }
     catch { host.replaceChildren(); document.body.classList.remove('has-3d'); return; }
     roomy = kit[2].roomy;
     home = kit[1].createHome3d(w, { demo, next, onUnit }); work = kit[2].createWork3d(w);
-    rooms = { map: kit[3].createMapRoom(w), check: kit[3].createCheckRoom(w), review: kit[3].createReviewRoom(w) };
+    rooms = { map: kit[3].createMapRoom(w), check: kit[3].createCheckRoom(w), review: kit[3].createReviewRoom(w), flow: kit[4].createFlowRoom(w) };
     setMode(first); paint(home); stage(); if (frames) work.boxes(frames); scene().arrive();
     if (want !== 'auto') return;
     // 자동: 날아와 자리 잡을 때까지 속도를 재고, 느리면 한 단계씩 낮춘다

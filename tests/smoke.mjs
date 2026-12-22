@@ -1529,6 +1529,25 @@ check('순서도: 「지나간 길 보기」는 지나간 횟수를 칠하고 �
   assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
   await page.context().close();
 });
+check('순서도: 3D 길로 보기 — 순서도 방에서 공이 한 줄씩 따라가고, 닫으면 실습으로 돌아옴(3D를 끄면 단추가 숨음)', async () => {
+  const flat = await open(); await ready(flat);
+  await flat.click('#flowTab'); assert(await flat.isHidden('#flowRoom'), '3D를 껐는데 단추가 보임'); await flat.context().close();
+  const page = await openWork3d();
+  await page.fill('#editor', FLOW_CODE); await page.click('#flowTab'); await page.waitForSelector('#flowView .flow-svg');
+  await page.waitForFunction(() => document.getElementById('runBtn').dataset.ready === '1', null, { timeout: 90000 });
+  await page.click('#flowRoom'); await page.waitForFunction(() => document.body.classList.contains('room-flow'));
+  for (let i = 0; i < 4; i++) await page.click('#frNext');
+  assert((await page.textContent('#frCount')).startsWith('4 /'), '단계: ' + await page.textContent('#frCount'));
+  assert((await page.textContent('#frSay')).includes('4번째 줄'), '설명: ' + await page.textContent('#frSay'));
+  assert((await page.textContent('#frVars')).includes('total = 0') && (await page.textContent('#frVars')).includes('s = 90'), '값: ' + await page.textContent('#frVars'));
+  await page.fill('#frSlider', await page.getAttribute('#frSlider', 'max')); await page.dispatchEvent('#frSlider', 'input');
+  assert((await page.textContent('#frOut')).includes('75 다시') && (await page.textContent('#frSay')).includes('끝났어요'), '끝: ' + await page.textContent('#frOut'));
+  await page.click('.sheet3d [data-close]');
+  await page.waitForFunction(() => !document.body.classList.contains('room-flow') && !!document.querySelector('#flowRoomPanel #frNext'));
+  await page.waitForSelector('#flowView .flow-svg', { state: 'visible', timeout: 5000 });
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.done();
+});
 check('순서도: 3D 실습 방에서도 탭과 상자를 누를 수 있음', async () => {
   const page = await openWork3d();
   await page.fill('#editor', FLOW_CODE);

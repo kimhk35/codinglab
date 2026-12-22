@@ -656,3 +656,20 @@ nav #bookLink:active{transform:translateY(3px);box-shadow:0 1px 0 #8fa5b8}
 .flow-big svg{display:block;margin:0 auto;max-width:none}
 #stage3d .flow-view:not(.step-flow){max-height:none}
 #stage3d .step-flow{max-height:300px}
+
+/* 3D 순서도 길 (순서도 8-2) */
+body:not(.has-3d) #flowRoom{display:none}
+.room-flow .flow-tools{visibility:hidden}
+.fr-say{min-height:64px;background:#eef4fb;border-radius:10px;padding:10px 12px;margin:0 0 10px;line-height:1.6;font-size:15px}
+.fr-say code{font-family:Consolas,monospace;background:#fff;border-radius:5px;padding:0 5px}
+.fr-ctrl{display:flex;gap:8px;align-items:center}
+.fr-ctrl button{padding:7px 14px}
+.fr-ctrl .go{background:linear-gradient(#ffcf8f,#ffb45f)!important;box-shadow:0 4px 0 #b86d1c!important}
+#frCount{margin-left:auto;font:13px Consolas,monospace;color:#5a6b7b}
+#frSlider{width:100%;margin:10px 0 4px}
+.flow-room h4{margin:12px 0 6px;font-size:14px;color:#142e59}
+.fr-vars{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;color:#5a6b7b}
+.fr-var{background:#e7f0fb;color:#1b3a6e;border-radius:7px;padding:3px 9px;font-family:Consolas,'Malgun Gothic',monospace}
+.fr-out{background:#16283d;color:#e8f0fa;border-radius:9px;padding:8px 12px;min-height:44px;max-height:150px;overflow:auto;margin:0;font:13.5px/1.5 Consolas,'Malgun Gothic',monospace;white-space:pre-wrap}
+.fr-tip{font-size:13px;color:#5a6b7b;margin:10px 0 0;line-height:1.5}
+#flowRoomPanel{width:min(460px,94vw)}

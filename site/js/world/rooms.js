@@ -7,7 +7,7 @@ const EDGE = 16, FLOOR = -2;
 const node = (tag, cls, txt) => { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; };
 
 // 창(dialog) 안의 내용을 통째로 옮겨 담는 판
-function createSheet(w, parent, name) {
+export function createSheet(w, parent, name) {
   const g = new Group(), el = node('div', 'sheet3d'), pin = w.pin(el, 0, 0, 0, g, true);
   parent.add(g); el.setAttribute('role', 'region'); el.setAttribute('aria-label', name);
   let back = null, tray = null, held = [];
@@ -38,7 +38,7 @@ function createPicker(w) {
     ray.setFromCamera(at, w.cam); return ray.intersectObjects(list)[0]?.object || null;
   };
 }
-const sheetBox = (w, right) => {
+export const sheetBox = (w, right) => {
   const W = w.host.clientWidth, H = w.host.clientHeight, pw = Math.round(Math.max(340, Math.min(440, W * .33)) / 2) * 2, ph = Math.round((H - 24 - EDGE * 2 - 22) / 2) * 2;
   return { W, H, pw, ph, t: 12 + EDGE, l: right ? W - pw - EDGE - 26 : EDGE + 26, taken: pw + EDGE * 2 + 40 };
 };
