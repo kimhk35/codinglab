@@ -70,3 +70,6 @@
   화면 `js/quiz.js`(틀리면 풀이 + 진짜 실행 기록으로 작은 「한 줄씩 보기」, C 는 겉봉투 5줄을 빼서 줄 번호 맞춤), 연결 app.js quizFor·openQuiz(안내 칸 .meta-btns·카드 마지막 장 #ccQuiz·학습 지도 .qz-map·오늘의 복습 .rv-quiz).
   저장 progress `quiz`(가장 좋은 {s,r,n}) · `qreview`(틀린 번호, 다음 날 복습, 맞히면 빠짐). 별 = 다 맞힘 ★3, 3/4 이상 ★2. 3D 방 rooms.js createQuizRoom(방 이름 quiz).
   함정: 창 안 단추는 `dialog button:not(#tourNo)` 규칙(아이디 들어가 강함)이 덮으니 퀴즈 단추 규칙은 `#quizBody button.…` 로 쓴다. 사진 `tools/shot-quiz.mjs 폴더 단원 언어`.
+- 수학과 함께 코딩(C-3): 과정 `js/courses/<언어>-math.js`(math:true, 단원 n1~n4 × 10, id `pym-n1-01`, 필드 grade·topic·needs·math·check), 언어 목록 `js/courses/math-index.js` MATH_LANGS.
+  수학 글은 `js/math-text.js`(`[[분자|분모]]`=위아래 분수, `√{…}`=제곱근, 빗금 분수는 course-check 가 막음 — 코드·출력은 컴퓨터 표기 그대로). 길 막대 끝 「∑ 수학 코딩」 칸(#partStop)·학습 지도 탭(#mapTabs)으로 바꾼다.
+  app.js `part`('basic'|'math')·usePart·setPart, 진도 progress `part`·`mlast`(과정마다 마지막 실습). 기본 과정 진도·확인 화면·첫 화면은 기본 100개만 센다. 확인 `node tools/check-course.mjs py-math`, 사진 `tools/shot-math.mjs 폴더 [실습 id]`.

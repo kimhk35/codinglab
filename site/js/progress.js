@@ -51,6 +51,11 @@ export function createProgress(storage) {
     setLast(lang, id) { state.last[lang] = id; save(); },
     getLast: lang => state.last[lang],
     setLang(lang) { state.lang = lang; save(); },
+    // 수학과 함께 코딩(C-3): 언어마다 지금 과정('basic'·'math')과 수학 과정에서 마지막으로 연 실습
+    getPart: lang => state.part?.[lang] === 'math' ? 'math' : 'basic',
+    setPart(lang, p) { (state.part ??= {})[lang] = p; save(); },
+    getMathLast: lang => state.mlast?.[lang],
+    setMathLast(lang, id) { (state.mlast ??= {})[lang] = id; save(); },
     getLang: () => state.lang || 'py',
     setName(name) { state.name = String(name); save(); },
     // ---------- 개념 카드(C-1): 단원마다 한 번 저절로 열렸는지 ----------
@@ -146,7 +151,7 @@ export function createProgress(storage) {
       try { s = JSON.parse(text); } catch { return { ok: false, message: '진도 파일을 읽을 수 없어요. 코딩랩에서 내보낸 파일인지 확인하세요.' }; }
       if (s?.app !== 'coding-lab') return { ok: false, message: '코딩랩 진도 파일이 아니에요.' };
       const isObj = v => v === undefined || (v !== null && typeof v === 'object' && !Array.isArray(v));
-      if (!isObj(s.done) || !isObj(s.drafts) || !isObj(s.last) || !isObj(s.review) || !isObj(s.rdrafts) || !isObj(s.free) || !isObj(s.stars) || !isObj(s.cards) || !isObj(s.quiz) || !isObj(s.qreview)) return { ok: false, message: '진도 파일 내용이 손상됐어요. 다시 내보낸 파일로 불러오세요.' };
+      if (!isObj(s.done) || !isObj(s.drafts) || !isObj(s.last) || !isObj(s.review) || !isObj(s.rdrafts) || !isObj(s.free) || !isObj(s.stars) || !isObj(s.cards) || !isObj(s.quiz) || !isObj(s.qreview) || !isObj(s.part) || !isObj(s.mlast)) return { ok: false, message: '진도 파일 내용이 손상됐어요. 다시 내보낸 파일로 불러오세요.' };
       state = { ...empty(), ...s }; save();
       return { ok: true, message: '진도를 불러왔어요.' };
     }

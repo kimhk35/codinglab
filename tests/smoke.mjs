@@ -411,7 +411,7 @@ check('한 줄씩: 함수 안 상자 묶음, 태블릿 폭에서 넘치지 않�
 check('길 지도: 정류장 수·지금 여기·완료 칸·단원 열기', async () => {
   const page = await open(); await ready(page);
   const units = await page.evaluate(async () => (await import('./js/courses/py.js')).default.units.map(u => u.id));
-  const stops = await page.$$eval('#route .stop', els => els.map(e => e.dataset.unit));
+  const stops = await page.$$eval('#route .stop:not(.part-stop)', els => els.map(e => e.dataset.unit));
   assert(JSON.stringify(stops) === JSON.stringify(units), '정류장: ' + stops);
   const here = await page.$$eval('#route .stop .here', els => els.map(e => e.closest('.stop').dataset.unit));
   assert(here.length === 1 && here[0] === 'u1', '지금 여기: ' + here);
@@ -1788,6 +1788,39 @@ check('개념 퀴즈: 3D 퀴즈 방에서 풀면 카드가 옮겨 가고, 닫으
   await page.waitForFunction(() => !document.body.classList.contains('room-quiz') && !!document.querySelector('#quizPanel #quizBody'));
   assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
   await page.done();
+});
+
+// ---------- 수학과 함께 코딩(C-3) ----------
+check('수학과 함께: 모든 실습의 정답이 모든 검사 사례를 통과', async () => {
+  const page = await open();
+  const bad = await courseSolutions(page, './js/courses/py-math.js', './js/runtime/python.js', 'createPythonRunner');
+  assert(bad.length === 0, bad.join(' / '));
+  await page.context().close();
+});
+check('수학과 함께: ∑ 칸으로 열고 이름표·수학 칸·정답 뒤 「수학으로 확인」·지도 탭·새로고침 뒤 유지·기본 과정으로', async () => {
+  const page = await open(); await ready(page);
+  await page.waitForSelector('#partStop button'); await page.click('#partStop button');
+  await page.waitForFunction(() => /^pym-/.test(document.getElementById('guide').dataset.lesson));
+  const id = await page.getAttribute('#guide', 'data-lesson');
+  assert(await page.isVisible('#guide .math-tags .mtag'), '학년·수학 단원 이름표 없음');
+  assert(await page.isVisible('#guide .math-box'), '수학 칸 없음');
+  assert((await page.textContent('#filename')).startsWith('n1-'), '파일 이름: ' + await page.textContent('#filename'));
+  assert((await page.textContent('#partStop')).includes('기본 과정'), '수학 과정에서 길 끝 칸: ' + await page.textContent('#partStop'));
+  const l = await page.evaluate(async i => (await import('./js/courses/py-math.js')).default.lessons.find(x => x.id === i), id);
+  await page.fill('#editor', l.solution); await page.fill('#stdin', l.cases[0].stdin.join('\n'));
+  await page.click('#runBtn'); await page.waitForSelector('#passNext', { timeout: 60000 });
+  assert(await page.isVisible('#diff .math-check'), '정답 카드에 「수학으로 확인」 없음');
+  await page.click('#mapBtn'); await page.waitForSelector('#mapPanel[open] #mapTabs .map-tab.on');
+  assert((await page.textContent('#mapTabs .map-tab.on')).includes('수학과 함께'), '지도 탭: ' + await page.textContent('#mapTabs .map-tab.on'));
+  assert(await page.locator('#unitMap [data-lesson^="pym-"]').count() === 40, '지도에 수학 실습 40개가 아님');
+  await page.click('#mapPanel [data-close]');
+  await page.reload(); await ready(page);
+  await page.waitForFunction(() => /^pym-/.test(document.getElementById('guide').dataset.lesson), null, { timeout: 30000 });
+  await page.click('#partStop button');
+  await page.waitForFunction(() => /^py-/.test(document.getElementById('guide').dataset.lesson));
+  assert(!(await page.isVisible('#guide .math-box')), '기본 과정인데 수학 칸이 보임');
+  assert((await page.textContent('#partStop')).includes('1 / 40'), '∑ 칸 진도: ' + await page.textContent('#partStop'));
+  await page.context().close();
 });
 
 // ---------- 실행 ----------

@@ -2,6 +2,7 @@
 import { compareOutput, checkBlanks } from './grade.js';
 import { unitArt } from './unit-art.js';
 import { starText } from './cheer.js';
+import { mathNodes, mathSpeech } from './math-text.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -45,7 +46,13 @@ export function renderGuide(ctx) {
   const pos = node('span', '', `${index + 1} / ${course.lessons.length}` + (done ? '  ✓' : '')); pos.id = 'position';
   const nx = node('button', '', '다음 실습'); nx.disabled = index === course.lessons.length - 1; nx.onclick = ctx.onNext;
   nav.append(prev, pos, nx);
-  g.append(meta, node('h3', '', l.title), node('p', 'lead', l.lead), mission, hints, note, nav);
+  const parts = [meta];
+  if (l.math) { // 수학과 함께 코딩(C-3): 학년·수학 단원·필요한 코딩 이름표
+    const tags = node('div', 'math-tags'); tags.append(node('span', 'mtag g-' + ({ 중1: 1, 중2: 2, 중3: 3 }[l.grade] || 'h'), `${l.grade} · ${l.topic}`), node('span', 'mneeds', '필요한 코딩: ' + l.needs)); parts.push(tags);
+  }
+  parts.push(node('h3', '', l.title), node('p', 'lead', l.lead));
+  if (l.math) { const m = node('div', 'math-box'); m.append(node('b', '', '수학 칸'), document.createElement('br'), mathNodes(l.math)); m.setAttribute('aria-label', '수학 칸: ' + mathSpeech(l.math)); parts.push(m); }
+  g.append(...parts, mission, hints, note, nav);
 }
 
 // 채점. execute(code, stdin) 는 화면에 결과를 보여 주는 실행, silent(code, stdin) 는 조용한 실행.
@@ -112,6 +119,7 @@ export function renderPass(course, progress, lesson, onNext, keep = false, extra
     const b = node('button', 'pass-next', lastInUnit ? '다음 단원 시작하기' : '다음 실습'); b.id = 'passNext'; b.onclick = onNext;
     txt.append(b);
   }
+  if (lesson.check) { const c = node('p', 'math-check'); c.append(node('b', '', '수학으로 확인 '), mathNodes(lesson.check)); const nb = txt.querySelector('.pass-next'); if (nb) nb.before(c); else txt.append(c); }
   const trophy = extra.trophy;
   if (trophy) { card.classList.add('trophy-card'); txt.prepend(node('p', 'trophy-msg', `🏆 ${label} 트로피를 받았어요!`)); }
   if (extra.stars) {
@@ -180,11 +188,12 @@ export function renderCheck(courses, progress) {
 }
 
 // 길 모양 학습 지도. onUnit(unitId)
-export function renderRoute(course, progress, currentId, onUnit) {
+// extra: 길 끝에 붙는 과정 바꾸기 칸 { mark, label, count, title, isNew, onClick } (수학과 함께 코딩 C-3)
+export function renderRoute(course, progress, currentId, onUnit, extra = null) {
   const root = $('route'); root.replaceChildren();
   const cur = course.lessons.find(l => l.id === currentId);
   const track = node('div', 'route-track' + (course.units.length > 8 ? ' many' : ''));
-  track.style.setProperty('--n', course.units.length);
+  track.style.setProperty('--n', course.units.length + (extra ? 1 : 0));
   course.units.forEach((u, ui) => {
     const ls = course.lessons.filter(l => l.unit === u.id);
     const done = ls.filter(l => progress.isDone(course.lang, l.id)).length;
@@ -203,6 +212,12 @@ export function renderRoute(course, progress, currentId, onUnit) {
     stop.append(btn, h, dots, node('p', '', `${done} / ${ls.length}`));
     track.append(stop);
   });
+  if (extra) {
+    const stop = node('div', 'stop part-stop'); stop.id = 'partStop';
+    const btn = node('button', 'node', extra.mark); btn.setAttribute('aria-label', extra.title); btn.title = extra.title; btn.onclick = extra.onClick;
+    const h = node('h4', '', extra.label); if (extra.isNew) stop.append(node('b', 'new part-new', 'NEW'));
+    stop.append(btn, h, node('p', '', extra.count || '')); track.append(stop);
+  }
   root.append(track);
   // 길이 화면보다 길면 지금 단원이 가운데 오게 옆으로 밀어 둔다
   const here = track.querySelector('.stop.current');
