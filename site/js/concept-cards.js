@@ -8,7 +8,7 @@ function rich(text) {
   return p;
 }
 
-// opts: { title, cards, start: 처음 카드 번호, onMove(at, n), onStart(), startLabel }
+// opts: { title, cards, start: 처음 카드 번호, onMove(at, n), onStart(), startLabel, quizLabel, onQuiz() }
 export function renderDeck(body, opts) {
   const { cards } = opts; let at = Math.max(0, Math.min(cards.length - 1, opts.start || 0)), flipped = false;
   body.replaceChildren();
@@ -17,7 +17,8 @@ export function renderDeck(body, opts) {
   const stage = node('div', 'cc-stage'), nav = node('div', 'cc-nav');
   const prev = node('button', 'cc-prev', '◀ 앞 카드'), next = node('button', 'cc-next', '다음 카드 ▶'), skip = node('button', 'cc-skip', '건너뛰고 실습으로');
   prev.type = next.type = skip.type = 'button'; next.id = 'ccNext'; prev.id = 'ccPrev';
-  nav.append(prev, skip, next);
+  const quiz = node('button', 'cc-quiz', opts.quizLabel || ''); quiz.type = 'button'; quiz.id = 'ccQuiz'; quiz.hidden = true; quiz.onclick = () => opts.onQuiz?.();
+  nav.append(prev, skip, quiz, next);
   const live = node('p', 'sr-only'); live.setAttribute('aria-live', 'polite');
   body.append(head, stage, nav, live);
 
@@ -60,7 +61,7 @@ export function renderDeck(body, opts) {
     prev.disabled = at === 0;
     const last = at === cards.length - 1;
     next.textContent = last ? (opts.startLabel || '실습 시작하기 ▶') : '다음 카드 ▶'; next.classList.toggle('go', last);
-    skip.hidden = last;
+    skip.hidden = last; quiz.hidden = !(last && opts.quizLabel);
     live.textContent = `카드 ${at + 1} / ${cards.length}: ${c.t}`;
     opts.onMove?.(at, cards.length);
   }

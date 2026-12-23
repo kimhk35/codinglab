@@ -11,6 +11,7 @@ const SHELL = [
   'js/cheer.js',
   'js/concept-cards.js',
   'js/concepts/index.js',
+  'js/quiz.js', 'js/quiz-check.js', 'js/quizzes/index.js', 'js/quizzes/py.js', 'js/quizzes/r.js', 'js/quizzes/c.js', 'js/quizzes/m.js',
   'js/concepts/py.js', 'js/concepts/r.js', 'js/concepts/c.js', 'js/concepts/m.js',
   'js/app.js',
   'js/compare.js',

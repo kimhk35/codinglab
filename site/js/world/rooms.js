@@ -1,6 +1,6 @@
 // 학습 지도 방(두 층 계단)과 확인 화면 방(진도 기둥 도시).
 // 글이 많은 판은 카메라를 똑바로 보게 세워 100px 이 화면 100px 이 되게 한다(글자가 흐려지지 않게).
-import { Group, Mesh, BoxGeometry, ConeGeometry, RoundedBoxGeometry, Raycaster, Vector2 } from '../lib/three-kit.js';
+import { Group, Mesh, BoxGeometry, ConeGeometry, RoundedBoxGeometry, Raycaster, Vector2, Shape, ExtrudeGeometry, MeshStandardMaterial } from '../lib/three-kit.js';
 import { V, ease } from './world.js';
 import { unitArt } from '../unit-art.js';
 
@@ -231,5 +231,79 @@ export function createCardsRoom(w) {
     focus: () => sheet.el.querySelector('#ccNext')?.focus({ preventScroll: true }),
     leave() { for (const g of cards) { g.traverse(o => { if (o.geometry && o.geometry !== geo && o.geometry !== face.geometry) o.geometry.dispose(); }); g.removeFromParent(); } cards = []; n = 0; },
     dispose() { this.leave(); geo.dispose(); face.geometry.dispose(); sheet.dispose(); room.removeFromParent(); }
+  };
+}
+
+// 개념 퀴즈 방(C-2): 책상 왼쪽에 문제 카드 더미, 풀 때마다 한 장씩 뒤집혀 오른쪽으로 — 맞히면 초록, 틀리면 빨강.
+// 다 풀면 받은 별이 오른쪽 더미 위로 튀어 오른다.
+export function createQuizRoom(w) {
+  const { mat } = w, room = new Group(), set = new Group(), sheet = createSheet(w, room, '개념 퀴즈');
+  w.scene.add(room); room.add(set); set.position.y = FLOOR;
+  w.box(13.4, .5, 4.6, mat.desk, 0, 2.55, -.6, .14, set);
+  for (const x of [-6.2, 6.2]) for (const z of [-2.4, 1.2]) w.box(.4, 2.4, .4, mat.leg, x, 1.2, z, .08, set);
+  const TOP = 2.8, T = .1, PILE = [V(-3.6, 0, -.5), V(.4, 0, -.5)], geo = new RoundedBoxGeometry(2.4, T, 3, 3, .05);
+  const faceGeo = new BoxGeometry(2, .01, 2.6);
+  const starMat = new MeshStandardMaterial({ color: '#ffc531', roughness: .3, metalness: .5, emissive: '#7a4a00', emissiveIntensity: .35 });
+  let starGeo = null, cards = [], res = [], n = 0, ended = false;
+  function starShape() {
+    const p = new Shape();
+    for (let i = 0; i < 10; i++) { const r = i % 2 ? .21 : .5, a = Math.PI / 2 + i * Math.PI / 5; p[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+    p.closePath(); const g = new ExtrudeGeometry(p, { depth: .14, bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 2 }); g.center(); return g;
+  }
+  function make(i) {
+    const g = new Group(), m = new Mesh(geo, mat.white); m.castShadow = m.receiveShadow = true; g.add(m);
+    const top = new Mesh(faceGeo, mat.navy); top.position.y = T / 2 + .006; g.add(top);   // 앞면: 남색 + 번호
+    top.material = [mat.navy, mat.navy, w.face(String(i + 1), '#1d3f78', '#ffd09b', 150, 256, 320), mat.navy, mat.navy, mat.navy];
+    const under = new Mesh(faceGeo, mat.edge); under.position.y = -T / 2 - .006; g.add(under); // 뒷면: 맞힘·틀림 색
+    g.userData.under = under; set.add(g); return g;
+  }
+  const answered = () => res.filter(x => x !== undefined && x !== null).length;
+  // 안 푼 카드는 왼쪽(맨 위가 지금 문제), 푼 카드는 푼 차례대로 오른쪽에 뒤집혀 쌓인다
+  function spot(i) {
+    const done = res[i] === true || res[i] === false;
+    if (done) { const k = res.slice(0, i).filter(x => x === true || x === false).length; return { x: PILE[1].x + (k % 2 ? .06 : -.05), y: TOP + T / 2 + k * (T + .01), z: PILE[1].z, rz: Math.PI, ry: (k % 3 - 1) * .06 }; }
+    const left = cards.map((_, j) => j).filter(j => !(res[j] === true || res[j] === false)), k = left.length - 1 - left.indexOf(i);
+    return { x: PILE[0].x + (k % 2 ? .05 : -.04), y: TOP + T / 2 + k * (T + .01), z: PILE[0].z, rz: 0, ry: (k % 3 - 1) * .05 };
+  }
+  const put = (g, p) => { g.position.set(p.x, p.y, p.z); g.rotation.set(0, p.ry, p.rz); };
+  const paint = (g, r) => { g.userData.under.material = r === true ? mat.green : r === false ? mat.red : mat.edge; };
+  function popStars(k) {
+    starGeo ??= starShape();
+    const g = new Group(); set.add(g);
+    const stars = Array.from({ length: k }, (_, i) => { const m = new Mesh(starGeo, starMat); m.castShadow = true; m.scale.setScalar(.01); g.add(m); return { m, x: PILE[1].x + (i - (k - 1) / 2) * 1.2, d: i * .14 }; });
+    const base = TOP + n * (T + .01) + .8;
+    w.wake(4);
+    w.tween(3600, t => stars.forEach(st => {
+      const q = Math.max(0, Math.min(1, (t - st.d) / .32)), out = Math.max(0, (t - .86) / .14);
+      st.m.position.set(st.x, base + Math.sin(q * Math.PI) * .9, PILE[1].z + .4); st.m.scale.setScalar(Math.max(.01, (q > 0 ? Math.min(1, q * 3) : 0) * (1 - out) * 1.1)); st.m.rotation.set(0, (1 - ease(q)) * Math.PI * 2, 0);
+    }), () => { g.removeFromParent(); w.wake(4); });
+  }
+  function open(d) {
+    if (d.n !== n || !cards.length || (!d.res.length && answered())) { // 새 퀴즈(또는 다시 풀기)
+      for (const g of cards) g.removeFromParent(); n = d.n; res = []; ended = false;
+      cards = Array.from({ length: n }, (_, i) => make(i)); cards.forEach((g, i) => put(g, spot(i))); w.wake(4); return;
+    }
+    const before = res; res = d.res.slice();
+    const flew = res.findIndex((r, i) => (r === true || r === false) && !(before[i] === true || before[i] === false));
+    cards.forEach((g, i) => { paint(g, res[i]); if (i !== flew) put(g, spot(i)); });
+    if (flew >= 0) {
+      const g = cards[flew], a = { x: g.position.x, y: g.position.y, z: g.position.z, rz: g.rotation.z, ry: g.rotation.y }, b = spot(flew);
+      w.wake(2);
+      w.tween(640, k => { const e = ease(k); g.position.set(a.x + (b.x - a.x) * e, a.y + (b.y - a.y) * e + Math.sin(k * Math.PI) * 1.8, a.z + (b.z - a.z) * e); g.rotation.set(0, a.ry + (b.ry - a.ry) * e, a.rz + (b.rz - a.rz) * e); });
+    }
+    if (d.end && !ended) { ended = true; if (d.stars) setTimeout(() => popStars(d.stars), 300); }
+  }
+  function seat() {
+    const { W, taken } = sheetBox(w, true), dd = w.fit(13 * W / (W - taken), 11), shift = taken / 2 / (w.host.clientHeight / (2 * dd * Math.tan(w.cam.fov * Math.PI / 360)));
+    return { t: V(shift - 1.2, 1.2, -.4), p: V(shift - 1.2, 1.2, -.4).add(V(0, .9, 1).normalize().multiplyScalar(dd)), turn: .55, up: [.7, 1.3] };
+  }
+  return {
+    group: room, name: 'quiz', sheet, open,
+    layout() { const b = sheetBox(w, true); sheet.place(seat(), b.l, b.t, b.pw, b.ph); },
+    sit: (ms = 0) => w.fly(seat(), ms),
+    arrive() { const p = seat(); w.fly({ t: p.t, p: p.p.clone().add(V(-4, 4, 6)) }, 0); w.fly(p, 900); },
+    focus: () => sheet.el.querySelector('.qz-pick:not(:disabled), #qzNext')?.focus({ preventScroll: true }),
+    leave() { for (const g of cards) { g.traverse(o => { if (o.geometry && o.geometry !== geo && o.geometry !== faceGeo) o.geometry.dispose(); }); g.removeFromParent(); } cards = []; n = 0; res = []; },
+    dispose() { this.leave(); geo.dispose(); faceGeo.dispose(); starGeo?.dispose(); starMat.dispose(); sheet.dispose(); room.removeFromParent(); }
   };
 }

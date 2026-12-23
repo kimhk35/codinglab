@@ -1702,6 +1702,94 @@ check('개념 카드: 3D 카드 방에서 넘기고 닫으면 창으로 돌아�
   await page.done();
 });
 
+// ---------- 개념 퀴즈(C-2) ----------
+check('개념 퀴즈: 모든 문제를 진짜 실행기로 돌리면 정답 보기만 맞음(오답 보기·빈칸·오류 줄까지)', async () => {
+  const page = await open();
+  const res = await page.evaluate(async () => {
+    const { QUIZ_LANGS } = await import('./js/quizzes/index.js'), { checkQuizzes } = await import('./js/quiz-check.js'), out = [];
+    for (const l of QUIZ_LANGS) { const r = await checkQuizzes(l); out.push(...r.bad.map(b => l + ' ' + b)); }
+    return out;
+  });
+  assert(res.length === 0, res.slice(0, 8).join(' / '));
+  await page.context().close();
+});
+// 정답 번호(보기 순서): line 은 오류 줄의 보기 자리
+const quizAnswers = page => page.evaluate(async () => {
+  const all = (await import('./js/quizzes/py.js')).default, { lineChoices } = await import('./js/quiz-check.js');
+  return Object.fromEntries(Object.entries(all).map(([u, l]) => [u, l.map(q => q.k === 'line' ? lineChoices(q.code).findIndex(x => x.n === q.bad) : q.ok)]));
+});
+check('개념 퀴즈: 안내 칸에서 열어 풀고(1개 틀림) 한 줄씩 보기·별·학습 지도·다음 날 복습까지', async () => {
+  const page = await open(); await ready(page);
+  await page.waitForSelector('#quizBtn'); const ans = (await quizAnswers(page)).u1;
+  await page.click('#quizBtn'); await page.waitForSelector('#quizPanel[open] .qz-card');
+  assert((await page.textContent('#quizTitle')).includes('1단원'), '제목: ' + await page.textContent('#quizTitle'));
+  let stepped = false;
+  for (let i = 0; i < ans.length; i++) {
+    const picks = page.locator('#quizBody .qz-pick');
+    const wrong = i === 0 ? (ans[0] + 1) % await picks.count() : ans[i];
+    await picks.nth(wrong).click();
+    await page.waitForSelector('#quizBody .qz-why');
+    if (i === 0) {
+      assert(await page.isVisible('#quizBody .qz-why.no'), '틀렸는데 틀림 풀이가 안 나옴');
+      assert(await page.isVisible('#quizBody .qz-pick.ok'), '정답 보기 표시 없음');
+      if (await page.isVisible('#quizBody .qz-step-btn')) {
+        await page.click('#quizBody .qz-step-btn'); await page.waitForSelector('#quizBody .qz-steps .hl', { timeout: 30000 });
+        await page.click('#quizBody .qz-steps .main'); stepped = true;
+      }
+    }
+    await page.click('#qzNext');
+  }
+  assert(stepped, '첫 문제(결과 맞히기)에 한 줄씩 보기가 없음');
+  await page.waitForSelector('#quizBody .qz-end');
+  assert((await page.textContent('.qz-end-score')).includes('11문제'), '점수: ' + await page.textContent('.qz-end-score'));
+  assert((await page.textContent('.qz-end-stars')).startsWith('★★☆'), '별: ' + await page.textContent('.qz-end-stars'));
+  assert(await page.isVisible('#qzAgain'), '틀린 문제 다시 풀기 단추 없음');
+  await page.click('#qzLeave'); await page.waitForFunction(() => !document.getElementById('quizPanel').open);
+  assert((await page.textContent('#quizBtn')).includes('★★'), '안내 칸 단추에 별 없음');
+  await page.click('#mapBtn'); assert((await page.textContent('#unitMap .qz-map[data-unit="u1"]')).includes('★★'), '학습 지도에 별 없음');
+  await page.click('#mapPanel [data-close]');
+  // 다음 날: 틀린 1문제가 오늘의 복습에
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('coding-lab-v2')); s.qreview.py.u1.due = 0; localStorage.setItem('coding-lab-v2', JSON.stringify(s)); });
+  await page.reload(); await ready(page);
+  assert(await page.textContent('#reviewCount') === '1', '복습 수: ' + await page.textContent('#reviewCount'));
+  await page.click('#reviewBtn'); await page.click('#reviewList .rv-quiz .rv-go');
+  await page.waitForSelector('#quizPanel[open] .qz-card');
+  assert((await page.textContent('#quizBody .qz-count')).trim() === '1 / 1', '복습 문제 수');
+  await page.locator('#quizBody .qz-pick').nth(ans[0]).click(); await page.click('#qzNext');
+  await page.waitForSelector('#quizBody .qz-end');
+  assert(!(await page.isVisible('.qz-end-stars')), '복습인데 별이 나옴');
+  await page.click('#qzLeave');
+  assert(await page.isHidden('#reviewCount'), '맞혔는데 복습에 남음');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('개념 퀴즈: 카드 마지막 장의 단추로 열리고, 오류 줄 문제는 줄을 눌러 답함', async () => {
+  const page = await open(); await ready(page); await page.waitForSelector('#quizBtn');
+  const all = await quizAnswers(page);
+  await page.click('#cardsBtn'); await page.waitForSelector('#conceptPanel[open] .cc-card');
+  for (let k = 0; k < 3; k++) await page.click('#ccNext');
+  assert(await page.isVisible('#ccQuiz'), '마지막 카드에 퀴즈 단추 없음');
+  await page.click('#ccQuiz'); await page.waitForSelector('#quizPanel[open] .qz-card');
+  const kinds = await page.evaluate(async () => (await import('./js/quizzes/py.js')).default.u1.map(q => q.k));
+  const li = kinds.indexOf('line');
+  for (let i = 0; i <= li; i++) { await page.locator('#quizBody .qz-pick').nth(all.u1[i]).click(); if (i < li) await page.click('#qzNext'); }
+  assert(await page.isVisible('#quizBody .qz-ch.lines') && await page.isVisible('#quizBody .qz-fix'), '오류 줄 문제 모양·고친 줄 없음');
+  assert(await page.isVisible('#quizBody .qz-why.ok'), '맞힌 표시 없음');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('개념 퀴즈: 3D 퀴즈 방에서 풀면 카드가 옮겨 가고, 닫으면 창으로 돌아감', async () => {
+  const page = await openWork3d();
+  await page.waitForSelector('#quizBtn'); const ans = (await quizAnswers(page)).u1;
+  await page.click('#quizBtn'); await page.waitForFunction(() => document.body.classList.contains('room-quiz'));
+  await page.locator('.sheet3d .qz-pick').nth(ans[0]).click(); await page.click('.sheet3d #qzNext');
+  assert((await page.textContent('.sheet3d .qz-count')).startsWith('2 /'), '3D 방에서 안 넘어감');
+  await page.click('.sheet3d [data-close]');
+  await page.waitForFunction(() => !document.body.classList.contains('room-quiz') && !!document.querySelector('#quizPanel #quizBody'));
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.done();
+});
+
 // ---------- 실행 ----------
 let failed = 0;
 for (const c of checks) {

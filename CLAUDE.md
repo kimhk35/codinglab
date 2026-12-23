@@ -65,3 +65,8 @@
   smoke 가 카드 코드를 진짜 실행기로 돌려 out 과 맞춰 본다(Python·R·C, 줄 끝 빈칸 무시). 사진 `tools/shot-cards.mjs 폴더 단원 언어`.
   네 언어 192장 완성(2026-12-23). C 카드는 main( 이 없으면 시험이 겉봉투(stdio·string·ctype)로 감싼다. picoc 은 구조체 배열 {{…}} 초기화를 못 함.
   MATLAB 은 실행기가 없어 out 을 진짜 MATLAB 모양대로 손으로 적고(input 은 물음+친 값), 결과 칸 이름은 「MATLAB에서 돌리면」(opts.outLabel).
+- 개념 퀴즈(C-2): 문제 `js/quizzes/<언어>.js`(단원마다 12문제 = out 9·blank 2·line 1, 모양은 quizzes/index.js 주석, 언어 목록 QUIZ_LANGS), 검사 규칙 `js/quiz-check.js`
+  (out=정답 보기만 실제 출력과 같음·'오류가 나요', blank=정답만 want, line=원래 오류·bad 줄을 fix 로 바꾸면 정상). 확인 `node tools/check-quiz.mjs <언어> [--port]`(smoke 도 같은 규칙).
+  화면 `js/quiz.js`(틀리면 풀이 + 진짜 실행 기록으로 작은 「한 줄씩 보기」, C 는 겉봉투 5줄을 빼서 줄 번호 맞춤), 연결 app.js quizFor·openQuiz(안내 칸 .meta-btns·카드 마지막 장 #ccQuiz·학습 지도 .qz-map·오늘의 복습 .rv-quiz).
+  저장 progress `quiz`(가장 좋은 {s,r,n}) · `qreview`(틀린 번호, 다음 날 복습, 맞히면 빠짐). 별 = 다 맞힘 ★3, 3/4 이상 ★2. 3D 방 rooms.js createQuizRoom(방 이름 quiz).
+  함정: 창 안 단추는 `dialog button:not(#tourNo)` 규칙(아이디 들어가 강함)이 덮으니 퀴즈 단추 규칙은 `#quizBody button.…` 로 쓴다. 사진 `tools/shot-quiz.mjs 폴더 단원 언어`.

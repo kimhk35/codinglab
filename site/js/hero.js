@@ -119,7 +119,7 @@ export function mountHero({ course, progress, lang, onPick: pickNow, onTour }) {
   $('tourLink').onclick = () => onTour();
   refresh();
   view = createView3d({
-    host: $('stage3d'), slot: $('slot3d'), demo: $('demo'), next: $('demoNext'), select: $('mode3d'), frontBtn: $('frontBtn'), dialogs: { map: $('mapPanel'), check: $('checkScreen'), review: $('reviewPanel'), cards: $('conceptPanel'), flow: $('flowRoomPanel') },
+    host: $('stage3d'), slot: $('slot3d'), demo: $('demo'), next: $('demoNext'), select: $('mode3d'), frontBtn: $('frontBtn'), dialogs: { map: $('mapPanel'), check: $('checkScreen'), review: $('reviewPanel'), cards: $('conceptPanel'), quiz: $('quizPanel'), flow: $('flowRoomPanel') },
     onUnit: i => onPick(firstOf(course.units[i].id)), paint(scene) { stepTo3d(scene); unitsTo3d(scene); }
   });
   watchBoxes(f => view.boxes(f));

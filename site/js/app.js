@@ -22,6 +22,9 @@ import { setupDesign } from './design-view.js';
 import { starsFor, starWhy, confetti, ding, soundOn, setSound } from './cheer.js';
 import { loadConcepts } from './concepts/index.js';
 import { renderDeck } from './concept-cards.js';
+import { loadQuizzes } from './quizzes/index.js';
+import { renderQuiz, quizStars } from './quiz.js';
+import { wrapCode } from './quiz-check.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -378,7 +381,7 @@ function select(i, opts = {}) {
   paintMode(); if (selfMode()) paintSelf(l);
   paintRoute();
   markReady();
-  cardsFor(l);
+  cardsFor(l).then(() => quizFor(l));
 }
 function paintRoute() {
   hero?.refresh();
@@ -405,7 +408,7 @@ async function cardsFor(l) {
   const cards = cs?.[l.unit]; if (!cards?.length || freeLang || lesson() !== l || lang !== myLang) return;
   const meta = $('guide').querySelector('.meta');
   if (meta && !meta.querySelector('.cc-open')) {
-    const b = node('button', 'cc-open', `📘 개념 카드 ${cards.length}장`); b.type = 'button'; b.id = 'cardsBtn';
+    const b = node('button', 'cc-open', '📘 카드'); b.type = 'button'; b.id = 'cardsBtn'; b.title = `개념 카드 ${cards.length}장 보기`; b.setAttribute('aria-label', b.title);
     b.onclick = () => openConcepts(l.unit); meta.append(b);
   }
   const first = course.lessons.find(x => x.unit === l.unit) === l;
@@ -427,6 +430,8 @@ function openConcepts(unitId, auto = false) {
   const deck = renderDeck($('conceptBody'), {
     title: auto ? '실습 전에 넘겨 보는 카드예요' : (inUnit ? '이 단원의 개념 카드' : '단원 미리 보기'), cards, outLabel: course.selfCheck ? 'MATLAB에서 돌리면' : '실행 결과',
     startLabel: inUnit ? '실습으로 돌아가기 ▶' : `${unitId === 'p' ? '프로젝트' : ui + 1 + '단원'} 1번 실습 시작하기 ▶`,
+    quizLabel: quizzesOf(lang)?.[unitId]?.length ? `📝 퀴즈 ${quizzesOf(lang)[unitId].length}문제 풀기` : '',
+    onQuiz: () => { close(); openQuiz(unitId); },
     onMove: (at, n) => { if (hero.room === 'cards') hero.openRoom('cards', { n, at }); },
     onFlip: back => { if (hero.room === 'cards') hero.openRoom('cards', { n: cards.length, at: deck?.at ?? 0, back }); },
     onStart: () => { close(); if (!inUnit) { select(firstIdx); goWork(); } editor.focus({ preventScroll: true }); }
@@ -434,6 +439,60 @@ function openConcepts(unitId, auto = false) {
   if (hero.openRoom('cards', { n: cards.length, at: 0 })) return;
   if (!$('conceptPanel').open) $('conceptPanel').showModal();
   deck.focus();
+}
+
+// ---------- 개념 퀴즈(C-2) ----------
+var quizStore; // 개념 카드와 같은 방식(불러오기 전 undefined, 없는 언어 null)
+const quizzesOf = l => quizStore?.[l] || null;
+async function quizFor(l) {
+  const myLang = lang, store = (quizStore ??= {}), qs = store[myLang] ??= await loadQuizzes(myLang);
+  const list = qs?.[l.unit]; if (!list?.length || freeLang || lesson() !== l || lang !== myLang) return;
+  const meta = $('guide').querySelector('.meta');
+  if (meta && !meta.querySelector('.qz-open')) {
+    const best = progress.quizOf(myLang, l.unit);
+    const b = node('button', 'qz-open', '📝 퀴즈' + (best ? ' ' + '★'.repeat(best.s) : '')); b.type = 'button'; b.id = 'quizBtn'; b.title = `개념 퀴즈 ${list.length}문제 풀기`; b.setAttribute('aria-label', b.title);
+    b.onclick = () => openQuiz(l.unit);
+    const cc = meta.querySelector('.cc-open'), box = node('span', 'meta-btns'); if (cc) { cc.before(box); box.append(cc); } box.append(b); if (!cc) meta.append(box);
+  }
+}
+const quizTrace = l => (['py', 'r', 'c'].includes(l) ? async (code, stdin) => {
+  const t = await runnerFor(l).trace(wrapCode(l, code), stdin);
+  // C 겉봉투(5줄)를 씌웠으면 줄 번호를 문제 코드에 맞춘다
+  const shift = wrapCode(l, code) === code ? 0 : 5;
+  if (shift && t?.steps) t.steps = t.steps.filter(st => st.line === 0 || st.line > shift).map(st => ({ ...st, line: st.line ? st.line - shift : 0 }));
+  return t;
+} : null);
+// 퀴즈 열기. opts.ids: 이 번호의 문제만(복습) · opts.lang: 다른 언어의 복습
+async function openQuiz(unitId, opts = {}) {
+  const ql = opts.lang || lang, all = (quizStore ??= {})[ql] ??= await loadQuizzes(ql), list = all?.[unitId];
+  if (!list?.length) return;
+  const c = tracks[ql].course, ui = c.units.findIndex(u => u.id === unitId), u = c.units[ui], review = Boolean(opts.ids);
+  const items = list.map((q, id) => ({ q, id })).filter(x => !review || opts.ids.includes(x.id));
+  if (!items.length) return;
+  $('quizTitle').textContent = (unitId === 'p' ? u.title : `${ui + 1}단원 ${u.title}`) + (review ? ' · 퀴즈 다시 풀기' : ' · 개념 퀴즈');
+  const close = () => { if (!hero.closeRoom()) $('quizPanel').close(); };
+  const quiz = renderQuiz($('quizBody'), {
+    title: review ? '어제 틀린 문제예요' : (c.selfCheck ? '결과는 MATLAB에서 돌린 모양이에요' : '코드를 읽고 답을 골라요'), items, review,
+    outLabel: c.selfCheck ? 'MATLAB에서 돌리면' : '실행 결과', trace: quizTrace(ql),
+    onAnswer: (id, ok, again) => { if (ok) progress.quizRight(ql, unitId, id); else if (!again) progress.quizWrong(ql, unitId, id); },
+    onDone: r => {
+      paintReview();
+      if (r.review) return {};
+      const stars = quizStars(r.right, r.total), b = progress.setQuiz(ql, unitId, r.right, r.total, stars);
+      if (r.right === r.total) { confetti(); if (soundOn()) ding(); }
+      document.getElementById('quizBtn')?.replaceChildren('📝 퀴즈 ' + '★'.repeat(progress.quizOf(ql, unitId)?.s || 0));
+      return { stars, note: b.before && b.before.s > stars ? `가장 좋았던 기록 ★${b.before.s}은 그대로 남아요.` : '' };
+    },
+    onMove: d => { if (hero.room === 'quiz') hero.openRoom('quiz', d); },
+    leaveLabel: lesson().unit === unitId && ql === lang ? '실습으로 돌아가기 ▶' : '닫기', onLeave: () => { close(); editor.focus({ preventScroll: true }); }
+  });
+  if (hero.openRoom('quiz', { at: 0, n: items.length, res: [] })) { quiz.focus(); return; }
+  if (!$('quizPanel').open) $('quizPanel').showModal();
+  quiz.focus();
+}
+function openQuizReview(q) {
+  if (!hero.closeRoom() && $('reviewPanel').open) $('reviewPanel').close();
+  openQuiz(q.unit, { ids: q.ids, lang: q.lang });
 }
 
 // ---------- 오늘의 복습 ----------
@@ -462,7 +521,7 @@ function afterPass(l, wasDone) {
   paintReview();
 }
 function paintReview() {
-  const n = progress.reviewToday().items.length, c = $('reviewCount'), h = $('reviewHome');
+  const n = progress.reviewToday().items.length + progress.quizReviewToday().length, c = $('reviewCount'), h = $('reviewHome');
   c.hidden = !n; c.textContent = String(n); $('reviewBtn').setAttribute('aria-label', n ? `오늘의 복습 ${n}개` : '오늘의 복습');
   h.hidden = !n; h.textContent = `🔁 오늘의 복습 ${n}개`;
 }
@@ -474,7 +533,7 @@ function openReviewItem(it) {
   select(i, { review: true }); goWork(); editor.focus({ preventScroll: true });
 }
 function openReview() {
-  const d = reviewData(progress, tracks, openReviewItem);
+  const d = reviewData(progress, tracks, openReviewItem, Date.now(), openQuizReview);
   renderReviewList($('reviewList'), d);
   if (!hero.openRoom('review', d) && !$('reviewPanel').open) $('reviewPanel').showModal();
 }
@@ -535,7 +594,8 @@ const unitData = (c, l) => c.units.map((u, i) => {
 // unitId: 처음에 보여 줄 단원(없으면 지금 실습의 단원)
 function openMap(unitId) {
   const id = lesson().id;
-  renderMap(course, progress, id, i => { select(i); $('mapPanel').close(); goWork(); }, conceptsOf(lang), u => { if (!hero.closeRoom()) $('mapPanel').close(); openConcepts(u); });
+  renderMap(course, progress, id, i => { select(i); $('mapPanel').close(); goWork(); }, conceptsOf(lang), u => { if (!hero.closeRoom()) $('mapPanel').close(); openConcepts(u); },
+    quizzesOf(lang) && { list: quizzesOf(lang), best: u => progress.quizOf(lang, u), open: u => { if (!hero.closeRoom()) $('mapPanel').close(); openQuiz(u); } });
   if (hero.openRoom('map', { units: unitData(course, lang), at: unitId || course.lessons[idx].unit })) return;
   if (!$('mapPanel').open) $('mapPanel').showModal();
   if (unitId) document.querySelector(`#unitMap section[data-unit="${unitId}"]`)?.scrollIntoView({ block: 'start' });
