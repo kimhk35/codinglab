@@ -27,10 +27,13 @@ test('수학 과정 검사: 학년·수학 칸이 없거나 빗금 분수면 오
   assert.match(checkCourse(mc([ml({ check: '확률은 1/6 이에요' })]))[0], /빗금/);
 });
 
-test('Python 수학 과정: 4단원 × 10개, 형식 검사 통과', { skip: !existsSync(new URL('../site/js/courses/py-math.js', import.meta.url)) }, async () => {
-  const c = (await import('../site/js/courses/py-math.js')).default;
-  assert.deepEqual(checkCourse(c), []);
-  assert.equal(c.lessons.length, 40);
-  for (const u of ['n1', 'n2', 'n3', 'n4']) assert.equal(c.lessons.filter(l => l.unit === u).length, 10, u);
-  assert.ok(c.lessons.every(l => l.id.startsWith('pym-')));
-});
+for (const [f, name, pre] of [['py', 'Python', 'pym-'], ['r', 'R', 'rm-'], ['c', 'C', 'cm-'], ['m', 'MATLAB', 'mm-']]) {
+  test(name + ' 수학 과정: 4단원 × 10개, 형식 검사 통과', { skip: !existsSync(new URL('../site/js/courses/' + f + '-math.js', import.meta.url)) }, async () => {
+    const c = (await import('../site/js/courses/' + f + '-math.js')).default;
+    assert.deepEqual(checkCourse(c), []);
+    assert.equal(c.lessons.length, 40);
+    assert.equal(c.lang, f);
+    for (const u of ['n1', 'n2', 'n3', 'n4']) assert.equal(c.lessons.filter(l => l.unit === u).length, 10, u);
+    assert.ok(c.lessons.every(l => l.id.startsWith(pre)));
+  });
+}

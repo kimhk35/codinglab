@@ -1791,12 +1791,14 @@ check('개념 퀴즈: 3D 퀴즈 방에서 풀면 카드가 옮겨 가고, 닫으
 });
 
 // ---------- 수학과 함께 코딩(C-3) ----------
-check('수학과 함께: 모든 실습의 정답이 모든 검사 사례를 통과', async () => {
-  const page = await open();
-  const bad = await courseSolutions(page, './js/courses/py-math.js', './js/runtime/python.js', 'createPythonRunner');
-  assert(bad.length === 0, bad.join(' / '));
-  await page.context().close();
-});
+for (const [f, rt, fn, name] of [['py', 'python', 'createPythonRunner', 'Python'], ['r', 'r', 'createRRunner', 'R'], ['c', 'c', 'createCRunner', 'C']]) {
+  check('수학과 함께(' + name + '): 모든 실습의 정답이 모든 검사 사례를 통과', async () => {
+    const page = await open();
+    const bad = await courseSolutions(page, './js/courses/' + f + '-math.js', './js/runtime/' + rt + '.js', fn);
+    assert(bad.length === 0, bad.join(' / '));
+    await page.context().close();
+  });
+}
 check('수학과 함께: ∑ 칸으로 열고 이름표·수학 칸·정답 뒤 「수학으로 확인」·지도 탭·새로고침 뒤 유지·기본 과정으로', async () => {
   const page = await open(); await ready(page);
   await page.waitForSelector('#partStop button'); await page.click('#partStop button');

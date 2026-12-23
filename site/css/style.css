@@ -1,6 +1,8 @@
+/* 맑은 고딕은 역슬래시(\)를 ₩ 로 그린다 → 그 한 글자만 다른 글꼴로 */
+@font-face{font-family:'BackslashFix';src:local('Segoe UI'),local('Arial'),local('Helvetica');unicode-range:U+005C}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:18px}
-body{margin:0;color:var(--fg-1d3046);background:var(--bg-f5f7f8);font:16px/1.6 'Instrument Sans','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;word-break:keep-all}
+body{margin:0;color:var(--fg-1d3046);background:var(--bg-f5f7f8);font:16px/1.6 'BackslashFix','Instrument Sans','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;word-break:keep-all}
 button,a,textarea,summary{font:inherit}
 button,summary{cursor:pointer}
 button{color:inherit;background:none;border:0}
