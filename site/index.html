@@ -11,7 +11,7 @@
 </head>
 <body>
 <header><div class="bar"><a class="brand" href="./" id="brandLink"><span class="brand-icon" aria-hidden="true">⌁</span>Coding Lab</a>
-<nav aria-label="주 메뉴"><a href="./" id="homeLink" class="home-link">← 첫 화면</a><label class="lang-pick"><span class="sr">배울 언어</span><select id="langSel"></select></label><button id="mapBtn"><span class="nav-long">학습 </span>지도</button><button id="reviewBtn" class="review-btn"><span class="rv-long">오늘의 </span>복습 <b class="new">NEW</b><i id="reviewCount" hidden></i></button><button id="freeBtn" class="free-btn">자유<span class="rv-long"> 실습</span> <b class="new">NEW</b></button><button id="checkBtn">확인<span class="nav-long"> 화면</span></button><a href="/book/" id="bookLink">책 <b class="new">NEW</b></a><button id="helpBtn" class="help-btn" aria-label="사용법">?<span class="nav-long"> 사용법</span></button></nav><span id="netBadge" class="net-badge" role="status" hidden></span></div></header>
+<nav aria-label="주 메뉴"><a href="./" id="homeLink" class="home-link">← 첫 화면</a><label class="lang-pick"><span class="sr">배울 언어</span><select id="langSel"></select></label><button id="mapBtn"><span class="nav-long">학습 </span>지도</button><button id="reviewBtn" class="review-btn"><span class="rv-long">오늘의 </span>복습 <b class="new">NEW</b><i id="reviewCount" hidden></i></button><button id="freeBtn" class="free-btn">자유<span class="rv-long"> 실습</span> <b class="new">NEW</b></button><button id="checkBtn">확인<span class="nav-long"> 화면</span></button><button id="dictBtn" class="dict-btn" hidden aria-label="오류·용어 사전">📖<span class="dict-long"> 사전</span> <b class="new">NEW</b></button><a href="/book/" id="bookLink">책 <b class="new">NEW</b></a><button id="helpBtn" class="help-btn" aria-label="사용법">?<span class="nav-long"> 사용법</span></button></nav><span id="netBadge" class="net-badge" role="status" hidden></span></div></header>
 <div id="stage3d"></div>
 <main id="top">
 <section class="hero" id="home">
@@ -67,6 +67,7 @@
 <h4>실행 결과</h4><pre id="frOut" class="fr-out"></pre>
 <p class="fr-tip">공은 지금 줄의 판 위에 있어요. 지나간 판은 눌리고, 많이 지나간 길일수록 진한 주황색이에요.</p></dialog>
 <dialog id="conceptPanel" aria-labelledby="conceptTitle"><div class="dialog-head"><h2 id="conceptTitle">개념 카드</h2><button class="close" data-close>닫기</button></div><div id="conceptBody" class="cc-body"></div></dialog>
+<dialog id="dictPanel" aria-labelledby="dictTitle"><div class="dialog-head"><h2 id="dictTitle">오류·용어 사전</h2><button class="close" data-close>닫기</button></div><div id="dictBody" class="dc-body"></div></dialog>
 <dialog id="quizPanel" aria-labelledby="quizTitle"><div class="dialog-head"><h2 id="quizTitle">개념 퀴즈</h2><button class="close" data-close>닫기</button></div><div id="quizBody" class="qz-body"></div></dialog>
 <dialog id="reviewPanel" aria-labelledby="reviewTitle"><div class="dialog-head"><h2 id="reviewTitle">오늘의 복습</h2><button class="close" data-close>닫기</button></div><div id="reviewList"></div></dialog>
 <dialog id="checkScreen" aria-labelledby="checkTitle"><div class="dialog-head"><h2 id="checkTitle">완료 확인 화면</h2><button class="close" data-close>닫기</button></div>

@@ -1825,6 +1825,90 @@ check('수학과 함께: ∑ 칸으로 열고 이름표·수학 칸·정답 뒤 
   await page.context().close();
 });
 
+// ---------- 오류·용어 사전(C-5) ----------
+check('사전: 모든 칸을 진짜 실행기로 — 틀린 코드는 그 오류, 고친 코드·예시는 적힌 결과', async () => {
+  const page = await open();
+  const res = await page.evaluate(async () => {
+    const { DICT_LANGS } = await import('./js/dict/index.js'), { checkDict } = await import('./js/dict-check.js'), out = [];
+    for (const l of DICT_LANGS) { const r = await checkDict(l); out.push(...r.bad.map(b => l + ' ' + b)); }
+    return out;
+  });
+  assert(res.length === 0, res.slice(0, 8).join(' / '));
+  await page.context().close();
+});
+check('사전: 메뉴로 열고 탭·찾기·함께 보기·뒤로·단원 실습으로, R 에서는 단추 숨김', async () => {
+  const page = await open(); await ready(page);
+  await page.waitForSelector('#dictBtn:not([hidden])'); await page.click('#dictBtn');
+  await page.waitForSelector('#dictPanel[open] .dc-item');
+  assert(await page.locator('#dictPanel .dc-tab.on').getAttribute('data-tab') === 'errors', '처음 탭이 오류 사전이 아님');
+  assert(await page.locator('#dictList .dc-item').count() === 30, '오류 목록 수: ' + await page.locator('#dictList .dc-item').count());
+  await page.click('#dictPanel .dc-tab[data-tab="terms"]');
+  assert(await page.locator('#dictList .dc-item').count() === 100, '용어 목록 수');
+  await page.fill('#dictSearch', '리스트');
+  const found = await page.locator('#dictList .dc-item').count();
+  assert(found >= 2 && found < 145, '찾기 결과 수: ' + found);
+  await page.locator('#dictList .dc-item[data-id="t-list"]').click();
+  assert((await page.textContent('#dictDetail h3')).includes('리스트'), '리스트 칸이 안 열림');
+  assert(await page.locator('#dictDetail .dc-langs > div').count() === 4, '네 언어 비교 칸');
+  const chip = page.locator('#dictDetail .dc-chip:not(.go)').first(), chipName = await chip.textContent();
+  await chip.click();
+  assert((await page.textContent('#dictDetail h3')) === chipName, '함께 보기로 안 옮겨 감');
+  await page.click('#dictDetail .dc-back');
+  assert((await page.textContent('#dictDetail h3')).includes('리스트'), '뒤로가 안 됨');
+  const go = page.locator('#dictDetail .dc-chip.go', { hasText: '실습' });
+  if (await go.count()) {
+    await go.click(); await page.waitForFunction(() => !document.getElementById('dictPanel').open);
+    const unit = await page.evaluate(async () => { const d = await (await import('./js/dict/index.js')).loadDict('py'); return d.terms.find(t => t.id === 't-list').unit; });
+    const lessonUnit = await page.evaluate(async id => (await import('./js/courses/py.js')).default.lessons.find(l => l.id === id)?.unit, await page.getAttribute('#guide', 'data-lesson'));
+    assert(lessonUnit === unit, '단원 실습 단추가 다른 단원을 엶: ' + lessonUnit + ' ≠ ' + unit);
+  } else await page.click('#dictPanel [data-close]');
+  await page.selectOption('#langSel', 'r'); await page.waitForFunction(() => document.getElementById('dictBtn').hidden);
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('사전: 실행 오류가 나면 「사전에서 자세히」로 그 오류 칸이 열림', async () => {
+  const page = await open(); await ready(page);
+  await runCode(page, 'nums = [3, 5, 8]\nfor i in range(4):\n    print(nums[i])');
+  await page.waitForSelector('#errBox #dictJump');
+  assert((await page.textContent('#dictJump')).includes('IndexError'), '단추 글: ' + await page.textContent('#dictJump'));
+  await page.click('#dictJump'); await page.waitForSelector('#dictPanel[open] #dictDetail h3');
+  assert((await page.textContent('#dictDetail h3')).includes('IndexError'), '열린 칸: ' + await page.textContent('#dictDetail h3'));
+  assert(await page.isVisible('#dictDetail .dc-out.err'), '틀린 코드의 오류 원문 칸이 없음');
+  await page.click('#dictPanel [data-close]');
+  await runCode(page, 'print("안녕"'); await page.waitForSelector('#errBox #dictJump');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('사전: 안내 글 속 용어에 점선 밑줄 → 말풍선 → 사전의 그 용어', async () => {
+  const page = await open(); await ready(page);
+  const id = await page.evaluate(async () => {
+    const d = await (await import('./js/dict/index.js')).loadDict('py'), { findTerms } = await import('./js/dict-check.js');
+    return (await import('./js/courses/py.js')).default.lessons.find(l => findTerms(d, l.lead + ' ' + l.task).length)?.id;
+  });
+  assert(id, '밑줄이 그어질 실습이 하나도 없음');
+  await page.click('#mapBtn'); await page.click(`#unitMap [data-lesson="${id}"]`);
+  await page.waitForSelector('#guide .dc-term');
+  const n = await page.locator('#guide .dc-term').count();
+  assert(n >= 1 && n <= 4, '밑줄 수: ' + n);
+  const term = page.locator('#guide .dc-term').first(), tid = await term.getAttribute('data-term');
+  await term.hover(); await page.waitForSelector('#dictTip:not([hidden])');
+  await page.click('#dictTip .dc-tip-go'); await page.waitForSelector('#dictPanel[open]');
+  assert(await page.locator(`#dictList .dc-item.on[data-id="${tid}"]`).count() === 1, '말풍선에서 연 용어가 안 골라짐');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('사전: 3D 사전 방에서 칸을 옮기고, 닫으면 창으로 돌아감', async () => {
+  const page = await openWork3d();
+  await page.waitForSelector('#dictBtn:not([hidden])'); await page.click('#dictBtn');
+  await page.waitForFunction(() => document.body.classList.contains('room-dict'));
+  await page.locator('.sheet3d #dictList .dc-item').nth(3).click();
+  assert(await page.locator('.sheet3d #dictList .dc-item.on').count() === 1, '3D 방에서 칸이 안 골라짐');
+  await page.click('.sheet3d [data-close]');
+  await page.waitForFunction(() => !document.body.classList.contains('room-dict') && !!document.querySelector('#dictPanel #dictBody'));
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.done();
+});
+
 // ---------- 실행 ----------
 let failed = 0;
 for (const c of checks) {

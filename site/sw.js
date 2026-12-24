@@ -11,7 +11,7 @@ const SHELL = [
   'js/cheer.js',
   'js/concept-cards.js',
   'js/concepts/index.js',
-  'js/math-text.js', 'js/courses/math-index.js', 'js/courses/py-math.js', 'js/courses/r-math.js', 'js/courses/c-math.js', 'js/courses/m-math.js',
+  'js/math-text.js', 'js/courses/math-index.js', 'js/courses/py-math.js', 'js/courses/r-math.js', 'js/courses/c-math.js', 'js/courses/m-math.js', 'js/dict/index.js', 'js/dict/py-err.js', 'js/dict/py-terms.js', 'js/dict-check.js', 'js/dictionary.js',
   'js/quiz.js', 'js/quiz-check.js', 'js/quizzes/index.js', 'js/quizzes/py.js', 'js/quizzes/r.js', 'js/quizzes/c.js', 'js/quizzes/m.js',
   'js/concepts/py.js', 'js/concepts/r.js', 'js/concepts/c.js', 'js/concepts/m.js',
   'js/app.js',

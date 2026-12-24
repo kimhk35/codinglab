@@ -56,7 +56,7 @@
 - 단원 그림(G-2): `js/unit-art.js`(u1~u11·p, 남색은 var(--art-ink)). 학습 지도 제목·확인 화면 줄·3D 지도 계단 앞면. 사진 `tools/shot-art.mjs`.
 - 정답 효과(G-3): `js/cheer.js`(별 규칙 starsFor·색종이·정답 소리, 소리 기본 끔 = localStorage `coding-lab-sound`). 별은 progress `stars`(가장 좋았던 것만), app.js 의 `attempt`(실습 열 때마다 새로)가
   틀림·힌트·정답 보기를 센다. 단원을 막 끝내면 트로피(award). 첫 화면 평면 진도 = 입체 블록(#home .seg, 끝낸 단원 위 🏆). 사진 `tools/shot-cheer.mjs`.
-- 교육 콘텐츠(설계서 9절): C-1 개념 카드 → C-2 퀴즈 → C-3 수학과 함께 코딩 → C-5 사전 → C-6 갤러리 → C-4 실습 더. C-7 책은 보류.
+- 교육 콘텐츠(설계서 9절): C-1 개념 카드 → C-2 퀴즈 → C-3 수학과 함께 코딩 → C-5 사전(언어마다 145칸, 2026-12-25 승인) → C-6 갤러리 → C-4 실습 더. C-7 책은 보류.
 - 3D 방 작은 변화(G-4): 저녁 빛은 world.js `evening()`(18~6시, 사진·시험용 localStorage `coding-lab-night` '1'/'0'), 가볍게(lite)면 끔 — 장면은 `w.onQuality`로 듣는다.
   스탠드·머그컵·트로피는 home3d.js, 별은 work3d.js `popStars`. 함정: 3D 방의 판(DOM)은 WebGL 그림보다 늘 위에 그려지므로 3D 효과는 판이 없는 책상 띠에 둔다. 사진 `tools/shot-g4.mjs`.
 - 개념 카드(C-1): 카드 자료 `js/concepts/<언어>.js`(단원마다 4~5장, 필드 t·tag·say·code·stdin·out·memo·q·a), 언어 목록 `js/concepts/index.js` CONCEPT_LANGS 에 더해야 켜진다.
@@ -74,4 +74,9 @@
   수학 글은 `js/math-text.js`(`[[분자|분모]]`=위아래 분수, `√{…}`=제곱근, 빗금 분수는 course-check 가 막음 — 코드·출력은 컴퓨터 표기 그대로). 길 막대 끝 「∑ 수학 코딩」 칸(#partStop)·학습 지도 탭(#mapTabs)으로 바꾼다.
   app.js `part`('basic'|'math')·usePart·setPart, 진도 progress `part`·`mlast`(과정마다 마지막 실습). 기본 과정 진도·확인 화면·첫 화면은 기본 100개만 센다. 확인 `node tools/check-course.mjs py-math`(r-math·c-math·m-math 도), 사진 `tools/shot-math.mjs 폴더 [실습 id]`(id 머리 pym-·rm-·cm-·mm- 로 언어를 고름).
   네 언어 160개 완성(2026-12-24, id 머리 pym·rm·cm·mm). MATLAB 은 주제 4개를 행렬로 바꿈(n2-04 A\b·n3-04 닮음 변환·n3-09 행렬식 넓이·n3-10 회전). C n4-10 은 rand 라 c-trace(한 줄씩 보기)는 못 함.
+- 오류·용어 사전(C-5): 자료 `js/dict/<언어>-err.js`(errors 30·odd 15)·`<언어>-terms.js`(terms 100), 모양은 dict/index.js 주석, 언어 목록 DICT_LANGS.
+  규칙 `js/dict-check.js`(형식 dictProblems · 오류 원문→칸 findErrorEntry = match 가 가장 긴 칸 · 안내 글 밑줄 findTerms = 긴 낱말 먼저·용어마다 한 번·최대 4개),
+  확인 `node tools/check-dict.mjs <언어>`(틀린 코드는 err 가 든 오류, 고친 코드·이상한 결과·용어 예시는 적힌 출력). 화면 `js/dictionary.js`(창 #dictPanel, 말풍선 #dictTip),
+  연결 app.js dictFor·openDict(메뉴 #dictBtn — 사전 없는 언어는 숨김 · 오류 칸 #dictJump · 안내 글 .dc-term). 3D 방 rooms.js createDictRoom(방 이름 dict, 펼친 책, 넓은 판).
+  alias 는 흔한 말(나머지·실수·빈칸)에 엉뚱하게 걸리기 쉬우니 좁게. 창 안 단추 규칙은 `#dictBody#dictBody button.…`(기본 단추 규칙보다 세게). 사진 `tools/shot-dict.mjs 폴더`.
 - 글꼴 함정: 맑은 고딕은 역슬래시를 ₩ 로 그린다 → style.css 맨 위 @font-face 'BackslashFix'(U+005C 한 글자만 Segoe UI)를 본문 글꼴 맨 앞에 둠. 지우지 말 것.

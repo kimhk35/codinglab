@@ -26,6 +26,9 @@ import { loadQuizzes } from './quizzes/index.js';
 import { renderQuiz, quizStars } from './quiz.js';
 import { wrapCode } from './quiz-check.js';
 import { loadMath, MATH_LANGS } from './courses/math-index.js';
+import { loadDict, DICT_LANGS } from './dict/index.js';
+import { findErrorEntry } from './dict-check.js';
+import { renderDict, underlineTerms } from './dictionary.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -175,6 +178,7 @@ function showError(raw) {
   if (!ex) d.open = true;
   box.append(d);
   placeErrMark(raw, ex);
+  addDictLink(box, raw);
 }
 
 // G. 오류 위치 짚어 주기: 편집기의 그 줄에 물결, 문법 오류면 ▲, 옆에 짧은 말풍선.
@@ -385,6 +389,7 @@ function select(i, opts = {}) {
   paintRoute();
   markReady();
   cardsFor(l).then(() => quizFor(l));
+  paintDictBtn(); dictFor(lang).then(() => dictUnderline(l));
 }
 function paintRoute() {
   hero?.refresh();
@@ -637,6 +642,50 @@ function openMap(unitId) {
   if (unitId) document.querySelector(`#unitMap section[data-unit="${unitId}"]`)?.scrollIntoView({ block: 'start' });
 }
 $('mapBtn').onclick = () => openMap();
+
+// ---------- 오류·용어 사전(C-5) ----------
+var dictStore, dictView; // 언어마다 사전 자료(불러오기 전 undefined, 없는 언어 null)
+const dictOf = l => dictStore?.[l] || null;
+async function dictFor(l) { const s = (dictStore ??= {}); if (!(l in s)) s[l] = await loadDict(l); return s[l]; }
+function paintDictBtn() { $('dictBtn').hidden = !DICT_LANGS.includes(lang); }
+// 안내 글(설명·할 일) 속 용어에 점선 밑줄
+function dictUnderline(l) {
+  const d = dictOf(lang); if (!d || freeLang || lesson() !== l) return;
+  const g = $('guide'), meta = g.querySelector('.meta');
+  if (meta && !meta.querySelector('.dc-meta')) { // 좁은 화면(메뉴에 사전 단추가 없을 때)용
+    const b = node('button', 'dc-meta', '📖'); b.type = 'button'; b.title = '오류·용어 사전'; b.setAttribute('aria-label', b.title); b.onclick = () => openDict(); meta.append(b);
+  }
+  if (g.querySelector('.dc-term')) return;
+  underlineTerms([g.querySelector('.lead'), g.querySelector('.task')], d, id => openDict({ id }));
+}
+// 오류 칸에 「사전에서 자세히」 단추
+function addDictLink(box, raw) {
+  if (!raw || raw === 'KeyboardInterrupt') return;
+  const my = lang, text = String(raw);
+  dictFor(my).then(d => {
+    if (!d || lang !== my || lastRaw !== text || box.querySelector('.dc-jump')) return;
+    const e = findErrorEntry(d, text), b = node('button', 'dc-jump', e ? '📖 사전에서 자세히 — ' + e.k : '📖 오류 사전에서 찾아보기');
+    b.type = 'button'; b.id = 'dictJump'; b.onclick = () => openDict(e ? { id: e.id } : { tab: 'errors' });
+    const det = box.querySelector('.err-raw'); if (det) det.before(b); else box.append(b);
+  });
+}
+async function openDict(start = {}) {
+  const d = await dictFor(lang); if (!d) return;
+  const basic = tracks[lang].course;
+  const unitName = u => { const i = basic.units.findIndex(x => x.id === u); return i < 0 ? '' : u === 'p' ? basic.units[i].title : `${i + 1}단원`; };
+  const close = () => { if (!hero.closeRoom()) $('dictPanel').close(); };
+  const toBasic = async () => { if (part !== 'basic') await setPart('basic'); };
+  dictView = renderDict($('dictBody'), {
+    d, start, unitName,
+    onCard: conceptsOf(lang) ? async u => { close(); await toBasic(); openConcepts(u); } : null,
+    onLesson: async u => { if (running) return; close(); await toBasic(); const i = course.lessons.findIndex(x => x.unit === u); if (i >= 0) select(i); goWork(); },
+    onMove: m => { if (hero.room === 'dict') hero.openRoom('dict', m); }
+  });
+  if (hero.openRoom('dict', { id: dictView.cur?.id, turn: 0 })) { dictView.focus(); return; }
+  if (!$('dictPanel').open) $('dictPanel').showModal();
+  dictView.focus();
+}
+$('dictBtn').onclick = () => openDict();
 function setLang(next, keepPart = true) {
   if (!tracks[next]?.course || next === lang) return;
   exitStep();

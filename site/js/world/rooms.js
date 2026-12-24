@@ -307,3 +307,55 @@ export function createQuizRoom(w) {
     dispose() { this.leave(); geo.dispose(); faceGeo.dispose(); starGeo?.dispose(); starMat.dispose(); sheet.dispose(); room.removeFromParent(); }
   };
 }
+
+// 오류·용어 사전 방(C-5): 책상 위에 펼친 두꺼운 사전. 칸을 옮길 때마다 한 장이 넘어가고,
+// 지금 탭(오류·이상해요·용어)의 책갈피 끈이 솟는다. 사전 판은 넓게(목록 + 자세히) 오른쪽에.
+export function createDictRoom(w) {
+  const { mat } = w, room = new Group(), set = new Group(), sheet = createSheet(w, room, '오류·용어 사전');
+  w.scene.add(room); room.add(set); set.position.y = FLOOR;
+  w.box(13.4, .5, 4.6, mat.desk, 0, 2.55, -.6, .14, set);
+  for (const x of [-6.2, 6.2]) for (const z of [-2.4, 1.2]) w.box(.4, 2.4, .4, mat.leg, x, 1.2, z, .08, set);
+  const TOP = 2.8, BX = -3.4, BZ = -.5, PW = 2.3, PD = 3.2, purple = new MeshStandardMaterial({ color: '#9a6bd6', roughness: .6 });
+  const book = new Group(); book.position.set(BX, TOP, BZ); book.rotation.y = .12; set.add(book);
+  w.box(PW * 2 + .3, .14, PD + .3, mat.navy, 0, .07, 0, .06, book);                          // 겉표지
+  for (const s of [-1, 1]) { const p = w.box(PW, .34, PD, mat.white, s * (PW / 2 + .03), .31, 0, .05, book); p.rotation.z = -s * .04; } // 양쪽 종이 뭉치
+  w.box(.16, .3, PD + .3, mat.dark, 0, .2, 0, .06, book);                                    // 등
+  const RIB = [mat.red, purple, mat.navy], KIND = { e: 0, o: 1, t: 2 };
+  const ribbons = RIB.map((m, i) => { const r = w.box(.26, .03, 1, m, -.9 + i * .9, .5, -PD / 2 - .3, .01, book); return r; });
+  const pageGeo = new RoundedBoxGeometry(PW, .02, PD - .1, 2, .01);
+  let turn = 0, kind = -1;
+  function lift(i) {
+    if (i === kind) return; kind = i;
+    ribbons.forEach((r, j) => { const y0 = r.position.y, y1 = j === i ? .62 : .5, z0 = r.position.z, z1 = j === i ? -PD / 2 - .55 : -PD / 2 - .3; w.tween(360, k => { const e = ease(k); r.position.y = y0 + (y1 - y0) * e; r.position.z = z0 + (z1 - z0) * e; }); });
+  }
+  function flip(back) { // 오른쪽 한 장이 등을 축으로 왼쪽으로 넘어간다(뒤로 가기면 반대로)
+    const pivot = new Group(); pivot.position.set(0, .5, 0); book.add(pivot);
+    const page = new Mesh(pageGeo, mat.white); page.castShadow = true; page.position.x = PW / 2; pivot.add(page);
+    const a = back ? Math.PI : 0, b = back ? 0 : Math.PI; pivot.rotation.z = a;
+    w.wake(2);
+    w.tween(620, k => { const e = ease(k); pivot.rotation.z = a + (b - a) * e; pivot.position.y = .5 + Math.sin(k * Math.PI) * .12; page.rotation.z = Math.sin(k * Math.PI) * -.25; }, () => { pivot.removeFromParent(); w.wake(1); });
+  }
+  function open(d) {
+    lift(KIND[(d.id || 'e')[0]] ?? 0);
+    if (d.turn && d.turn !== turn) flip(d.turn < turn);
+    turn = d.turn || 0; w.wake(2);
+  }
+  // 사전 판: 목록과 자세히를 함께 보도록 넓게
+  const box = () => {
+    const W = w.host.clientWidth, H = w.host.clientHeight, pw = Math.round(Math.max(560, Math.min(860, W * .56)) / 2) * 2, ph = Math.round((H - 24 - EDGE * 2 - 22) / 2) * 2;
+    return { W, H, pw, ph, t: 12 + EDGE, l: W - pw - EDGE - 26, taken: pw + EDGE * 2 + 40 };
+  };
+  function seat() {
+    const { W, taken } = box(), dd = w.fit(9 * W / Math.max(200, W - taken), 9), shift = taken / 2 / (w.host.clientHeight / (2 * dd * Math.tan(w.cam.fov * Math.PI / 360)));
+    return { t: V(shift + BX, 1.4, -.4), p: V(shift + BX, 1.4, -.4).add(V(0, 1.1, 1).normalize().multiplyScalar(dd)), turn: .55, up: [.7, 1.3] };
+  }
+  return {
+    group: room, name: 'dict', sheet, open,
+    layout() { const b = box(); sheet.place(seat(), b.l, b.t, b.pw, b.ph); },
+    sit: (ms = 0) => w.fly(seat(), ms),
+    arrive() { const p = seat(); w.fly({ t: p.t, p: p.p.clone().add(V(-4, 4, 6)) }, 0); w.fly(p, 900); },
+    focus: () => sheet.el.querySelector('#dictSearch')?.focus({ preventScroll: true }),
+    leave() { turn = 0; kind = -1; },
+    dispose() { pageGeo.dispose(); purple.dispose(); sheet.dispose(); room.removeFromParent(); }
+  };
+}
