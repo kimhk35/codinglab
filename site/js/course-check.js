@@ -18,6 +18,8 @@ export function checkCourse(course) {
     else if (l.cases.some(c => !Array.isArray(c.stdin) || typeof c.expected !== 'string')) e('검사 사례 형식 오류');
     if (l.kind === 'blank' && !String(l.starter).includes('___')) e('빈칸 실습인데 starter에 ___ 없음');
     if (!(l.time > 0)) e('time이 없음');
+    if (course.plus && l.challenge && !course.selfCheck && l.cases?.length < 5) e('도전 문제는 검사 사례 5개 이상');
+    if (l.challenge !== undefined && (!course.plus || l.challenge !== true)) e('challenge 는 도전 실습 과정에서 true 로만');
     if (course.math) { // 수학과 함께 코딩(C-3): 학년·수학 단원·필요한 코딩·수학 칸·수학으로 확인
       if (!GRADES.includes(l.grade)) e('grade는 중1·중2·중3·고등 중 하나');
       for (const k of ['topic', 'needs', 'math', 'check']) if (typeof l[k] !== 'string' || !l[k].trim()) e(`${k}가 비었음`);

@@ -26,6 +26,7 @@ import { loadQuizzes } from './quizzes/index.js';
 import { renderQuiz, quizStars } from './quiz.js';
 import { wrapCode } from './quiz-check.js';
 import { loadMath, MATH_LANGS } from './courses/math-index.js';
+import { loadPlus, PLUS_LANGS } from './courses/plus-index.js';
 import { loadDict, DICT_LANGS } from './dict/index.js';
 import { findErrorEntry } from './dict-check.js';
 import { renderDict, underlineTerms } from './dictionary.js';
@@ -45,8 +46,8 @@ const courses = Object.values(tracks).map(t => t.course).filter(Boolean);
 let storage = null; try { storage = window.localStorage; } catch { /* 막힌 저장소 */ }
 const progress = createProgress(storage);
 let lang = tracks[progress.getLang()]?.course ? progress.getLang() : 'py', course = tracks[lang].course, idx = 0, touring = false;
-let part = 'basic'; // 수학과 함께 코딩(C-3): 'basic' | 'math'
-const mathStore = {};
+let part = 'basic'; // 수학과 함께 코딩(C-3)·도전 실습(C-4): 'basic' | 'math' | 'plus'
+const mathStore = {}, plusStore = {};
 let freeLang = null, freeId = null, freeUi = null; // 자유 실습장에 있을 때 그 언어·열린 파일
 const lesson = () => touring ? TUTORIAL : freeLang ? FREE_LESSON : course.lessons[idx];
 // 실행하지 않는 과정(MATLAB): 실행 단추 대신 "모범 답안과 비교"로 스스로 확인한다
@@ -250,6 +251,7 @@ async function onRun() {
     markReady();
   }
   const fb = $('feedback');
+  if (g.status !== 'blank' && g.status !== 'stopped') attempt.tries++;
   if (touring) tour.ran();
   if (!touring && (g.status === 'error' || g.status === 'wrong')) countMiss(l);
   if (touring && g.status === 'pass') { $('runState').textContent = '실행 완료'; fb.textContent = '✓ 연습 완료! 결과가 30이에요.'; return; }
@@ -314,7 +316,7 @@ function onCompare() {
   const l = lesson();
   if (!checkBlanks(editor.value)) { $('feedback').textContent = '빈칸(___)을 먼저 채워 주세요.'; return; }
   const r = compareCode(editor.value, l.solution);
-  compared = true; showExpected(l);
+  attempt.tries++; compared = true; showExpected(l);
   if (!r.same) countMiss(l);
   const box = $('diff'); box.replaceChildren();
   const verdict = node('p', 'cmp-verdict' + (r.same ? ' same' : ''), r.same ? '모범 답안과 같아요!' : `모범 답안과 다른 줄이 ${r.diffCount}개 있어요. 노란 줄을 견주어 보세요. 이름만 다르고 뜻이 같다면 완료해도 돼요.`);
@@ -360,11 +362,11 @@ function select(i, opts = {}) {
   idx = Math.max(0, Math.min(course.lessons.length - 1, i));
   const l = lesson();
   reviewing = Boolean(opts.review);
-  attempt = { miss: 0, hint: false, saw: false };
-  if (part === 'math') progress.setMathLast(lang, l.id); else progress.setLast(lang, l.id);
+  attempt = { miss: 0, hint: false, saw: false, tries: 0 };
+  if (part === 'math') progress.setMathLast(lang, l.id); else if (part === 'plus') progress.setPlusLast(lang, l.id); else progress.setLast(lang, l.id);
   renderGuide({
     course, lesson: l, index: idx, done: progress.isDone(lang, l.id),
-    onPrev: () => select(idx - 1), onNext: () => select(idx + 1), onHint: () => { attempt.hint = true; },
+    onPrev: () => select(idx - 1), onNext: () => select(idx + 1), onHint: () => { attempt.hint = true; }, tries: () => attempt.tries,
     onShowSolution: () => {
       if (document.getElementById('solutionBox')) return;
       attempt.saw = true;
@@ -398,38 +400,47 @@ function paintRoute() {
   hero?.refresh();
   if (touring) { const r = $('route'); r.replaceChildren(node('p', 'route-tut', '사용법 연습 · 1분')); return; }
   if (freeLang) { const r = $('route'); r.replaceChildren(node('p', 'route-tut', '자유 실습장 · 채점 없이 마음대로')); return; }
-  renderRoute(course, progress, lesson().id, openMap, partStop());
+  renderRoute(course, progress, lesson().id, openMap, partStops());
 }
 // ---------- 수학과 함께 코딩(C-3): 기본 과정 ↔ 수학 과정 ----------
-const hasMath = l => MATH_LANGS.includes(l);
-const mathCount = () => { const m = mathStore[lang]; return m ? `${m.lessons.filter(x => progress.isDone(lang, x.id)).length} / ${m.lessons.length}` : ''; };
-function partStop() {
-  if (!hasMath(lang)) return null;
-  if (!(lang in mathStore)) { const l = lang; mathStore[l] = null; loadMath(l).then(m => { mathStore[l] ??= m; if (l === lang && part === 'basic') paintRoute(); }); }
-  if (part === 'math') return { mark: '↩', label: '기본 과정', title: '기본 과정으로 돌아가기', count: '', onClick: () => setPart('basic') };
-  return { mark: '∑', label: '수학 코딩', title: '수학과 함께 코딩 과정 열기', count: mathCount(), isNew: true, onClick: () => setPart('math') };
+const hasMath = l => MATH_LANGS.includes(l), hasPlus = l => PLUS_LANGS.includes(l);
+// 덧붙는 과정: 수학과 함께 코딩(C-3) · 도전 실습(C-4)
+const PARTS = {
+  math: { store: mathStore, load: loadMath, has: hasMath, mark: '∑', label: '수학 코딩', title: '수학과 함께 코딩 과정 열기', tab: '∑ 수학과 함께', n: 40, last: l => progress.getMathLast(l) },
+  plus: { store: plusStore, load: loadPlus, has: hasPlus, mark: '🚀', label: '도전 실습', title: '도전 실습 과정 열기', tab: '🚀 도전', n: 50, last: l => progress.getPlusLast(l) }
+};
+const partCount = p => { const m = PARTS[p].store[lang]; return m ? `${m.lessons.filter(x => progress.isDone(lang, x.id)).length} / ${m.lessons.length}` : ''; };
+function partStops() {
+  if (part !== 'basic') return [{ mark: '↩', label: '기본 과정', title: '기본 과정으로 돌아가기', count: '', onClick: () => setPart('basic') }];
+  const out = [];
+  for (const [p, d] of Object.entries(PARTS)) {
+    if (!d.has(lang)) continue;
+    if (!(lang in d.store)) { const l = lang; d.store[l] = null; d.load(l).then(m => { d.store[l] ??= m; if (l === lang && part === 'basic') paintRoute(); }); }
+    out.push({ id: p, mark: d.mark, label: d.label, title: d.title, count: partCount(p), isNew: true, onClick: () => setPart(p) });
+  }
+  return out;
 }
 // 과정만 바꾼다(실습은 고르지 않음). 못 바꾸면 false
 async function usePart(p) {
   if (p === part) return true;
-  const m = p === 'math' ? (mathStore[lang] ??= await loadMath(lang)) : null;
-  if (p === 'math' && !m) return false;
+  const d = PARTS[p], m = d ? (d.store[lang] ??= await d.load(lang)) : null;
+  if (d && !m) return false;
   part = p; course = m || tracks[lang].course; progress.setPart(lang, p);
   return true;
 }
 async function setPart(p, id = null) {
   if (running) { $('feedback').textContent = '실행이 끝난 뒤 이동할 수 있어요. 멈추려면 ■ 중지를 누르세요.'; return; }
   if (!(await usePart(p))) return;
-  const want = id || (p === 'math' ? progress.getMathLast(lang) : progress.getLast(lang)), i = course.lessons.findIndex(l => l.id === want);
+  const want = id || (PARTS[p] ? PARTS[p].last(lang) : progress.getLast(lang)), i = course.lessons.findIndex(l => l.id === want);
   select(i >= 0 ? i : 0);
   if ($('mapPanel').open || hero.room === 'map') openMap();
 }
 // 기본·수학 과정의 실습을 모두 담은 목록(복습 이름 찾기용)
-const allLessons = l => [...tracks[l].course.lessons, ...(mathStore[l]?.lessons || [])];
+const allLessons = l => [...tracks[l].course.lessons, ...(mathStore[l]?.lessons || []), ...(plusStore[l]?.lessons || [])];
 function paintMapTabs() {
-  const box = $('mapTabs'); box.hidden = !hasMath(lang); if (box.hidden) return;
+  const box = $('mapTabs'); box.hidden = !hasMath(lang) && !hasPlus(lang); if (box.hidden) return;
   const mk = (p, label, n, isNew) => { const b = node('button', 'map-tab' + (p === part ? ' on' : ''), label); b.type = 'button'; b.dataset.part = p; b.setAttribute('aria-pressed', String(p === part)); b.append(node('small', '', ' ' + n)); if (isNew) b.append(' ', node('b', 'new', 'NEW')); b.onclick = () => { if (p !== part) setPart(p); }; return b; };
-  box.replaceChildren(mk('basic', '기본 과정', tracks[lang].course.lessons.length), mk('math', '∑ 수학과 함께', mathStore[lang]?.lessons.length || 40, true));
+  box.replaceChildren(mk('basic', '기본 과정', tracks[lang].course.lessons.length), ...Object.entries(PARTS).filter(([, d]) => d.has(lang)).map(([p, d]) => mk(p, d.tab, d.store[lang]?.lessons.length || d.n, true)));
 }
 $('reset').onclick = () => {
   const l = lesson();
@@ -571,7 +582,8 @@ async function openReviewItem(it) {
   if (running) { $('feedback').textContent = '실행이 끝난 뒤 이동할 수 있어요. 멈추려면 ■ 중지를 누르세요.'; return; }
   if (!hero.closeRoom() && $('reviewPanel').open) $('reviewPanel').close();
   if (it.lang !== lang) { $('langSel').value = it.lang; setLang(it.lang, false); }
-  if (!(await usePart(tracks[lang].course.lessons.some(x => x.id === it.id) ? 'basic' : 'math'))) return;
+  const inPart = Object.keys(PARTS).find(p => PARTS[p].store[lang]?.lessons.some(x => x.id === it.id));
+  if (!(await usePart(tracks[lang].course.lessons.some(x => x.id === it.id) ? 'basic' : inPart || 'math'))) return;
   const i = course.lessons.findIndex(x => x.id === it.id); if (i < 0) return;
   select(i, { review: true }); goWork(); editor.focus({ preventScroll: true });
 }
@@ -731,7 +743,7 @@ function setLang(next, keepPart = true) {
   const last = course.lessons.findIndex(l => l.id === progress.getLast(lang));
   select(last >= 0 ? last : 0);
   if (hero?.room === 'map') openMap();
-  if (keepPart && progress.getPart(next) === 'math' && hasMath(next)) setPart('math');
+  const np = progress.getPart(next); if (keepPart && PARTS[np]?.has(next)) setPart(np);
 }
 $('langSel').onchange = () => {
   const next = $('langSel').value;
@@ -761,8 +773,8 @@ registerOffline();
 paintTracks();
 const last = course.lessons.findIndex(l => l.id === progress.getLast(lang));
 select(last >= 0 ? last : 0);
-if (progress.getPart(lang) === 'math' && hasMath(lang)) setPart('math');
-else if (hasMath(lang)) loadMath(lang).then(m => { mathStore[lang] ??= m; if (part === 'basic') paintRoute(); }); // 수학 칸의 진도 수
+if (PARTS[progress.getPart(lang)]?.has(lang)) setPart(progress.getPart(lang));
+for (const d of Object.values(PARTS)) if (d.has(lang) && !(lang in d.store)) { const l = lang; d.store[l] = null; d.load(l).then(m => { d.store[l] ??= m; if (l === lang && part === 'basic') paintRoute(); }); } // 덧붙는 과정 칸의 진도 수
 // ---------- 사용법 연습 ----------
 function renderTutorialGuide() {
   const g = $('guide'), l = TUTORIAL; g.dataset.lesson = l.id; g.replaceChildren();

@@ -21,25 +21,34 @@ const SELF_GUIDE = { read: '읽고 예상 결과와 맞춰 봐요', follow: '예
 // 안내 칸을 그린다. ctx: { course, lesson, index, done, onPrev, onNext, onShowSolution }
 export function renderGuide(ctx) {
   const { course, lesson: l, index, done } = ctx, g = $('guide');
+  g.classList.toggle('is-challenge', Boolean(l.challenge));
   g.dataset.lesson = l.id; g.replaceChildren();
   const unit = course.units.find(u => u.id === l.unit);
   const meta = node('div', 'meta');
   const kind = node('span', 'kind kind-' + l.kind, KIND[l.kind].label); kind.id = 'lessonKind';
-  meta.append(kind, node('span', '', unit.title), node('span', '', '약 ' + l.time + '분'));
+  meta.append(kind);
+  if (l.challenge) { const b = node('span', 'ch-badge', '🔥 도전 문제'); b.id = 'chBadge'; meta.append(b); }
+  meta.append( node('span', '', unit.title), node('span', '', '약 ' + l.time + '분'));
   const mission = node('div', 'mission');
   const guide = (course.selfCheck && SELF_GUIDE[l.kind]) || KIND[l.kind].guide;
   mission.append(node('span', 'mission-label', '✧  ' + guide), node('p', 'task', l.task));
   const hints = node('div', 'hints');
   const list = node('ol'); list.id = 'hintList';
   const next = node('button', 'hint-next', '힌트 보기 (1/3)'); next.id = 'hintNext';
+  // 🔥 도전 문제(C-4): 힌트는 두 번 해 본 뒤, 정답 보기는 세 번 해 본 뒤 열린다(ctx.tries() = 실행·비교 횟수)
+  const gate = (need, what) => { if (!l.challenge) return true; const t = ctx.tries?.() || 0; if (t >= need) return true; lockMsg.textContent = `🔒 ${what}는 ${need}번 해 본 뒤 열려요 (지금 ${t}번). 먼저 스스로 부딪혀 봐요!`; lockMsg.hidden = false; return false; };
+  const lockMsg = node('p', 'ch-lock'); lockMsg.id = 'chLock'; lockMsg.hidden = true;
+  if (l.challenge) next.textContent = '🔒 힌트 보기 (1/3)';
   next.onclick = () => {
     const n = list.children.length;
     if (n >= 3) return;
+    if (n === 0 && !gate(2, '힌트')) return;
+    lockMsg.hidden = true;
     list.append(node('li', '', l.hints[n])); ctx.onHint?.();
     if (n + 1 < 3) next.textContent = `힌트 더 보기 (${n + 2}/3)`;
-    else { next.remove(); const s = node('button', 'show-solution', '정답 보기'); s.id = 'showSolution'; s.onclick = () => ctx.onShowSolution(); hints.append(s); }
+    else { next.remove(); const s = node('button', 'show-solution', l.challenge ? '🔒 정답 보기' : '정답 보기'); s.id = 'showSolution'; s.onclick = () => { if (gate(3, '정답 보기')) ctx.onShowSolution(); }; hints.append(s); }
   };
-  hints.append(list, next);
+  hints.append(list, next, lockMsg);
   const note = node('details', 'syntax'); note.append(node('summary', '', '이 실습의 문법'), node('p', '', l.note));
   const nav = node('div', 'step-nav');
   const prev = node('button', '', '이전 실습'); prev.disabled = index === 0; prev.onclick = ctx.onPrev;
@@ -149,11 +158,13 @@ export function renderMap(course, progress, currentId, onPick, cards = null, onC
     for (const l of ls) {
       const i = course.lessons.indexOf(l);
       const b = node('button', 'map-row'); b.dataset.lesson = l.id;
-      const g = node('span'); g.append(node('small', '', KIND[l.kind].label), node('strong', '', l.title));
+      const g = node('span'); g.append(node('small', '', l.challenge ? '🔥 도전 문제' : KIND[l.kind].label), node('strong', '', l.title));
+      if (l.challenge) b.classList.add('ch-row');
       const done = progress.isDone(course.lang, l.id);
       const st = done ? progress.starsOf?.(course.lang, l.id) || 0 : 0;
       const badge = node('span', 'badge' + (st ? ' stars' : ''), done ? (st ? starText(st) : '✓ 완료') : l.id === currentId ? '현재 실습' : l.time + '분');
       if (st) badge.setAttribute('aria-label', `완료, 별 ${st}개`);
+      if (done && l.challenge) badge.prepend('🔥 도전 성공 ');
       b.append(g, badge);
       b.onclick = () => onPick(i);
       sec.append(b);
@@ -188,12 +199,13 @@ export function renderCheck(courses, progress) {
 }
 
 // 길 모양 학습 지도. onUnit(unitId)
-// extra: 길 끝에 붙는 과정 바꾸기 칸 { mark, label, count, title, isNew, onClick } (수학과 함께 코딩 C-3)
+// extra: 길 끝에 붙는 과정 바꾸기 칸 목록 [{ id?, mark, label, count, title, isNew, onClick }] (수학과 함께 코딩 C-3 · 도전 실습 C-4)
 export function renderRoute(course, progress, currentId, onUnit, extra = null) {
   const root = $('route'); root.replaceChildren();
   const cur = course.lessons.find(l => l.id === currentId);
   const track = node('div', 'route-track' + (course.units.length > 8 ? ' many' : ''));
-  track.style.setProperty('--n', course.units.length + (extra ? 1 : 0));
+  const extras = extra ? [].concat(extra) : [];
+  track.style.setProperty('--n', course.units.length + extras.length);
   course.units.forEach((u, ui) => {
     const ls = course.lessons.filter(l => l.unit === u.id);
     const done = ls.filter(l => progress.isDone(course.lang, l.id)).length;
@@ -212,8 +224,8 @@ export function renderRoute(course, progress, currentId, onUnit, extra = null) {
     stop.append(btn, h, dots, node('p', '', `${done} / ${ls.length}`));
     track.append(stop);
   });
-  if (extra) {
-    const stop = node('div', 'stop part-stop'); stop.id = 'partStop';
+  for (const extra of extras) {
+    const stop = node('div', 'stop part-stop' + (extra.id ? ' part-' + extra.id : '')); stop.id = extra.id === 'plus' ? 'plusStop' : 'partStop';
     const btn = node('button', 'node', extra.mark); btn.setAttribute('aria-label', extra.title); btn.title = extra.title; btn.onclick = extra.onClick;
     const h = node('h4', '', extra.label); if (extra.isNew) stop.append(node('b', 'new part-new', 'NEW'));
     stop.append(btn, h, node('p', '', extra.count || '')); track.append(stop);

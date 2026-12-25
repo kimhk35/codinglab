@@ -1825,6 +1825,51 @@ check('수학과 함께: ∑ 칸으로 열고 이름표·수학 칸·정답 뒤 
   await page.context().close();
 });
 
+// ---------- 도전 실습(C-4) ----------
+for (const [f, rt, fn, name] of [['py', 'python', 'createPythonRunner', 'Python'], ['r', 'r', 'createRRunner', 'R'], ['c', 'c', 'createCRunner', 'C']]) {
+  check('도전 실습(' + name + '): 모든 실습의 정답이 모든 검사 사례를 통과', async () => {
+    const page = await open();
+    const ok = await page.evaluate(async f => (await import('./js/courses/plus-index.js')).PLUS_LANGS.includes(f), f);
+    if (!ok) { await page.context().close(); return; }
+    const bad = await courseSolutions(page, './js/courses/' + f + '-plus.js', './js/runtime/' + rt + '.js', fn);
+    assert(bad.length === 0, bad.join(' / '));
+    await page.context().close();
+  });
+}
+check('도전 실습: 🚀 칸으로 열고, 도전 문제는 힌트·정답 잠금(두 번·세 번), 풀면 지도에 「도전 성공」, 기본 과정으로', async () => {
+  const page = await open(); await ready(page);
+  await page.waitForSelector('#plusStop button'); await page.click('#plusStop button');
+  await page.waitForFunction(() => /^pyp-/.test(document.getElementById('guide').dataset.lesson));
+  assert((await page.textContent('#partStop')).includes('기본 과정'), '도전 과정에서 길 끝 칸: ' + await page.textContent('#partStop'));
+  assert(!(await page.isVisible('#plusStop')), '도전 과정인데 🚀 칸이 또 보임');
+  const course = await page.evaluate(async () => (await import('./js/courses/py-plus.js')).default);
+  const i = course.lessons.findIndex(l => l.challenge), l = course.lessons[i];
+  await page.click('#mapBtn'); await page.waitForSelector('#mapPanel[open] #mapTabs .map-tab.on');
+  assert((await page.textContent('#mapTabs .map-tab.on')).includes('도전'), '지도 탭: ' + await page.textContent('#mapTabs .map-tab.on'));
+  assert(await page.locator('#unitMap .map-row.ch-row').count() === 10, '지도의 도전 문제 수');
+  await page.click('#unitMap [data-lesson="' + l.id + '"]');
+  await page.waitForFunction(id => document.getElementById('guide').dataset.lesson === id, l.id);
+  assert(await page.isVisible('#chBadge'), '도전 문제 표시 없음');
+  await page.click('#hintNext');
+  assert(await page.isVisible('#chLock') && !(await page.locator('#hintList li').count()), '실행 전인데 힌트가 열림');
+  const wrong = l.kind === 'blank' ? l.starter.replaceAll('___', '0') : 'print("?")';
+  for (let k = 0; k < 2; k++) { await page.fill('#editor', wrong); await page.click('#runBtn'); await page.waitForFunction(() => !document.getElementById('runBtn').disabled, null, { timeout: 60000 }); }
+  await page.click('#hintNext'); await page.click('#hintNext'); await page.click('#hintNext');
+  assert(await page.locator('#hintList li').count() === 3, '두 번 실행 뒤 힌트 3개가 안 열림');
+  await page.click('#showSolution');
+  assert(await page.isVisible('#chLock') && !(await page.isVisible('#solutionBox')), '두 번만에 정답이 열림');
+  await page.fill('#editor', l.solution); await page.fill('#stdin', l.cases[0].stdin.join('\n'));
+  await page.click('#runBtn'); await page.waitForSelector('#passNext', { timeout: 60000 });
+  await page.click('#mapBtn'); await page.waitForSelector('#mapPanel[open]');
+  assert((await page.textContent('#unitMap [data-lesson="' + l.id + '"]')).includes('도전 성공'), '지도에 도전 성공 표시 없음');
+  await page.click('#mapPanel [data-close]');
+  await page.click('#partStop button');
+  await page.waitForFunction(() => /^py-/.test(document.getElementById('guide').dataset.lesson));
+  assert((await page.textContent('#plusStop')).includes('1 / 50'), '🚀 칸 진도: ' + await page.textContent('#plusStop'));
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
 // ---------- 오류·용어 사전(C-5) ----------
 check('사전: 모든 칸을 진짜 실행기로 — 틀린 코드는 그 오류, 고친 코드·예시는 적힌 결과', async () => {
   const page = await open();

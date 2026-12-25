@@ -82,4 +82,8 @@
 - 예제 갤러리(C-6): 작품 `js/gallery/<언어>.js`(works, 분야 art·life·game·sci × 10, 필드 id g-…·cat·t·lv·d·code·stdin·out·tr 3개·unit), 언어 목록 gallery/index.js GALLERY_LANGS.
   규칙 `js/gallery-check.js`(형식 galleryProblems · 진짜 실행 checkGallery), 확인 `node tools/check-gallery.mjs <언어>`. 화면 `js/gallery.js`(창 #galleryPanel), 연결 app.js galleryFor·openGallery
   (첫 화면 #galleryHome — 갤러리 없는 언어면 숨김 · 자유 실습장 #freeGallery). 가져가기 = progress.freeNew 로 새 파일 + stdin 채움, MATLAB 은 「코드 복사」. 3D 방 rooms.js createGalleryRoom(방 이름 gallery, 전시판 4줄×10 액자). 사진 `tools/shot-gallery.mjs 폴더 [언어]`.
+- 도전 실습(C-4): 과정 `js/courses/<언어>-plus.js`(plus:true, 단원 c1~c5 × 10, id pyp-·rp-·cp-·mp-, 단원마다 마지막 2개 challenge:true = 검사 사례 5개 이상), 언어 목록 `courses/plus-index.js` PLUS_LANGS.
+  app.js PARTS(math·plus)·part 세 값('basic'|'math'|'plus'), 진도 progress `plast`. 길 막대 끝 칸은 여러 개(renderRoute extra 목록, 🚀 칸 #plusStop, 돌아가기는 #partStop).
+  도전 문제 잠금 = lesson.js gate(힌트 2번·정답 보기 3번, attempt.tries = 실행·비교 횟수, #chLock), 지도 .ch-row·「🔥 도전 성공」. 도전 표시(.ch-badge)는 활동 이름 뒤에(맨 앞이면 활동 이름 모양이 깨짐).
+  길 막대가 14칸이라 .many 최소 폭 80px(넓히면 1366에서 잘림). 확인 `node tools/check-course.mjs py-plus`, 사진 `tools/shot-plus.mjs 폴더 [언어]`.
 - 글꼴 함정: 맑은 고딕은 역슬래시를 ₩ 로 그린다 → style.css 맨 위 @font-face 'BackslashFix'(U+005C 한 글자만 Segoe UI)를 본문 글꼴 맨 앞에 둠. 지우지 말 것.
