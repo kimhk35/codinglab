@@ -27,6 +27,9 @@ import { loadQuizzes } from './quizzes/index.js';
 import { loadPuzzles } from './puzzles/index.js';
 import { renderPuzzle } from './puzzle.js';
 import { puzzleRunnable } from './puzzle-check.js';
+import { loadBugs } from './bugs/index.js';
+import { renderBug } from './bug.js';
+import { bugRunnable } from './bug-check.js';
 import { renderQuiz, quizStars } from './quiz.js';
 import { wrapCode } from './quiz-check.js';
 import { loadMath, MATH_LANGS } from './courses/math-index.js';
@@ -452,7 +455,7 @@ function select(i, opts = {}) {
   paintMode(); if (selfMode()) paintSelf(l);
   paintRoute();
   markReady();
-  cardsFor(l).then(() => quizFor(l)).then(() => puzzleFor(l));
+  cardsFor(l).then(() => quizFor(l)).then(() => puzzleFor(l)).then(() => bugFor(l));
   paintDictBtn(); dictFor(lang).then(() => dictUnderline(l));
   paintGalleryBtn();
 }
@@ -604,6 +607,37 @@ async function openPuzzle(unitId, opts = {}) {
   });
   if (!$('puzzlePanel').open) $('puzzlePanel').showModal();
   pz.focus();
+}
+// ---------- 버그 잡기(R-2) ----------
+var bugStore;
+async function bugFor(l) {
+  const myLang = lang, store = (bugStore ??= {}), bs = store[myLang] ??= await loadBugs(myLang);
+  const list = bs?.[l.unit]; if (!list?.length || freeLang || lesson() !== l || lang !== myLang || course !== tracks[myLang].course) return;
+  const meta = $('guide').querySelector('.meta'); if (!meta || meta.querySelector('.bg-open')) return;
+  const b = node('button', 'bg-open'); b.type = 'button'; b.id = 'bugBtn'; b.title = `버그 잡기 ${list.length}개`; b.setAttribute('aria-label', b.title);
+  paintBugBtn(b, myLang, l.unit, list.length); b.onclick = () => openBug(l.unit);
+  let box = meta.querySelector('.meta-btns'); if (!box) { box = node('span', 'meta-btns'); meta.append(box); }
+  box.append(b);
+}
+function paintBugBtn(b, bl, unit, n) { if (!b) return; const k = progress.bugOf(bl, unit).length; b.replaceChildren('🐞 버그' + (k ? ` ${k}/${n}` : '')); b.classList.toggle('all', k >= n); }
+async function openBug(unitId, opts = {}) {
+  const bl = opts.lang || lang, all = (bugStore ??= {})[bl] ??= await loadBugs(bl), list = all?.[unitId];
+  if (!list?.length) return;
+  const c = tracks[bl].course, ui = c.units.findIndex(u => u.id === unitId), u = c.units[ui];
+  $('bugTitle').textContent = (unitId === 'p' ? u.title : `${ui + 1}단원 ${u.title}`) + ' · 버그 잡기';
+  const view = renderBug($('bugBody'), {
+    items: list.map((b, id) => ({ b, id })), solved: progress.bugOf(bl, unitId), lang: bl,
+    outLabel: c.selfCheck ? 'MATLAB에서 돌리면' : '실행 결과',
+    run: bugRunnable(bl) ? (code, stdin) => runnerFor(bl).run(wrapCode(bl, code), stdin) : null,
+    onSolved: id => {
+      if (progress.bugDone(bl, unitId, id)) bump('bug');
+      paintBugBtn($('bugBtn'), bl, unitId, list.length);
+      if (progress.bugOf(bl, unitId).length === list.length) { confetti(); if (soundOn()) ding(); }
+    },
+    leaveLabel: lesson().unit === unitId && bl === lang ? '실습으로 돌아가기 ▶' : '닫기', onLeave: () => { $('bugPanel').close(); editor.focus({ preventScroll: true }); }
+  });
+  if (!$('bugPanel').open) $('bugPanel').showModal();
+  view.focus();
 }
 const quizTrace = l => (['py', 'r', 'c'].includes(l) ? async (code, stdin) => {
   const t = await runnerFor(l).trace(wrapCode(l, code), stdin);

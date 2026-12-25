@@ -2065,6 +2065,29 @@ check('퍼즐: 「🧩 퍼즐」로 열고, 틀리면 빨간 줄, 바른 순서�
   await page.context().close();
 });
 
+// ---------- 버그 잡기(R-2) ----------
+check('버그: 「🐞 버그」로 열고, 틀린 줄을 고르면 괜찮다고, 맞는 줄을 고르면 고치기로, 답을 바로 찍으면 막고, 고치면 정답·진도 저장', async () => {
+  const page = await open(); await ready(page);
+  await page.waitForSelector('#bugBtn', { timeout: 15000 });
+  await page.click('#bugBtn'); await page.waitForSelector('#bugPanel[open] .bg-line');
+  const b = await page.evaluate(async () => (await import('./js/bugs/py.js')).default.u1[0]);
+  const other = b.bad[0] === 1 ? 2 : 1;
+  await page.locator('#bugBody .bg-line').nth(other - 1).click();
+  assert((await page.textContent('#bugBody .bg-bad')).includes('괜찮아요'), '틀린 줄 고르기 안내');
+  await page.locator('#bugBody .bg-line').nth(b.bad[0] - 1).click(); await page.waitForSelector('#bugBody .bg-edit');
+  await page.fill('#bugBody .bg-edit', 'x = 1\ny = 2\nz = 3\nprint(' + JSON.stringify(b.out) + ')\nw = 4');
+  await page.click('#bugBody .bg-go'); await page.waitForSelector('#bugBody .bg-bad', { timeout: 30000 });
+  assert((await page.textContent('#bugBody .bg-bad')).includes('너무 많이'), '통째로 다시 쓰기를 안 막음: ' + await page.textContent('#bugBody .bg-bad'));
+  await page.fill('#bugBody .bg-edit', b.fix); await page.click('#bugBody .bg-go'); await page.waitForSelector('#bugBody .bg-ok', { timeout: 30000 });
+  assert(await page.isVisible('#bugBody .bg-plus'), '고친 줄 보기 없음');
+  const st = await page.evaluate(() => JSON.parse(localStorage.getItem('coding-lab-v2')).bugs?.py?.u1);
+  assert(JSON.stringify(st) === '[0]', '진도 저장: ' + JSON.stringify(st));
+  await page.click('#bugPanel [data-close]');
+  assert((await page.textContent('#bugBtn')).includes('1/3'), '단추 글: ' + await page.textContent('#bugBtn'));
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
 // ---------- 도전 실습(C-4) ----------
 for (const [f, rt, fn, name] of [['py', 'python', 'createPythonRunner', 'Python'], ['r', 'r', 'createRRunner', 'R'], ['c', 'c', 'createCRunner', 'C']]) {
   check('도전 실습(' + name + '): 모든 실습의 정답이 모든 검사 사례를 통과', async () => {

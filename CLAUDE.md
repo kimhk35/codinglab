@@ -117,6 +117,8 @@
   화면 `js/puzzle.js`(창 #puzzlePanel, 누르기·▲▼·◀▶(tab 퍼즐, Python)·끌기), 연결 app.js puzzleFor·openPuzzle(안내 칸 .meta-btns 의 #puzzleBtn). 진도 progress `puzzle`[언어][단원]=[번호].
   순서가 달라도 같은 결과면 정답(진짜 실행, MATLAB 은 정확한 순서만). 같은 줄(} · end)은 여러 번 나와도 되고 서로 바꿔도 정답. 창 안 단추 규칙은 `#puzzleBody#puzzleBody button.…`.
   확인 `node tools/check-puzzle.mjs <언어> [--port]`, 사진 `tools/shot-puzzle.mjs 폴더 [언어] [단원]`.
+- 버그 잡기(R-2): 자료 `js/bugs/<언어>.js`(단원마다 3개, kind error·logic, code·fix 는 bad 줄만 다름 — 모양은 bugs/index.js), 규칙 `js/bug-check.js`(changedLines·judgeBug — 결과가 맞고 바꾼 줄이 bad+2 이하여야 정답),
+  화면 `js/bug.js`(창 #bugPanel, 1단계 줄 고르기 → 2단계 직접 고쳐 실행 · MATLAB 은 줄 고르기만), 연결 app.js bugFor·openBug(#bugBtn), 진도 progress `bugs`. 확인 `node tools/check-bug.mjs <언어>`, 사진 `tools/shot-bug.mjs 폴더 [언어]`.
 - 스타일 함정: theme-css.mjs 는 style.css 의 「테마 색(자동…)」 표시부터 끝까지를 매번 새로 쓴다 → 새 규칙은 파일 끝에 덧붙이지 말고 「어두운 화면 손질(G-1)」 묶음 위에 넣는다(Q-3 ① 규칙이 한 번 지워졌음).
 - 시험 고치는 node 스크립트 함정: `s.replace(a, b)` 의 b 안 `$$`·`$&` 는 특수 문자로 바뀐다(`$$eval`→`$eval`) → `s.replace(a, () => b)` 로 쓴다.
 - 글꼴 함정: 맑은 고딕은 역슬래시를 ₩ 로 그린다 → style.css 맨 위 @font-face 'BackslashFix'(U+005C 한 글자만 Segoe UI)를 본문 글꼴 맨 앞에 둠. 지우지 말 것.

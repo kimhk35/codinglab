@@ -67,6 +67,9 @@ export function createProgress(storage) {
     quizOf: (lang, unit) => state.quiz?.[lang]?.[unit] || null,
     // 코드 조각 맞추기(R-1): puzzle[언어][단원] = [푼 번호]
     puzzleOf: (lang, unit) => state.puzzle?.[lang]?.[unit] || [],
+    // 버그 잡기(R-2): bugs[언어][단원] = [푼 번호]
+    bugOf: (lang, unit) => state.bugs?.[lang]?.[unit] || [],
+    bugDone(lang, unit, id) { const b = bucket('bugs', lang), l = (b[unit] ??= []); if (!l.includes(id)) { l.push(id); save(); return true; } return false; },
     puzzleDone(lang, unit, id) { const b = bucket('puzzle', lang), l = (b[unit] ??= []); if (!l.includes(id)) { l.push(id); save(); return true; } return false; },
     setQuiz(lang, unit, right, total, stars) { const b = bucket('quiz', lang), was = b[unit]; if (!was || stars > was.s || (stars === was.s && right > was.r)) { b[unit] = { s: stars, r: right, n: total }; save(); } return { best: b[unit], before: was || null }; },
     quizWrong(lang, unit, id, now = Date.now()) { const b = bucket('qreview', lang), r = (b[unit] ??= { ids: [], due: 0 }); if (!r.ids.includes(id)) r.ids.push(id); r.due = addDays(now, 1); save(); },
@@ -172,7 +175,7 @@ export function createProgress(storage) {
       try { s = JSON.parse(text); } catch { return { ok: false, message: '진도 파일을 읽을 수 없어요. 코딩랩에서 내보낸 파일인지 확인하세요.' }; }
       if (s?.app !== 'coding-lab') return { ok: false, message: '코딩랩 진도 파일이 아니에요.' };
       const isObj = v => v === undefined || (v !== null && typeof v === 'object' && !Array.isArray(v));
-      if (!isObj(s.done) || !isObj(s.drafts) || !isObj(s.last) || !isObj(s.review) || !isObj(s.rdrafts) || !isObj(s.free) || !isObj(s.stars) || !isObj(s.cards) || !isObj(s.quiz) || !isObj(s.qreview) || !isObj(s.part) || !isObj(s.mlast) || !isObj(s.plast) || !isObj(s.stats) || !isObj(s.badges) || !isObj(s.puzzle)) return { ok: false, message: '진도 파일 내용이 손상됐어요. 다시 내보낸 파일로 불러오세요.' };
+      if (!isObj(s.done) || !isObj(s.drafts) || !isObj(s.last) || !isObj(s.review) || !isObj(s.rdrafts) || !isObj(s.free) || !isObj(s.stars) || !isObj(s.cards) || !isObj(s.quiz) || !isObj(s.qreview) || !isObj(s.part) || !isObj(s.mlast) || !isObj(s.plast) || !isObj(s.stats) || !isObj(s.badges) || !isObj(s.puzzle) || !isObj(s.bugs)) return { ok: false, message: '진도 파일 내용이 손상됐어요. 다시 내보낸 파일로 불러오세요.' };
       state = { ...empty(), ...s }; save();
       return { ok: true, message: '진도를 불러왔어요.' };
     }

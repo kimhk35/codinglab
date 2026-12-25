@@ -12,7 +12,7 @@ const SHELL = [
   'js/concept-cards.js',
   'js/concepts/index.js',
   'js/math-text.js', 'js/editor-help.js', 'js/badges.js', 'js/badge-wall.js', 'js/view-settings.js', 'js/courses/math-index.js', 'js/courses/plus-index.js', 'js/courses/py-plus.js', 'js/courses/r-plus.js', 'js/courses/c-plus.js', 'js/courses/m-plus.js', 'js/courses/py-math.js', 'js/courses/r-math.js', 'js/courses/c-math.js', 'js/courses/m-math.js', 'js/dict/index.js', 'js/dict/py-err.js', 'js/dict/py-terms.js', 'js/dict/r-err.js', 'js/dict/r-terms.js', 'js/dict/c-err.js', 'js/dict/c-terms.js', 'js/dict/m-err.js', 'js/dict/m-terms.js', 'js/dict-check.js', 'js/dictionary.js', 'js/gallery/index.js', 'js/gallery/py.js', 'js/gallery/r.js', 'js/gallery/c.js', 'js/gallery/m.js', 'js/gallery-check.js', 'js/gallery.js',
-  'js/quiz.js', 'js/puzzle.js', 'js/puzzle-check.js', 'js/puzzles/index.js', 'js/puzzles/py.js', 'js/puzzles/r.js', 'js/puzzles/c.js', 'js/puzzles/m.js', 'js/quiz-check.js', 'js/quizzes/index.js', 'js/quizzes/py.js', 'js/quizzes/r.js', 'js/quizzes/c.js', 'js/quizzes/m.js',
+  'js/quiz.js', 'js/puzzle.js', 'js/bug.js', 'js/bug-check.js', 'js/bugs/index.js', 'js/bugs/py.js', 'js/bugs/r.js', 'js/bugs/c.js', 'js/bugs/m.js', 'js/puzzle-check.js', 'js/puzzles/index.js', 'js/puzzles/py.js', 'js/puzzles/r.js', 'js/puzzles/c.js', 'js/puzzles/m.js', 'js/quiz-check.js', 'js/quizzes/index.js', 'js/quizzes/py.js', 'js/quizzes/r.js', 'js/quizzes/c.js', 'js/quizzes/m.js',
   'js/concepts/py.js', 'js/concepts/r.js', 'js/concepts/c.js', 'js/concepts/m.js',
   'js/app.js',
   'js/compare.js',
