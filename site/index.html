@@ -67,12 +67,15 @@
 <h4>실행 결과</h4><pre id="frOut" class="fr-out"></pre>
 <p class="fr-tip">공은 지금 줄의 판 위에 있어요. 지나간 판은 눌리고, 많이 지나간 길일수록 진한 주황색이에요.</p></dialog>
 <dialog id="conceptPanel" aria-labelledby="conceptTitle"><div class="dialog-head"><h2 id="conceptTitle">개념 카드</h2><button class="close" data-close>닫기</button></div><div id="conceptBody" class="cc-body"></div></dialog>
+<dialog id="badgePanel" aria-labelledby="badgeTitle"><div class="dialog-head"><h2 id="badgeTitle">업적·배지</h2><button class="close" data-close>닫기</button></div><div id="badgeBody" class="bw-body"></div></dialog>
+<div id="badgeToast" class="badge-toast" role="status" hidden></div>
 <dialog id="galleryPanel" aria-labelledby="galleryTitle"><div class="dialog-head"><h2 id="galleryTitle">예제 갤러리</h2><button class="close" data-close>닫기</button></div><div id="galleryBody" class="gl-body"></div></dialog>
 <dialog id="dictPanel" aria-labelledby="dictTitle"><div class="dialog-head"><h2 id="dictTitle">오류·용어 사전</h2><button class="close" data-close>닫기</button></div><div id="dictBody" class="dc-body"></div></dialog>
 <dialog id="quizPanel" aria-labelledby="quizTitle"><div class="dialog-head"><h2 id="quizTitle">개념 퀴즈</h2><button class="close" data-close>닫기</button></div><div id="quizBody" class="qz-body"></div></dialog>
 <dialog id="reviewPanel" aria-labelledby="reviewTitle"><div class="dialog-head"><h2 id="reviewTitle">오늘의 복습</h2><button class="close" data-close>닫기</button></div><div id="reviewList"></div></dialog>
 <dialog id="checkScreen" aria-labelledby="checkTitle"><div class="dialog-head"><h2 id="checkTitle">완료 확인 화면</h2><button class="close" data-close>닫기</button></div>
 <label class="check-name">이름 <input id="checkName" autocomplete="off" placeholder="이름을 적어 주세요"></label>
+<button id="badgeBtn" type="button" class="badge-btn">🏅 업적·배지 <b id="badgeCount">0 / 36</b> <span class="new">NEW</span></button>
 <div id="checkBody"></div>
 <div class="check-files"><button id="exportBtn">진도 파일 내보내기</button><label class="import">진도 파일 불러오기<input id="importInput" type="file" accept=".json,application/json"></label><span id="importMsg" role="status"></span></div>
 <div class="offline-box" id="offlineBox"></div>

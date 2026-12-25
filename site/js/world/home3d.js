@@ -35,6 +35,13 @@ export function createHome3d(w, { demo, next, onUnit }) {
   cyl(.37, .37, .02, new MeshStandardMaterial({ color: '#5a3a22', roughness: .3 }), 0, .94, 0, mug);
   box(.14, .5, .14, cup, .56, .5, 0, .06, mug); // 손잡이
   box(.26, .12, .14, cup, .46, .72, 0, .05, mug); box(.26, .12, .14, cup, .46, .28, 0, .05, mug);
+  // ---------- 배지 선반(F-2): 동전 36개 자리, 받은 만큼 금색 ----------
+  const shelf = new Group(); shelf.position.set(10.5, 0, .1); shelf.rotation.y = -.45; props.add(shelf);
+  box(2.15, 1.55, .14, mat.dark, 0, .86, -.08, .05, shelf); box(2.3, .12, .55, mat.edge, 0, .06, .08, .03, shelf);
+  const coinGeo = new CylinderGeometry(.095, .095, .05, 20), coinOff = new MeshStandardMaterial({ color: '#5b6f8c', roughness: .6 }), coins = [];
+  for (let i = 0; i < 36; i++) { const c = new Mesh(coinGeo, coinOff); c.rotation.x = Math.PI / 2; c.position.set(((i % 9) - 4) * .225, 1.38 - Math.floor(i / 9) * .32, .02); shelf.add(c); coins.push(c); }
+  let badgeN = -1;
+  function setBadges(n) { if (n === badgeN) return; const was = badgeN; badgeN = n; coins.forEach((c, i) => { c.material = i < n ? gold : coinOff; }); if (was >= 0 && n > was) { const c = coins[n - 1]; if (c) w.tween(700, k => { c.rotation.z = k * Math.PI * 2; }); } w.wake(3); }
   w.onQuality(lite => { props.visible = !lite; bulb.material = w.night ? bulbOn : bulbOff; w.wake(3); });
 
   // ---------- 눌리는 「다음 줄」 자판 ----------
@@ -121,7 +128,7 @@ export function createHome3d(w, { demo, next, onUnit }) {
   function sit(ms = 0) { w.fly(seat(), ms); }
 
   return {
-    group: scene, showStep, setUnits, sit,
+    group: scene, showStep, setUnits, setBadges, sit,
     arrive() { w.fly(far(), 0); sit(1500); },
     front: () => sit(700),
     // 모니터 속으로 들어간 뒤 end

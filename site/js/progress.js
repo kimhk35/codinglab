@@ -123,7 +123,7 @@ export function createProgress(storage) {
       if (taken(b, n)) { if (!auto) return { ok: false, message: '같은 이름의 파일이 있어요. 다른 이름을 써 주세요.' }; let k = 2; const base = n.slice(0, FREE.nameLen - 4); while (taken(b, `${base} (${k})`)) k++; n = `${base} (${k})`; }
       if (String(code).length > FREE.chars) return { ok: false, message: tooLong };
       const id = 'f' + now.toString(36) + Math.random().toString(36).slice(2, 6);
-      b.files[id] = { name: n, code: String(code), t: now }; b.cur = id; save(); return { ok: true, id, name: n };
+      b.files[id] = { name: n, code: String(code), t: now }; b.cur = id; const st = (state.stats ??= {}); st.freeNew = (st.freeNew || 0) + 1; save(); return { ok: true, id, name: n };
     },
     freeRename(lang, id, name) {
       const b = freeBox(lang), f = b.files[id]; if (!f) return { ok: false, message: '파일을 찾을 수 없어요.' };
@@ -144,6 +144,22 @@ export function createProgress(storage) {
       if (String(code).length > FREE.chars) return { ok: false, message: tooLong };
       f.code = String(code); f.t = now; save(); return { ok: true };
     },
+    // ---------- 업적·배지(F-2): 셈(stats)과 받은 배지(badges) ----------
+    stats: () => ({ ...(state.stats || {}) }),
+    bump(k, n = 1) { const s = (state.stats ??= {}); s[k] = (s[k] || 0) + n; save(); },
+    // 공부한 날 적기. 7일 넘게 쉬었다 오면 comeback 을 센다. 오늘 끝낸 실습 수(today)와 가장 많았던 날(bestDay)도
+    noteDay(now = Date.now(), passed = false) {
+      const s = (state.stats ??= {}), k = dayKey(now), days = (s.days ??= []);
+      if (days.at(-1) !== k) {
+        const last = days.at(-1);
+        if (last) { const [y, m, d] = last.split('-').map(Number); if (dayStart(now) - new Date(y, m - 1, d).getTime() > 7 * 864e5) s.comeback = (s.comeback || 0) + 1; }
+        days.push(k); if (days.length > 400) days.splice(0, days.length - 400); s.todayKey = k; s.today = 0;
+      }
+      if (passed) { if (s.todayKey !== k) { s.todayKey = k; s.today = 0; } s.today = (s.today || 0) + 1; s.bestDay = Math.max(s.bestDay || 0, s.today); }
+      save();
+    },
+    badges: () => ({ ...(state.badges || {}) }),
+    giveBadge(id, now = Date.now()) { (state.badges ??= {})[id] ??= now; save(); },
     getRDraft: (lang, id) => state.rdrafts[lang]?.[id],
     setRDraft(lang, id, code) { bucket('rdrafts', lang)[id] = code; save(); },
     clearRDraft(lang, id) { delete bucket('rdrafts', lang)[id]; save(); },
@@ -153,7 +169,7 @@ export function createProgress(storage) {
       try { s = JSON.parse(text); } catch { return { ok: false, message: '진도 파일을 읽을 수 없어요. 코딩랩에서 내보낸 파일인지 확인하세요.' }; }
       if (s?.app !== 'coding-lab') return { ok: false, message: '코딩랩 진도 파일이 아니에요.' };
       const isObj = v => v === undefined || (v !== null && typeof v === 'object' && !Array.isArray(v));
-      if (!isObj(s.done) || !isObj(s.drafts) || !isObj(s.last) || !isObj(s.review) || !isObj(s.rdrafts) || !isObj(s.free) || !isObj(s.stars) || !isObj(s.cards) || !isObj(s.quiz) || !isObj(s.qreview) || !isObj(s.part) || !isObj(s.mlast) || !isObj(s.plast)) return { ok: false, message: '진도 파일 내용이 손상됐어요. 다시 내보낸 파일로 불러오세요.' };
+      if (!isObj(s.done) || !isObj(s.drafts) || !isObj(s.last) || !isObj(s.review) || !isObj(s.rdrafts) || !isObj(s.free) || !isObj(s.stars) || !isObj(s.cards) || !isObj(s.quiz) || !isObj(s.qreview) || !isObj(s.part) || !isObj(s.mlast) || !isObj(s.plast) || !isObj(s.stats) || !isObj(s.badges)) return { ok: false, message: '진도 파일 내용이 손상됐어요. 다시 내보낸 파일로 불러오세요.' };
       state = { ...empty(), ...s }; save();
       return { ok: true, message: '진도를 불러왔어요.' };
     }

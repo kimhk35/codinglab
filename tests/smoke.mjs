@@ -1872,6 +1872,31 @@ check('편집기 도움: 한 줄씩 보기 중에도 색칠이 글과 맞고, R�
   await page.context().close();
 });
 
+// ---------- 업적·배지(F-2) ----------
+check('배지: 첫 정답에 「새 배지!」 알림, 확인 화면 배지 수, 배지 벽(받은 것 색·숨은 것 ???), 새로고침 뒤 유지', async () => {
+  const page = await open(); await ready(page);
+  const l = await page.evaluate(async () => (await import('./js/courses/py.js')).default.lessons[0]);
+  await page.fill('#editor', l.solution); await page.fill('#stdin', l.cases[0].stdin.join('\n'));
+  await page.click('#runBtn'); await page.waitForSelector('#passNext', { timeout: 60000 });
+  await page.waitForSelector('#badgeToast:not([hidden])', { timeout: 5000 });
+  assert((await page.textContent('#badgeToast')).includes('새 배지'), '알림 글: ' + await page.textContent('#badgeToast'));
+  const have = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('coding-lab-v2')).badges || {}));
+  for (const id of ['first', 'run1', 'fast']) assert(have.includes(id), id + ' 배지 없음: ' + have);
+  await page.click('#checkBtn'); await page.waitForSelector('#checkScreen[open]');
+  assert.equal(await page.textContent('#badgeCount'), have.length + ' / 36');
+  await page.click('#badgeBtn'); await page.waitForSelector('#badgePanel[open] .bw-card');
+  assert(await page.locator('#badgeBody .bw-card').count() === 36, '배지 벽 칸 수');
+  assert(await page.locator('#badgeBody .bw-card.on').count() === have.length, '색칠된 배지 수');
+  assert((await page.textContent('#badgeBody [data-badge="back"]')).includes('???'), '숨은 배지가 보임');
+  assert((await page.textContent('#badgeBody [data-badge="first"]')).includes('첫걸음'), '첫걸음 칸');
+  await page.click('#badgePanel [data-close]');
+  await page.reload(); await ready(page);
+  await page.click('#checkBtn'); await page.waitForSelector('#checkScreen[open]');
+  assert.equal(await page.textContent('#badgeCount'), have.length + ' / 36', '새로고침 뒤 배지 수');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
 // ---------- 도전 실습(C-4) ----------
 for (const [f, rt, fn, name] of [['py', 'python', 'createPythonRunner', 'Python'], ['r', 'r', 'createRRunner', 'R'], ['c', 'c', 'createCRunner', 'C']]) {
   check('도전 실습(' + name + '): 모든 실습의 정답이 모든 검사 사례를 통과', async () => {

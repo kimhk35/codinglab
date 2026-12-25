@@ -28,6 +28,8 @@ import { wrapCode } from './quiz-check.js';
 import { loadMath, MATH_LANGS } from './courses/math-index.js';
 import { loadPlus, PLUS_LANGS } from './courses/plus-index.js';
 import { setupEditorHelp } from './editor-help.js';
+import { newBadges, BADGES } from './badges.js';
+import { renderBadgeWall, toastBadges } from './badge-wall.js';
 import { loadDict, DICT_LANGS } from './dict/index.js';
 import { findErrorEntry } from './dict-check.js';
 import { renderDict, underlineTerms } from './dictionary.js';
@@ -135,6 +137,7 @@ const design = setupDesign({
   onCode(code, name) {
     const r = progress.freeNew(freeLang, name, code, { auto: true });
     if (!r.ok) { $('designMsg').textContent = r.message; return; }
+    bump('design');
     const l = freeLang; enterFree(l, r.id); flow.showOutput();
     $('feedback').textContent = `설계도에서 「${r.name}」 파일을 만들었어요. 설명 줄(주석)을 보며 코드를 채워 보세요.`;
   }
@@ -249,6 +252,7 @@ async function onRun() {
     try { r = await execute(editor.value, stdinLines()); }
     finally { clearTimeout(slowTimer); $('stopBtn').classList.remove('urgent'); running = false; $('stopBtn').disabled = true; $('runBtn').disabled = false; markReady(); }
     if (r.error === 'KeyboardInterrupt') return;
+    bump('runs');
     $('runState').textContent = r.ok ? '실행 완료' : '실행 오류';
     $('feedback').textContent = r.ok ? '' : '표시된 줄을 살펴본 뒤 다시 실행하세요. 막히면 AI 선생님에게 물어보세요.';
     return;
@@ -262,7 +266,7 @@ async function onRun() {
     markReady();
   }
   const fb = $('feedback');
-  if (g.status !== 'blank' && g.status !== 'stopped') attempt.tries++;
+  if (g.status !== 'blank' && g.status !== 'stopped') { attempt.tries++; bump('runs'); }
   if (touring) tour.ran();
   if (!touring && (g.status === 'error' || g.status === 'wrong')) countMiss(l);
   if (touring && g.status === 'pass') { $('runState').textContent = '실행 완료'; fb.textContent = '✓ 연습 완료! 결과가 30이에요.'; return; }
@@ -294,7 +298,7 @@ async function onStep() {
   if (running) return;
   if (!checkBlanks(editor.value)) { exitStep(); $('runState').textContent = '빈칸 남음'; $('feedback').textContent = '빈칸(___)을 먼저 채워 주세요.'; return; }
   running = true; $('stopBtn').disabled = false; $('runBtn').disabled = true; $('stepBtn').disabled = true;
-  $('stepBtn').textContent = '기록하는 중…';
+  $('stepBtn').textContent = '기록하는 중…'; bump('steps');
   const code = editor.value;
   let t;
   try { t = await runner().trace(code, stdinLines()); }
@@ -373,7 +377,7 @@ function select(i, opts = {}) {
   idx = Math.max(0, Math.min(course.lessons.length - 1, i));
   const l = lesson();
   reviewing = Boolean(opts.review);
-  attempt = { miss: 0, hint: false, saw: false, tries: 0 };
+  attempt = { miss: 0, hint: false, saw: false, tries: 0, at: Date.now() };
   if (part === 'math') progress.setMathLast(lang, l.id); else if (part === 'plus') progress.setPlusLast(lang, l.id); else progress.setLast(lang, l.id);
   renderGuide({
     course, lesson: l, index: idx, done: progress.isDone(lang, l.id),
@@ -393,7 +397,7 @@ function select(i, opts = {}) {
     const shown = /^코드를 실행하면|^출력된 값이 없습니다/.test(out) ? '' : out;
     return { lang: NAMES[lang] || 'MATLAB', lesson: l, code: editor.value, stdin: $('stdin').value,
       output: shown + (fb ? `\n[채점 안내] ${fb}` : ''), error: lastRaw };
-  });
+  }, aiFetch);
   $('guide').querySelector('.hints')?.after(ai);
   if (reviewing) { const bar = node('div', 'review-bar', '🔁 복습 중 · 처음 코드로 다시 풀어 보세요. 힌트와 AI 선생님도 쓸 수 있어요.'); bar.id = 'reviewBar'; $('guide').prepend(bar); }
   $('filename').textContent = l.id.replace(/^[a-z]+-/, '') + '.' + course.ext;
@@ -573,6 +577,17 @@ function award(l, fullBefore) {
 }
 function afterPass(l, wasDone) {
   const res = progress.notePass(lang, l.id, { review: reviewing, wasDone });
+  // 업적·배지(F-2) 셈
+  const now = new Date(), h = now.getHours();
+  progress.noteDay(now.getTime(), !wasDone);
+  if (!wasDone && attempt.miss > 0) progress.bump('fixes');
+  if (!wasDone && l.challenge) progress.bump('challenge');
+  if (reviewing) progress.bump('reviews');
+  if (h >= 21) progress.bump('night'); else if (h < 7) progress.bump('dawn');
+  if (!wasDone && Date.now() - (attempt.at || 0) < 30000) progress.bump('fast');
+  if (document.body.classList.contains('has-3d')) progress.bump('pass3d');
+  if (document.documentElement.dataset.theme === 'dark') progress.bump('passDark');
+  checkBadges();
   const card = document.querySelector('#diff .pass-card > div');
   if (res && card) card.append(node('p', 'review-note', passNote(res)));
   if (reviewing) {
@@ -635,7 +650,7 @@ function enterFree(l, id, fromHash) {
     const out = $('out').textContent, fb = $('feedback').textContent;
     const shown = /^코드를 실행하면|^출력된 값이 없습니다/.test(out) ? '' : out;
     return { lang: NAMES[freeLang] || 'Python', lesson: FREE_LESSON, code: editor.value, stdin: $('stdin').value, output: shown + (fb ? `\n[안내] ${fb}` : ''), error: lastRaw };
-  });
+  }, aiFetch);
   g.append(ai);
   paintRoute();
   if (!fromHash) { if (location.hash !== '#free') history.pushState(null, '', '#free'); setView(); scrollTo(0, 0); }
@@ -705,7 +720,7 @@ async function openDict(start = {}) {
     d, start, unitName, hint: { py: 'IndexError, 리스트, 들여쓰기', r: 'not found, 벡터, NA', c: '세미콜론, 배열, printf', m: 'Index exceeds, 행렬, .*' }[lang],
     onCard: conceptsOf(lang) ? async u => { close(); await toBasic(); openConcepts(u); } : null,
     onLesson: async u => { if (running) return; close(); await toBasic(); const i = course.lessons.findIndex(x => x.unit === u); if (i >= 0) select(i); goWork(); },
-    onMove: m => { if (hero.room === 'dict') hero.openRoom('dict', m); }
+    onMove: m => { bump('dict'); if (hero.room === 'dict') hero.openRoom('dict', m); }
   });
   if (hero.openRoom('dict', { id: dictView.cur?.id, turn: 0 })) { dictView.focus(); return; }
   if (!$('dictPanel').open) $('dictPanel').showModal();
@@ -731,6 +746,7 @@ async function openGallery(start = {}, l = lang) {
     onTake: FREE.langs.includes(l) ? (w, say) => {
       if (running) return say('실행이 끝난 뒤 가져올 수 있어요.', true);
       const r = progress.freeNew(l, w.t, w.code, { auto: true }); if (!r.ok) return say(r.message, true);
+      bump('gallery');
       close(); enterFree(l, r.id);
       if (w.stdin?.length) $('stdin').value = w.stdin.join('\n');
       freeUi?.say(`갤러리의 "${w.t}"을(를) "${r.name}" 파일로 가져왔어요. 「여기를 고쳐 봐요」를 해 보세요!`);
@@ -766,8 +782,30 @@ const openCheck = () => { $('checkName').value = progress.load().name; renderChe
   if (!hero.openRoom('check', { langs }) && !$('checkScreen').open) $('checkScreen').showModal();
 };
 $('checkBtn').onclick = openCheck;
+// ---------- 업적·배지(F-2) ----------
+function bump(k) { progress.bump(k); checkBadges(); }
+// AI 선생님: 진짜 질문(암호 확인 말고)을 보낼 때만 센다
+function aiFetch(url, init) { try { if (JSON.parse(init?.body || '{}').mode !== 'check') bump('ai'); } catch { /* 무시 */ } return fetch(url, init); }
+function checkBadges() {
+  const basic = Object.fromEntries(Object.entries(tracks).map(([l, t]) => [l, t.course]));
+  const got = newBadges({ st: progress.load(), stats: progress.stats(), basic, now: Date.now() }, progress.badges());
+  if (!got.length) return;
+  got.forEach(b => progress.giveBadge(b.id));
+  paintBadgeCount(); hero.refresh();
+  toastBadges(got, id => openBadges(id));
+}
+function paintBadgeCount() { $('badgeCount').textContent = `${Object.keys(progress.badges()).length} / ${BADGES.length}`; }
+function openBadges(fresh = null) {
+  hero.closeRoom(); if ($('checkScreen').open) $('checkScreen').close();
+  renderBadgeWall($('badgeBody'), { have: progress.badges(), fresh });
+  if (!$('badgePanel').open) $('badgePanel').showModal();
+  if (fresh) $('badgeBody').querySelector(`[data-badge="${fresh}"]`)?.scrollIntoView({ block: 'center' });
+}
+$('badgeBtn').onclick = () => openBadges();
+paintBadgeCount();
 $('checkName').addEventListener('input', () => { progress.setName($('checkName').value.trim()); renderCheck(courses, progress); });
 $('exportBtn').onclick = () => {
+  bump('export');
   const name = progress.load().name || '학생';
   const u = URL.createObjectURL(new Blob([progress.exportJSON()], { type: 'application/json' }));
   const a = node('a'); a.href = u; a.download = `코딩랩-진도-${name}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000);

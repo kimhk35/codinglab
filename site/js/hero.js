@@ -88,10 +88,11 @@ export function mountHero({ course, progress, lang, onPick: pickNow, onTour }) {
   lead();
 
   const doneIn = u => { const ls = course.lessons.filter(l => l.unit === u.id); return { done: ls.filter(l => progress.isDone(lang, l.id)).length, total: ls.length }; };
+  const badgesTo3d = scene => scene.setBadges?.(Object.keys(progress.load().badges || {}).length);
   const unitsTo3d = scene => scene.setUnits(course.units.map(u => { const n = doneIn(u); return { ...n, last: u.id === 'p', label: `${unitLabel(course, u.id)} · ${n.done} / ${n.total}` }; }));
 
   function refresh() {
-    if (view?.scene) unitsTo3d(view.scene);
+    if (view?.scene) { unitsTo3d(view.scene); badgesTo3d(view.scene); }
     const done = course.lessons.filter(l => progress.isDone(lang, l.id)).length;
     const lastId = progress.getLast(lang), li = Math.max(0, course.lessons.findIndex(l => l.id === lastId));
     const start = $('startBtn');
@@ -120,7 +121,7 @@ export function mountHero({ course, progress, lang, onPick: pickNow, onTour }) {
   refresh();
   view = createView3d({
     host: $('stage3d'), slot: $('slot3d'), demo: $('demo'), next: $('demoNext'), select: $('mode3d'), frontBtn: $('frontBtn'), dialogs: { map: $('mapPanel'), check: $('checkScreen'), review: $('reviewPanel'), cards: $('conceptPanel'), quiz: $('quizPanel'), dict: $('dictPanel'), gallery: $('galleryPanel'), flow: $('flowRoomPanel') },
-    onUnit: i => onPick(firstOf(course.units[i].id)), paint(scene) { stepTo3d(scene); unitsTo3d(scene); }
+    onUnit: i => onPick(firstOf(course.units[i].id)), paint(scene) { stepTo3d(scene); unitsTo3d(scene); badgesTo3d(scene); }
   });
   watchBoxes(f => view.boxes(f));
   // 위쪽 메뉴에서 언어를 바꾸면 소개 문장·시작 단추·진도 막대가 그 언어를 따라간다

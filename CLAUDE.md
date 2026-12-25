@@ -89,4 +89,8 @@
 - 편집기 도움(F-1): `js/editor-help.js`(classify·findPair·colorHtml·enterText = 화면 없는 순수 함수, setupEditorHelp = 화면). 글 상자(#editor)는 그대로 두고 밑에 색칠 판 #codeColor 를 겹쳐 그림(.codewrap.hl-on 이면 글 상자 글자 투명).
   app.js numbers() 가 edHelp.paint() 를 부름 — editor.value 를 직접 바꾸면 numbers() 나 input 이벤트를 꼭 거칠 것(안 그러면 색칠 판이 옛 글). 글 넣기는 execCommand('insertText')(Ctrl+Z 되돌리기 유지).
   설정 localStorage `coding-lab-editor`(자동 닫기만 기본 끔), 단추 #edSetBtn·창 #edSetBox(Esc·바깥 클릭으로 닫힘). Esc 다음 Tab 은 편집기 밖으로. 사진 `tools/shot-editor.mjs 폴더`.
+- 업적·배지(F-2): 규칙 `js/badges.js`(BADGES 36 = 배움 12·꾸준함 6·탐험 12·숨은 6, test(ctx) 순수 함수, newBadges), 화면 `js/badge-wall.js`(배지 벽 #badgePanel·알림 #badgeToast — 클릭 통과).
+  셈은 progress `stats`(bump·noteDay — days 목록·bestDay·comeback)·받은 배지 `badges`. app.js bump(k)=셈+checkBadges(). 셈 자리: 실행·한 줄씩 보기·afterPass(틀린 뒤 정답·도전·복습·밤/아침·30초·3D·어두운 화면)·
+  갤러리 가져가기·설계도·내보내기·사전 칸 열기·AI 질문(aiFetch, 암호 확인은 안 셈)·자유 실습장 새 파일(progress.freeNew 안). 확인 화면 #badgeBtn. 3D 책상 오른쪽 배지 선반(home3d setBadges, hero badgesTo3d).
+  사진 `tools/shot-badges.mjs 폴더`.
 - 글꼴 함정: 맑은 고딕은 역슬래시를 ₩ 로 그린다 → style.css 맨 위 @font-face 'BackslashFix'(U+005C 한 글자만 Segoe UI)를 본문 글꼴 맨 앞에 둠. 지우지 말 것.
