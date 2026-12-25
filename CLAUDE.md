@@ -137,7 +137,7 @@
   메뉴 줄이 꽉 차서 1500 이하는 이름·NEW·연결 표시 글자(.nb-t)를 숨기고, 900 이하 로고 글자, 560 이하 로고·연결 표시를 숨긴다 — 폭 재기 `tools/probe-acct-width.mjs`. 시험은 가짜 Supabase(fakeCloud), 사진 `tools/shot-login.mjs 폴더 [dark]`.
   공개 때 할 일: Vercel 환경 변수 CODINGLAB_SUPABASE_PUBLISHABLE_KEY·SUPABASE_URL, Supabase 「Redirect URLs」에 공개 주소/** 추가(안 하면 다른 사이트로 돌아감).
   2026-12-26 운영 공개: plan6-3d 를 main 에 합쳐(8389962) `vercel deploy --prod`, 운영 smoke 162 통과. Vercel 운영 환경 변수는 위 두 개만 넣음 —
-  AI 선생님 열쇠(OPENAI_API_KEY·SUPABASE_SECRET_KEY·CODINGLAB_CLASS_PASSWORD)는 비용 때문에 사용자 허락 전이라 안 넣음(운영 AI 선생님은 꺼진 상태). GitHub main 은 아직 안 올림.
+  같은 날 사용자 허락으로 AI 선생님 열쇠 세 개(OPENAI_API_KEY·SUPABASE_SECRET_KEY·CODINGLAB_CLASS_PASSWORD, --sensitive)도 넣어 운영 AI 선생님 켬. GitHub main 은 아직 안 올림.
 - AI 선생님을 계정으로(L-2): 로그인했으면 수업 암호 대신 로그인 표(token)를 보내고(ai-teacher.js auth = app.js aiAuth), 서버 _teacher.mjs userFromToken 이 /auth/v1/user 로 확인,
   하루 횟수 칸 번호 = accountWho(계정 id 해시 32자리 — 이메일·이름 안 남김). 수업 암호를 안 정한 서버도 로그인한 학생은 씀. 로그인 상태가 바뀌면 account.js 가 'coding-lab-account' 이벤트.
 - 한글 조합 커서: 브라우저가 조합 중 글자 뒤에 넓은 네모를 칠함 → 조합하는 동안 글 상자를 투명하게(.composing) 하고 색칠 판에 얇은 커서(.ime-caret)를 그림(editor-help.js putCaret). 사진 `tools/shot-ime.mjs 폴더 이름`.
