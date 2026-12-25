@@ -1836,17 +1836,17 @@ check('사전: 모든 칸을 진짜 실행기로 — 틀린 코드는 그 오류
   assert(res.length === 0, res.slice(0, 8).join(' / '));
   await page.context().close();
 });
-check('사전: 메뉴로 열고 탭·찾기·함께 보기·뒤로·단원 실습으로, R 에서는 단추 숨김', async () => {
+check('사전: 메뉴로 열고 탭·찾기·함께 보기·뒤로·단원 실습으로, R·C·MATLAB 사전도 열림', async () => {
   const page = await open(); await ready(page);
   await page.waitForSelector('#dictBtn:not([hidden])'); await page.click('#dictBtn');
   await page.waitForSelector('#dictPanel[open] .dc-item');
   assert(await page.locator('#dictPanel .dc-tab.on').getAttribute('data-tab') === 'errors', '처음 탭이 오류 사전이 아님');
-  assert(await page.locator('#dictList .dc-item').count() === 30, '오류 목록 수: ' + await page.locator('#dictList .dc-item').count());
+  assert(await page.locator('#dictList .dc-item').count() === 40, '오류 목록 수: ' + await page.locator('#dictList .dc-item').count());
   await page.click('#dictPanel .dc-tab[data-tab="terms"]');
-  assert(await page.locator('#dictList .dc-item').count() === 100, '용어 목록 수');
+  assert(await page.locator('#dictList .dc-item').count() === 140, '용어 목록 수');
   await page.fill('#dictSearch', '리스트');
   const found = await page.locator('#dictList .dc-item').count();
-  assert(found >= 2 && found < 145, '찾기 결과 수: ' + found);
+  assert(found >= 2 && found < 200, '찾기 결과 수: ' + found);
   await page.locator('#dictList .dc-item[data-id="t-list"]').click();
   assert((await page.textContent('#dictDetail h3')).includes('리스트'), '리스트 칸이 안 열림');
   assert(await page.locator('#dictDetail .dc-langs > div').count() === 4, '네 언어 비교 칸');
@@ -1862,7 +1862,15 @@ check('사전: 메뉴로 열고 탭·찾기·함께 보기·뒤로·단원 실�
     const lessonUnit = await page.evaluate(async id => (await import('./js/courses/py.js')).default.lessons.find(l => l.id === id)?.unit, await page.getAttribute('#guide', 'data-lesson'));
     assert(lessonUnit === unit, '단원 실습 단추가 다른 단원을 엶: ' + lessonUnit + ' ≠ ' + unit);
   } else await page.click('#dictPanel [data-close]');
-  await page.selectOption('#langSel', 'r'); await page.waitForFunction(() => document.getElementById('dictBtn').hidden);
+  for (const [l, word] of [['r', '벡터'], ['c', '배열'], ['m', '행렬']]) {
+    await page.selectOption('#langSel', l); await page.waitForSelector('#dictBtn:not([hidden])');
+    await page.waitForFunction(() => !document.getElementById('dictPanel').open);
+    await page.click('#dictBtn'); await page.waitForSelector('#dictPanel[open] .dc-item');
+    assert(await page.locator('#dictList .dc-item').count() === 40, l + ' 오류 목록 수');
+    await page.fill('#dictSearch', word);
+    assert(await page.locator('#dictList .dc-item').count() >= 1, l + ' 사전에서 「' + word + '」를 못 찾음');
+    await page.click('#dictPanel [data-close]');
+  }
   assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
   await page.context().close();
 });

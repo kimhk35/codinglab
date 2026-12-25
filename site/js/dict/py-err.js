@@ -1,4 +1,4 @@
-// Python 오류·용어 사전(C-5) — 오류 30칸(errors)과 「결과가 이상해요」 15칸(odd).
+// Python 오류·용어 사전(C-5) — 오류 40칸(errors)과 「결과가 이상해요」 20칸(odd).
 // 모양은 ./index.js 맨 위 주석, 검사 규칙은 ../dict-check.js. 확인: node tools/check-dict.mjs py
 // match 는 실행 오류 원문을 알아보는 정규식 글이다. 여러 칸이 맞으면 match 가 가장 긴 칸이 뽑히므로
 // 더 구체적인 칸일수록 match 를 길게 적는다. 원문으로 구별이 안 되는 칸은 match 를 비워 둔다.
@@ -53,6 +53,25 @@ export const errors = [
     err: "Maybe you meant '=='",
     good: 'answer = 7\nif answer == 7:\n    print("정답!")',
     out: '정답!', see: ['t-assign', 't-compare', 't-if'], unit: 'u3'
+  },
+  {
+    id: 'e-keyword', cat: '문법', k: 'SyntaxError: 예약어를 변수 이름으로 썼어요', s: 'class = 3 → invalid syntax',
+    easy: 'class, for, if 처럼 파이썬이 미리 찜해 둔 낱말(예약어)을 변수 이름으로 썼어요.',
+    why: '예약어는 파이썬 문법에 쓰이는 낱말이라 상자 이름으로 쓸 수 없어요. class·for·if·in·def·return·and·or·not·True·None 같은 것이 있어요. 편집기에서 색이 다르게 칠해지면 예약어예요. 뒤에 _ 를 붙이거나(class_) 다른 낱말(ban)을 쓰세요.',
+    bad: 'class = 3\nprint(class)',
+    err: 'SyntaxError: invalid syntax',
+    good: 'ban = 3\nprint(ban)',
+    out: '3', see: ['t-naming', 't-variable', 't-syntaxerr'], unit: 'u2'
+  },
+  {
+    id: 'e-return-outside', cat: '문법', k: "SyntaxError: 함수 밖에서 return 을 썼어요", s: "'return' outside function",
+    match: "'return' outside function",
+    easy: 'return 은 함수 안에서만 쓸 수 있는데, 함수(def) 밖에서 썼어요.',
+    why: 'return 은 「함수를 끝내고 값을 부른 곳으로 돌려줘」라는 뜻이라, 돌아갈 곳이 있는 함수 안에서만 뜻이 있어요. 값을 보여 주려던 거면 print 를 쓰고, 돌려주려던 거면 def 로 함수를 먼저 만드세요.',
+    bad: 'score = 80\nif score >= 60:\n    return "통과"',
+    err: "'return' outside function",
+    good: 'def check(score):\n    if score >= 60:\n        return "통과"\n    return "재도전"\n\nprint(check(80))',
+    out: '통과', see: ['t-return', 't-function', 't-syntaxerr'], unit: 'u6'
   },
 
   // ── 들여쓰기 ──
@@ -136,6 +155,16 @@ export const errors = [
     good: 'count = 0\ndef add():\n    global count\n    count = count + 1\nadd()\nprint(count)',
     out: '1', see: ['t-local', 't-global', 't-function'], unit: 'u6'
   },
+  {
+    id: 'e-module', cat: '이름', k: 'ModuleNotFoundError: 그런 모듈이 없어요', s: "No module named '…'",
+    match: 'ModuleNotFoundError: No module named',
+    easy: 'import 로 불러오려는 모듈 이름의 철자가 틀렸거나, 이 컴퓨터에 없는 모듈이에요.',
+    why: 'math 를 maths 로, random 을 Random 으로 쓰는 것처럼 한 글자만 달라도 다른 이름이에요. 모듈 이름은 모두 소문자인 것이 많아요. 철자가 맞는데도 나오면 따로 설치해야 하는 모듈이에요.',
+    bad: 'import maths\nprint(maths.sqrt(16))',
+    err: "No module named 'maths'",
+    good: 'import math\nprint(math.sqrt(16))',
+    out: '4.0', see: ['t-import', 't-module', 't-math', 'e-name-typo'], unit: 'u6'
+  },
 
   // ── 값의 종류 ──
   {
@@ -188,6 +217,26 @@ export const errors = [
     good: 'def add(a, b):\n    total = a + b\n    return total\n\nresult = add(2, 3)\nprint(result + 1)',
     out: '6', see: ['t-return', 't-none', 't-function', 'o-print-return'], unit: 'u6'
   },
+  {
+    id: 'e-cmp-str', cat: '값의 종류', k: 'TypeError: 글자와 수를 크기 비교했어요', s: "'>=' not supported between instances of 'str' and 'int'",
+    match: "not supported between instances of '",
+    easy: 'input() 으로 받은 글자를 수와 >, <, >= 로 크기 비교했어요.',
+    why: '"15" 와 13 은 종류가 달라서 어느 쪽이 큰지 정할 수 없어요. int(input()) 으로 수로 바꿔 받으세요. sorted([3, "10", 7]) 처럼 글자와 수가 섞인 리스트를 정렬해도 같은 오류가 나요.',
+    bad: 'age = input()\nif age >= 13:\n    print("청소년")',
+    err: 'not supported between instances of',
+    good: 'age = int(input())\nif age >= 13:\n    print("청소년")',
+    out: '청소년', stdin: ['15'], see: ['t-input', 't-convert', 't-compare', 'o-strcmp'], unit: 'u3'
+  },
+  {
+    id: 'e-range-float', cat: '값의 종류', k: 'TypeError: range 에 실수를 넣었어요', s: "'float' object cannot be interpreted as an integer",
+    match: "'float' object cannot be interpreted as an integer",
+    easy: 'range() 에는 정수만 넣을 수 있는데, 3.5 나 10 / 2 같은 실수가 들어갔어요.',
+    why: '/ 로 나누면 나누어떨어져도 5.0 처럼 늘 실수가 나와요. range 는 「몇 번」을 세야 해서 실수를 받지 않아요. 몫만 구하는 // 를 쓰거나 int() 로 바꾸세요.',
+    bad: 'n = 10\nfor i in range(n / 2):\n    print(i)',
+    err: "'float' object cannot be interpreted as an integer",
+    good: 'n = 10\nfor i in range(n // 2):\n    print(i)',
+    out: '0\n1\n2\n3\n4', see: ['t-range', 't-floordiv', 't-float'], unit: 'u4'
+  },
 
   // ── 값 ──
   {
@@ -199,6 +248,26 @@ export const errors = [
     err: "invalid literal for int() with base 10: '3.5'",
     good: 'h = float(input())\nprint(h * 2)',
     out: '7.0', stdin: ['3.5'], see: ['t-int', 't-float', 't-convert', 't-input'], unit: 'u2'
+  },
+  {
+    id: 'e-int-empty', cat: '값', k: 'ValueError: 아무것도 안 넣고 int() 로 바꿨어요', s: "invalid literal for int() with base 10: ''",
+    match: "invalid literal for int\\(\\) with base 10: ''",
+    easy: '입력 칸을 비워 둔 채(빈 줄) 실행해서, 빈 글자를 수로 바꾸려 했어요.',
+    why: '오류 끝의 \'\' 는 「아무 글자도 없음」이라는 뜻이에요. 입력 칸에 값을 넣는 걸 잊었거나, 줄을 하나 더 띄웠을 때 생겨요. 입력 칸을 확인하고, 비어 있을 수 있으면 if 로 먼저 확인하세요.',
+    bad: 'n = int(input())\nprint(n * 2)',
+    err: "invalid literal for int() with base 10: ''",
+    good: 's = input()\nif s == "":\n    print("아무것도 안 넣었어요")\nelse:\n    print(int(s) * 2)',
+    out: '아무것도 안 넣었어요', stdin: [''], see: ['t-input', 't-convert', 'e-intfloat', 't-validate'], unit: 'u2'
+  },
+  {
+    id: 'e-unpack', cat: '값', k: 'ValueError: 나눠 담을 상자 수가 안 맞아요', s: 'too many values to unpack (expected 2)',
+    match: '(too many|not enough) values to unpack',
+    easy: 'a, b = … 처럼 여러 상자에 나눠 담는데, 오른쪽 값의 개수가 상자 수와 달라요.',
+    why: '「3 5 7」 처럼 세 값을 넣었는데 a, b = input().split() 으로 두 상자에만 담으면 하나가 남아요(too many). 값이 모자라면 not enough 가 나와요. 입력 개수와 상자 수를 맞추세요.',
+    bad: 'a, b = input().split()\nprint(int(a) + int(b))',
+    err: 'too many values to unpack',
+    good: 'a, b, c = input().split()\nprint(int(a) + int(b) + int(c))',
+    out: '15', stdin: ['3 5 7'], see: ['t-unpack', 't-splitjoin', 't-input'], unit: 'u2'
   },
 
   // ── 자리 번호 ──
@@ -254,6 +323,16 @@ export const errors = [
     good: 'scores = []\nif len(scores) > 0:\n    print(sum(scores) / len(scores))\nelse:\n    print("아직 점수가 없어요")',
     out: '아직 점수가 없어요', see: ['t-arith', 't-if', 't-boundary', 't-summax'], unit: 'u5'
   },
+  {
+    id: 'e-overflow', cat: '계산', k: 'OverflowError: 실수가 너무 커졌어요', s: "(34, 'Numerical result out of range')",
+    match: 'OverflowError',
+    easy: '소수점 있는 수(실수)로 계산한 결과가 컴퓨터가 담을 수 있는 크기를 넘었어요.',
+    why: '실수(float)는 담을 수 있는 크기에 끝이 있어요(대략 1 뒤에 0이 308개). 2.0 ** 2000 처럼 실수를 크게 거듭제곱하면 넘쳐요. 정수(int)에는 끝이 없으니 2 ** 2000 처럼 정수로 계산하세요.',
+    bad: 'print(2.0 ** 2000)',
+    err: 'OverflowError',
+    good: 'big = 2 ** 2000\nprint(len(str(big)), "자리 수")',
+    out: '603 자리 수', see: ['t-float', 't-int', 't-power'], unit: 'u2'
+  },
 
   // ── 함수 ──
   {
@@ -284,7 +363,17 @@ export const errors = [
     bad: 'nums = [1, 2]\nnums.push(3)\nprint(nums)',
     err: "'list' object has no attribute 'push'",
     good: 'nums = [1, 2]\nnums.append(3)\nprint(nums)',
-    out: '[1, 2, 3]', see: ['t-append', 't-list', 't-strmethod'], unit: 'u5'
+    out: '[1, 2, 3]', see: ['t-append', 't-list', 't-strmethod', 'e-append-none'], unit: 'u5'
+  },
+  {
+    id: 'e-append-none', cat: '함수', k: "AttributeError: append 결과를 다시 넣었어요", s: "'NoneType' object has no attribute 'append'",
+    match: "'NoneType' object has no attribute",
+    easy: 'nums = nums.append(3) 처럼 써서, 리스트가 사라지고 None(빈 값)이 들어갔어요.',
+    why: 'append 는 리스트를 그 자리에서 바꾸고, 돌려주는 값은 None 이에요. 그 None 을 다시 nums 에 넣으면 리스트가 없어져요. 다음 줄에서 nums.append 를 부르면 「None 에는 append 가 없어요」 하고 멈춰요. nums.append(3) 만 쓰세요.',
+    bad: 'nums = [1, 2]\nnums = nums.append(3)\nnums.append(4)\nprint(nums)',
+    err: "'NoneType' object has no attribute 'append'",
+    good: 'nums = [1, 2]\nnums.append(3)\nnums.append(4)\nprint(nums)',
+    out: '[1, 2, 3, 4]', see: ['t-append', 't-none', 'e-attr', 'o-sort-none'], unit: 'u5'
   },
   {
     id: 'e-recursion', cat: '함수', k: 'RecursionError: 재귀가 끝나지 않아요', s: 'maximum recursion depth exceeded',
@@ -307,6 +396,16 @@ export const errors = [
     err: 'EOFError',
     good: 'a, b = input().split()\nprint(int(a) + int(b))',
     out: '8', stdin: ['3 5'], see: ['t-input', 't-splitjoin', 't-newline'], unit: 'u2'
+  },
+  {
+    id: 'e-dict-size', cat: '실행', k: 'RuntimeError: 사전을 돌면서 지웠어요', s: 'dictionary changed size during iteration',
+    match: 'RuntimeError: dictionary changed size during iteration',
+    easy: 'for 로 사전을 하나씩 도는 도중에 이름표를 지우거나 더했어요.',
+    why: '사전을 도는 동안 크기가 바뀌면 파이썬은 「어디까지 봤는지」를 잃어버려서 멈춰요. list(사전) 으로 이름표 목록을 따로 만들어 그것을 돌거나, 남길 것만 새 사전에 모으세요.',
+    bad: 'stock = {"연필": 0, "공책": 3}\nfor k in stock:\n    if stock[k] == 0:\n        del stock[k]\nprint(stock)',
+    err: 'dictionary changed size during iteration',
+    good: 'stock = {"연필": 0, "공책": 3}\nfor k in list(stock):\n    if stock[k] == 0:\n        del stock[k]\nprint(stock)',
+    out: "{'공책': 3}", see: ['t-dict', 't-for', 'o-remove-loop'], unit: 'u11'
   },
   {
     id: 'e-infinite', cat: '실행', k: '실행을 멈췄어요: 반복이 끝나지 않아요', s: 'KeyboardInterrupt',
@@ -377,6 +476,15 @@ export const odd = [
     out: 'A', see: ['t-elif', 't-if', 't-compare'], unit: 'u3'
   },
   {
+    id: 'o-or-value', cat: '조건', k: '아니라고 했는데 「좋아요!」가 나와요(or 뒤 값)', s: 'x == "응" or "네" 는 늘 참',
+    easy: '"아니"라고 답했는데도 if 안쪽이 실행돼서 「좋아요!」가 나와요.',
+    why: 'or 는 양쪽을 따로따로 봐요. answer == "응" or "네" 에서 오른쪽 "네" 는 비교가 아니라 글자 하나라서, 빈 글자가 아니면 늘 참으로 쳐요. or 양쪽에 비교를 모두 쓰세요(answer == "응" or answer == "네"). answer in ["응", "네"] 로 써도 돼요.',
+    bad: 'answer = "아니"\nif answer == "응" or "네":\n    print("좋아요!")\nelse:\n    print("알겠어요")',
+    badOut: '좋아요!',
+    good: 'answer = "아니"\nif answer == "응" or answer == "네":\n    print("좋아요!")\nelse:\n    print("알겠어요")',
+    out: '알겠어요', see: ['t-logic', 't-if', 't-bool', 't-in'], unit: 'u3'
+  },
+  {
     id: 'o-strcmp', cat: '글자', k: '9 가 10 보다 크다고 나와요', s: '"9" > "10"',
     easy: '두 수를 입력받아 큰 수를 골랐는데 10 이 아니라 9 가 나와요.',
     why: 'input() 으로 받은 값은 글자라서 사전 순서처럼 첫 글자부터 비교해요. "9" 의 첫 글자 9 가 "10" 의 첫 글자 1 보다 커요. int() 로 수로 바꾼 뒤 비교하세요.',
@@ -393,6 +501,15 @@ export const odd = [
     badOut: '33',
     good: 'n = int(input())\nprint(n * 2)',
     out: '6', stdin: ['3'], see: ['t-input', 't-convert', 't-str', 'e-input-calc'], unit: 'u2'
+  },
+  {
+    id: 'o-strnum-sort', cat: '글자', k: '정렬했는데 100 이 9 보다 앞에 와요', s: "['10', '100', '9']",
+    easy: '입력받은 수들을 정렬했는데 9, 10, 100 이 아니라 10, 100, 9 차례로 나와요.',
+    why: 'split() 으로 자른 조각은 글자라서 사전에서 낱말 찾듯 첫 글자부터 견줘요. "1" 이 "9" 보다 앞이라 "100" 이 "9" 앞에 서요. 정렬하기 전에 int() 로 하나씩 수로 바꾸세요.',
+    bad: 'nums = input().split()\nprint(sorted(nums))',
+    badOut: "['10', '100', '9']",
+    good: 'nums = [int(x) for x in input().split()]\nprint(sorted(nums))',
+    out: '[9, 10, 100]', stdin: ['10 9 100'], see: ['t-sort', 't-convert', 't-splitjoin', 'o-strcmp'], unit: 'u10'
   },
   {
     id: 'o-list-alias', cat: '리스트', k: '복사한 리스트를 바꿨더니 원래 것도 바뀌어요', s: 'b = a 는 복사가 아니에요',
@@ -413,6 +530,24 @@ export const odd = [
     out: '[5]', see: ['t-list', 't-for', 't-append', 't-comprehension'], unit: 'u5'
   },
   {
+    id: 'o-grid-share', cat: '리스트', k: '표의 한 칸을 바꿨더니 모든 줄이 바뀌어요', s: '[[0] * 3] * 2 는 같은 줄을 두 번',
+    easy: '첫째 줄 첫째 칸만 5로 바꿨는데 둘째 줄 첫째 칸도 5가 됐어요.',
+    why: '[[0] * 3] * 2 는 줄 리스트 하나를 만들고 그 줄에 이름표만 두 번 붙여요. 그래서 모든 줄이 사실은 같은 줄이에요. 줄마다 새 리스트를 만들려면 [[0] * 3 for _ in range(2)] 처럼 쓰세요.',
+    bad: 'grid = [[0] * 3] * 2\ngrid[0][0] = 5\nprint(grid)',
+    badOut: '[[5, 0, 0], [5, 0, 0]]',
+    good: 'grid = [[0] * 3 for _ in range(2)]\ngrid[0][0] = 5\nprint(grid)',
+    out: '[[5, 0, 0], [0, 0, 0]]', see: ['t-list2d', 't-comprehension', 'o-list-alias'], unit: 'u9'
+  },
+  {
+    id: 'o-sort-none', cat: '리스트', k: '정렬한 리스트가 None 이에요', s: 'nums = nums.sort()',
+    easy: '리스트를 정렬해서 보여 주려 했는데 None 이 나와요.',
+    why: '.sort() 는 리스트를 그 자리에서 정렬하고 돌려주는 값은 None 이에요. 그래서 nums = nums.sort() 를 하면 nums 에 None 이 들어가요. nums.sort() 만 쓰거나, 새 리스트가 필요하면 nums = sorted(nums) 를 쓰세요.',
+    bad: 'nums = [3, 1, 2]\nnums = nums.sort()\nprint(nums)',
+    badOut: 'None',
+    good: 'nums = [3, 1, 2]\nnums.sort()\nprint(nums)',
+    out: '[1, 2, 3]', see: ['t-sort', 't-none', 'e-append-none'], unit: 'u10'
+  },
+  {
     id: 'o-print-return', cat: '함수', k: '함수 결과가 None 이에요(print 와 return)', s: 'return 대신 print',
     easy: '함수 결과를 받아 보여 줬더니 값 아래에 None 이 나와요.',
     why: '함수 안의 print 는 화면에 보여 주기만 하고 값을 돌려주지 않아요. 돌려주는 값이 없으면 결과는 None 이에요. 값을 돌려주려면 return 을 쓰세요.',
@@ -428,7 +563,16 @@ export const odd = [
     bad: 'def hello():\n    print("안녕")',
     badOut: '',
     good: 'def hello():\n    print("안녕")\n\nhello()',
-    out: '안녕', see: ['t-def', 't-function', 't-run'], unit: 'u6'
+    out: '안녕', see: ['t-def', 't-function', 't-run', 't-call'], unit: 'u6'
+  },
+  {
+    id: 'o-default-list', cat: '함수', k: '함수를 부를 때마다 지난 값이 남아 있어요', s: 'def f(x, box=[])',
+    easy: '함수를 두 번 불렀는데, 두 번째 결과에 첫 번째에 넣은 값까지 들어 있어요.',
+    why: '기본값 [] 는 함수를 만들 때 딱 한 번만 만들어지고, 부를 때마다 그 같은 리스트를 다시 써요. 그래서 넣은 값이 계속 쌓여요. 기본값은 None 으로 두고, 함수 안에서 None 이면 새 리스트를 만드세요.',
+    bad: 'def add(x, box=[]):\n    box.append(x)\n    return box\n\nprint(add(1))\nprint(add(2))',
+    badOut: '[1]\n[1, 2]',
+    good: 'def add(x, box=None):\n    if box is None:\n        box = []\n    box.append(x)\n    return box\n\nprint(add(1))\nprint(add(2))',
+    out: '[1]\n[2]', see: ['t-default', 't-none', 'o-list-alias'], unit: 'u6'
   },
   {
     id: 'o-round-half', cat: '수', k: 'round(2.5) 가 3 이 아니라 2 예요', s: 'round(2.5) → 2',

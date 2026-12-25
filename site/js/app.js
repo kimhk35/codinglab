@@ -676,7 +676,7 @@ async function openDict(start = {}) {
   const close = () => { if (!hero.closeRoom()) $('dictPanel').close(); };
   const toBasic = async () => { if (part !== 'basic') await setPart('basic'); };
   dictView = renderDict($('dictBody'), {
-    d, start, unitName,
+    d, start, unitName, hint: { py: 'IndexError, 리스트, 들여쓰기', r: 'not found, 벡터, NA', c: '세미콜론, 배열, printf', m: 'Index exceeds, 행렬, .*' }[lang],
     onCard: conceptsOf(lang) ? async u => { close(); await toBasic(); openConcepts(u); } : null,
     onLesson: async u => { if (running) return; close(); await toBasic(); const i = course.lessons.findIndex(x => x.unit === u); if (i >= 0) select(i); goWork(); },
     onMove: m => { if (hero.room === 'dict') hero.openRoom('dict', m); }

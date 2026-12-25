@@ -28,7 +28,7 @@ export function renderDict(root, opts) {
   });
   tabs.append(...tabBtns);
   const search = node('input', 'dc-search'); search.type = 'search'; search.id = 'dictSearch';
-  search.placeholder = '찾기: IndexError, 리스트, 들여쓰기 …'; search.setAttribute('aria-label', '사전에서 찾기');
+  search.placeholder = '찾기: ' + (opts.hint || 'IndexError, 리스트, 들여쓰기') + ' …'; search.setAttribute('aria-label', '사전에서 찾기');
   top.append(tabs, search);
   const main = node('div', 'dc-main'), list = node('div', 'dc-list'), detail = node('div', 'dc-detail');
   list.id = 'dictList'; detail.id = 'dictDetail'; list.setAttribute('role', 'list'); detail.setAttribute('aria-live', 'polite'); detail.tabIndex = -1;
