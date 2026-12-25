@@ -9,6 +9,9 @@
     try { document.dispatchEvent(new CustomEvent('themechange', { detail: dark ? 'dark' : 'light' })); } catch (e) {}
   }
   apply();
+  // 글자 크기·줄 간격(F-3): 그리기 전에 붙인다
+  try { var vw = JSON.parse(localStorage.getItem('coding-lab-view') || '{}') || {}, root = document.documentElement;
+    root.dataset.ui = String(vw.ui >= 0 && vw.ui <= 3 ? vw.ui : 1); root.dataset.code = String(vw.code >= 0 && vw.code <= 3 ? vw.code : 1); if (vw.wide) root.dataset.wide = '1'; } catch (e) {}
   if (mq && mq.addEventListener) mq.addEventListener('change', apply);
   window.codingTheme = { get: pick, dark: function () { return document.documentElement.dataset.theme === 'dark'; },
     set: function (v) { try { if (v === 'auto') localStorage.removeItem(KEY); else localStorage.setItem(KEY, v); } catch (e) {} apply(); } };

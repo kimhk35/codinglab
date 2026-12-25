@@ -1872,6 +1872,28 @@ check('편집기 도움: 한 줄씩 보기 중에도 색칠이 글과 맞고, R�
   await page.context().close();
 });
 
+// ---------- 글자 크기·읽기 도움(F-3) ----------
+check('글자·읽기: 코드 글자 크기를 바꾸면 색칠 판·줄 번호가 함께 커지고, 화면 글자·줄 간격·읽어 주기 단추가 저장됨', async () => {
+  const page = await open(); await ready(page);
+  const fs0 = await page.$eval('#editor', e => parseFloat(getComputedStyle(e).fontSize));
+  await page.click('#viewSetBtn'); await page.waitForSelector('#viewSetBox:not([hidden])');
+  await page.selectOption('#viewCode', '3'); await page.selectOption('#viewUi', '2'); await page.check('#viewWide');
+  const g = await page.evaluate(() => { const e = document.getElementById('editor'), c = document.getElementById('codeColor'), cs = getComputedStyle(e);
+    return { ed: parseFloat(cs.fontSize), col: parseFloat(getComputedStyle(c).fontSize), lh: cs.lineHeight, clh: getComputedStyle(c).lineHeight, ui: document.documentElement.dataset.ui, wide: document.documentElement.dataset.wide }; });
+  assert(g.ed > fs0 + 4, '코드 글자 안 커짐 ' + fs0 + '→' + g.ed);
+  assert.equal(g.col, g.ed, '색칠 판 글자'); assert.equal(g.clh, g.lh, '색칠 판 줄 높이');
+  assert.equal(g.ui, '2'); assert.equal(g.wide, '1');
+  assert(await page.locator('#guide .read-btn').count() === 1, '안내 🔊 없음');
+  await page.uncheck('#viewRead');
+  assert(!(await page.locator('#guide .read-btn').isVisible()), '읽어 주기 끄면 숨겨야 함');
+  await page.keyboard.press('Escape'); assert(await page.locator('#viewSetBox').isHidden(), 'Esc 로 안 닫힘');
+  await page.reload(); await ready(page);
+  const after = await page.evaluate(() => ({ ui: document.documentElement.dataset.ui, code: document.documentElement.dataset.code, read: document.documentElement.classList.contains('no-read') }));
+  assert.equal(after.ui, '2'); assert.equal(after.code, '3'); assert(after.read, '읽어 주기 끔 유지');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
 // ---------- 업적·배지(F-2) ----------
 check('배지: 첫 정답에 「새 배지!」 알림, 확인 화면 배지 수, 배지 벽(받은 것 색·숨은 것 ???), 새로고침 뒤 유지', async () => {
   const page = await open(); await ready(page);

@@ -1,6 +1,7 @@
 // 오류·용어 사전(C-5) 화면: 창(#dictPanel) 안의 탭·찾기·목록·자세히, 그리고 안내 글 속 용어 밑줄·말풍선.
 // 자료와 찾기 규칙은 dict/index.js · dict-check.js.
 import { findTerms } from './dict-check.js';
+import { readButton, speakText } from './view-settings.js';
 
 const node = (tag, cls, txt) => { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; };
 export const DICT_TABS = [
@@ -55,7 +56,8 @@ export function renderDict(root, opts) {
   function paintDetail() {
     const e = cur, k = kindOf(e.id); detail.replaceChildren();
     if (back.length) { const b = node('button', 'dc-back', '← 뒤로'); b.type = 'button'; b.onclick = () => { const p = back.pop(); tab = kindOf(p.id); go(p, false, true); }; detail.append(b); }
-    detail.append(node('p', 'dc-kind', DICT_TABS.find(t => t.id === k).icon + ' ' + e.cat), node('h3', '', e.k), node('p', 'dc-s', e.s));
+    const h3 = node('div', 'dc-title'); h3.append(node('h3', '', e.k), readButton(() => speakText([e.k, e.s, '쉬운 뜻, ' + e.easy, e.like ? '비유, ' + e.like : '', e.why ? '왜 생기나, ' + e.why : '']), '사전 칸 읽어 주기'));
+    detail.append(node('p', 'dc-kind', DICT_TABS.find(t => t.id === k).icon + ' ' + e.cat), h3, node('p', 'dc-s', e.s));
     const easy = node('div', 'dc-easy'); easy.append(node('b', '', '쉬운 뜻'), ' — ' + e.easy); detail.append(easy);
     if (k === 'terms') {
       const like = node('div', 'dc-like'); like.append(node('b', '', '비유'), ' — ' + e.like); detail.append(like);

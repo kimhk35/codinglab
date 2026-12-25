@@ -1,3 +1,4 @@
+import { readButton, speakText } from './view-settings.js';
 // 개념 카드 묶음(C-1) 화면: 카드 앞면(설명·예시 코드·실행 결과·이것만 기억해요), 누르면 뒤집혀 「직접 해 보기」.
 // 창(#conceptPanel) 안에 그리고, 3D 화면에서는 그 내용을 3D 방(rooms.js createCardsRoom)이 빌려 쓴다.
 const node = (tag, cls, txt) => { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; };
@@ -30,7 +31,8 @@ export function renderDeck(body, opts) {
       f.append(node('h3', '', c.t), node('p', 'cc-q', c.q));
       const ans = node('details', 'cc-a'); ans.append(node('summary', '', '답 보기'), node('p', '', c.a)); f.append(ans);
     } else {
-      f.append(node('h3', '', c.t), rich(c.say));
+      const h3 = node('h3', '', c.t); h3.append(readButton(() => speakText([c.t, c.say, c.memo]), '카드 읽어 주기'));
+      f.append(h3, rich(c.say));
       if (c.code) {
         const code = node('pre', 'cc-code', c.code); f.append(code);
         if (c.stdin?.length) f.append(node('p', 'cc-in', '입력: ' + c.stdin.join(' / ')));

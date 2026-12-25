@@ -28,6 +28,7 @@ import { wrapCode } from './quiz-check.js';
 import { loadMath, MATH_LANGS } from './courses/math-index.js';
 import { loadPlus, PLUS_LANGS } from './courses/plus-index.js';
 import { setupEditorHelp } from './editor-help.js';
+import { loadView, saveView, applyView, readButton, speakText, stopSpeak, canSpeak } from './view-settings.js';
 import { newBadges, BADGES } from './badges.js';
 import { renderBadgeWall, toastBadges } from './badge-wall.js';
 import { loadDict, DICT_LANGS } from './dict/index.js';
@@ -399,6 +400,7 @@ function select(i, opts = {}) {
       output: shown + (fb ? `\n[채점 안내] ${fb}` : ''), error: lastRaw };
   }, aiFetch);
   $('guide').querySelector('.hints')?.after(ai);
+  addGuideRead(l);
   if (reviewing) { const bar = node('div', 'review-bar', '🔁 복습 중 · 처음 코드로 다시 풀어 보세요. 힌트와 AI 선생님도 쓸 수 있어요.'); bar.id = 'reviewBar'; $('guide').prepend(bar); }
   $('filename').textContent = l.id.replace(/^[a-z]+-/, '') + '.' + course.ext;
   editor.value = (reviewing ? progress.getRDraft(lang, l.id) : progress.getDraft(lang, l.id)) ?? l.starter; editor.scrollTop = 0; numbers();
@@ -782,6 +784,26 @@ const openCheck = () => { $('checkName').value = progress.load().name; renderChe
   if (!hero.openRoom('check', { langs }) && !$('checkScreen').open) $('checkScreen').showModal();
 };
 $('checkBtn').onclick = openCheck;
+// ---------- 글자 크기·읽기 도움(F-3) ----------
+function addGuideRead(l) {
+  const h = $('guide').querySelector('h1, h2, h3'); if (!h || h.querySelector('.read-btn')) return;
+  h.append(readButton(() => { const g = $('guide'); const t = s => g.querySelector(s)?.textContent || '';
+    return speakText([l.title, t('.lead'), t('.task')]); }, '안내 읽어 주기'));
+}
+(function setupView() {
+  const v = loadView(); applyView(v);
+  const box = $('viewSetBox'), btn = $('viewSetBtn');
+  const paint = () => { const c = loadView(); $('viewUi').value = c.ui; $('viewCode').value = c.code; $('viewWide').checked = c.wide; $('viewRead').checked = c.read;
+    $('viewRead').disabled = !canSpeak(); if (!canSpeak()) $('viewReadNote').textContent = '이 브라우저는 읽어 주기를 못 해요.'; };
+  const show = on => { box.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (on) paint(); };
+  btn.onclick = e => { e.stopPropagation(); show(box.hidden); };
+  box.onclick = e => e.stopPropagation();
+  const save = () => { saveView({ ui: +$('viewUi').value, code: +$('viewCode').value, wide: $('viewWide').checked, read: $('viewRead').checked }); if (!$('viewRead').checked) stopSpeak(); edHelp?.paint(); numbers(); };
+  ['viewUi', 'viewCode', 'viewWide', 'viewRead'].forEach(id => { $(id).onchange = save; });
+  document.addEventListener('click', () => show(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) show(false); });
+  addEventListener('hashchange', stopSpeak);
+})();
 // ---------- 업적·배지(F-2) ----------
 function bump(k) { progress.bump(k); checkBadges(); }
 // AI 선생님: 진짜 질문(암호 확인 말고)을 보낼 때만 센다

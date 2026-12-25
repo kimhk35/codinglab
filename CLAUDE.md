@@ -93,4 +93,7 @@
   셈은 progress `stats`(bump·noteDay — days 목록·bestDay·comeback)·받은 배지 `badges`. app.js bump(k)=셈+checkBadges(). 셈 자리: 실행·한 줄씩 보기·afterPass(틀린 뒤 정답·도전·복습·밤/아침·30초·3D·어두운 화면)·
   갤러리 가져가기·설계도·내보내기·사전 칸 열기·AI 질문(aiFetch, 암호 확인은 안 셈)·자유 실습장 새 파일(progress.freeNew 안). 확인 화면 #badgeBtn. 3D 책상 오른쪽 배지 선반(home3d setBadges, hero badgesTo3d).
   사진 `tools/shot-badges.mjs 폴더`.
+- 글자 크기·읽기 도움(F-3): `js/view-settings.js`(localStorage `coding-lab-view` {ui,code 0~3, wide, read}, 읽어 주기 = 브라우저 speechSynthesis 무료, readButton). theme.js 가 그리기 전에 html data-ui·data-code·data-wide 를 붙임.
+  화면 글자 = #guide·#out·#feedback·창 내용에 CSS zoom(쪽 전체는 안 함 — 3D 판 위치가 틀어짐), 코드 글자 = .codewrap pre·textarea 글자 크기(색칠 판도 같은 규칙이라 겹침 유지). 단추 #viewSetBtn·창 #viewSetBox(보기 도구 줄, 위로 열림).
+  🔊 = 안내 제목(app.js addGuideRead)·카드 앞면·사전 칸. 3D 실습 화면에서는 보기 도구 줄이 숨어 있어 첫 화면에서 바꾼다. 사진·폭 재기 `tools/shot-view.mjs 폴더`.
 - 글꼴 함정: 맑은 고딕은 역슬래시를 ₩ 로 그린다 → style.css 맨 위 @font-face 'BackslashFix'(U+005C 한 글자만 Segoe UI)를 본문 글꼴 맨 앞에 둠. 지우지 말 것.
