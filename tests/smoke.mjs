@@ -2065,6 +2065,25 @@ check('퍼즐: 「🧩 퍼즐」로 열고, 틀리면 빨간 줄, 바른 순서�
   await page.context().close();
 });
 
+// ---------- 기억 그림(R-3) ----------
+check('기억 그림: 딕셔너리는 이름표 서랍, 재귀는 호출 더미(위가 지금), 돌려줄 때 돌려준 값', async () => {
+  const page = await open(); await ready(page);
+  await page.fill('#editor', 'age = {"지민": 14}\nage["서준"] = 15\ndef fact(n):\n    if n == 1:\n        return 1\n    return n * fact(n - 1)\nprint(fact(3))');
+  await page.click('#stepBtn'); await page.waitForSelector('#stepPanel:not([hidden])');
+  for (let i = 0; i < 2; i++) await page.click('#stepNext');
+  const keys = await page.$$eval('#varBoxes .box.dict .dk', e => e.map(x => x.textContent));
+  assert(JSON.stringify(keys) === JSON.stringify(["'지민'", "'서준'"]), '서랍 이름표: ' + keys);
+  let pile = [];
+  for (let i = 0; i < 20 && pile.length < 4; i++) { await page.click('#stepNext'); pile = await page.$$eval('#callPile .pile-row', e => e.map(x => x.textContent)); }
+  assert(pile[0].includes('n = 1') && pile[0].includes('지금') && pile[1].includes('n = 2') && pile[2].includes('n = 3') && pile[3].includes('바깥'), '호출 더미: ' + pile.join(' | '));
+  assert(await page.$eval('#varBoxes', e => e.lastElementChild.id === 'callPile'), '호출 더미가 맨 위(마지막 자식)가 아님');
+  let back = '';
+  for (let i = 0; i < 10 && !back; i++) { await page.click('#stepNext'); back = await page.$eval('#callPile', e => e.querySelector('.pile-row.back')?.textContent || '').catch(() => ''); }
+  assert(back.includes('1 돌려주고'), '돌려준 값: ' + back);
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
 // ---------- 버그 잡기(R-2) ----------
 check('버그: 「🐞 버그」로 열고, 틀린 줄을 고르면 괜찮다고, 맞는 줄을 고르면 고치기로, 답을 바로 찍으면 막고, 고치면 정답·진도 저장', async () => {
   const page = await open(); await ready(page);

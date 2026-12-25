@@ -119,6 +119,9 @@
   확인 `node tools/check-puzzle.mjs <언어> [--port]`, 사진 `tools/shot-puzzle.mjs 폴더 [언어] [단원]`.
 - 버그 잡기(R-2): 자료 `js/bugs/<언어>.js`(단원마다 3개, kind error·logic, code·fix 는 bad 줄만 다름 — 모양은 bugs/index.js), 규칙 `js/bug-check.js`(changedLines·judgeBug — 결과가 맞고 바꾼 줄이 bad+2 이하여야 정답),
   화면 `js/bug.js`(창 #bugPanel, 1단계 줄 고르기 → 2단계 직접 고쳐 실행 · MATLAB 은 줄 고르기만), 연결 app.js bugFor·openBug(#bugBtn), 진도 progress `bugs`. 확인 `node tools/check-bug.mjs <언어>`, 사진 `tools/shot-bug.mjs 폴더 [언어]`.
+- 기억 그림(R-3): Python 기록에 딕셔너리(t '딕셔너리', keys·items — python-worker _val)를 담고 stepper.js 가 이름표 서랍(.box.dict)으로 그린다. 호출 더미 #callPile = viz.js pileRows(위가 지금·돌려준 값·맨 아래 바깥),
+  #varBoxes 는 column-reverse 라 마지막에 넣어야 맨 위. 같은 함수를 여러 번 부르면 상자 제목에 「n번째로 부른 것」. 3D 값 상자도 딕셔너리는 「이름표:값」(cubes.js, boxData keys). 사진 `tools/shot-memory.mjs 폴더 [off|full]`.
+- picoc 함정 더: 구조체 안 `int x, y;` 한 줄 선언 못 함, `struct P p = {3, 4};` 처음 채우기 못 함, int main 에 return 없으면 오류, main( 이 있으면 겉봉투가 없으니 #include 를 직접.
 - 스타일 함정: theme-css.mjs 는 style.css 의 「테마 색(자동…)」 표시부터 끝까지를 매번 새로 쓴다 → 새 규칙은 파일 끝에 덧붙이지 말고 「어두운 화면 손질(G-1)」 묶음 위에 넣는다(Q-3 ① 규칙이 한 번 지워졌음).
 - 시험 고치는 node 스크립트 함정: `s.replace(a, b)` 의 b 안 `$$`·`$&` 는 특수 문자로 바뀐다(`$$eval`→`$eval`) → `s.replace(a, () => b)` 로 쓴다.
 - 글꼴 함정: 맑은 고딕은 역슬래시를 ₩ 로 그린다 → style.css 맨 위 @font-face 'BackslashFix'(U+005C 한 글자만 Segoe UI)를 본문 글꼴 맨 앞에 둠. 지우지 말 것.

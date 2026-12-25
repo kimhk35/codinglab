@@ -1,6 +1,6 @@
 // 한 줄씩 보기: 추적 기록(steps)을 앞뒤로 넘기며 지금 줄·변수 상자·출력을 보여 준다.
 import { describeStep } from './explain-step.js';
-import { skippedLines, condTaken, loopIndex, lineCounts, loopBacks, outputSources, series } from './viz.js';
+import { skippedLines, condTaken, loopIndex, lineCounts, loopBacks, outputSources, series, pileRows } from './viz.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -14,7 +14,7 @@ export const watchLine = fn => { onLine = fn; };
 const boxData = (fr, prev, title, top) => ({
   title, top, vars: Object.entries(fr.vars).map(([name, v]) => {
     const at = v.items && top ? pointerAt(name, fr.func === '<module>' ? null : fr.func) : null;
-    return { name, v: v.v, t: v.t, items: v.items || null, n: v.n ?? 0, at: at ? at.i : -1, before: prev?.[name]?.n ?? v.n ?? 0, changed: !prev || !(name in prev) || prev[name].v !== v.v };
+    return { name, v: v.v, t: v.t, items: v.items || null, keys: v.t === '딕셔너리' ? v.keys : null, n: v.n ?? 0, at: at ? at.i : -1, before: prev?.[name]?.n ?? v.n ?? 0, changed: !prev || !(name in prev) || prev[name].v !== v.v };
   })
 });
 
@@ -77,17 +77,18 @@ function boxGroup(title, scope, prevScope, func, upto, pointer = true) {
     hist.forEach(v => { h.append(node('s', '', v), document.createTextNode(' → ')); });
     if (val.items) {
       // B. 리스트는 번호 붙은 칸으로. 새로 붙은 칸, for 가 지금 꺼낸 칸을 표시한다.
-      box.classList.add('list');
+      box.classList.add('list'); if (val.t === '딕셔너리') box.classList.add('dict');
       const before = prevScope?.[n]?.n ?? val.n, at = pointer ? pointerAt(n, func) : null;
       const row2 = node('div', 'cells');
       val.items.forEach((it, i) => {
         const c = node('div', 'cell' + (i >= before ? ' new' : '') + (at && at.i === i ? ' cur' : ''));
         const base = meta.base ?? 0;
+        if (val.t === '딕셔너리') { c.append(node('div', 'dk', val.keys[i]), node('div', 'cv', it)); c.title = `${val.keys[i]} 서랍`; row2.append(c); return; }
         c.append(node('div', 'ptr', at && at.i === i ? '▼ ' + at.name : ''), node('div', 'cv', it), node('div', 'ci', val.keys ? val.keys[i] : `[${i + base}]` + (base === 0 && val.t === '리스트' && i === val.n - 1 ? ' [-1]' : '')));
         row2.append(c);
       });
       if (val.n > val.items.length) row2.append(node('div', 'more', `… ${val.n - val.items.length}칸 더`));
-      if (!val.n) row2.append(node('div', 'cell empty-list', val.t === '벡터' ? '빈 벡터' : '빈 리스트'));
+      if (!val.n) row2.append(node('div', 'cell empty-list', val.t === '벡터' ? '빈 벡터' : val.t === '딕셔너리' ? '빈 딕셔너리' : '빈 리스트'));
       box.append(tag, row2);
     } else box.append(tag, node('div', 'val' + (val.t === '글자' || val.t === '리스트' || val.t === '벡터' || val.t === '구조체' ? ' long' : ''), val.v), node('small', 'type', val.t), h);
     row.append(box);
@@ -121,7 +122,8 @@ function show(n) {
     stack.forEach((fr, i) => {
       const isTop = i === stack.length - 1, mod = fr.func === '<module>';
       const prev = prevStack[i] && prevStack[i].func === fr.func ? prevStack[i].vars : (mod ? cur.globals : {});
-      const title = mod ? (stack.length > 1 ? '바깥 상자' : '') : `${fr.func} 안의 상자`;
+      const nth = stack.slice(1, i + 1).filter(x => x.func === fr.func).length, many = stack.filter(x => x.func === fr.func).length > 1;
+      const title = mod ? (stack.length > 1 ? '바깥 상자' : '') : `${fr.func} 안의 상자` + (many ? ` (${nth}번째로 부른 것)` : '');
       frames.push(boxData(fr, prev, title, isTop));
       const g = boxGroup(title, fr.vars, prev, mod ? null : fr.func, isTop || mod ? upto : -1, isTop);
       g.dataset.func = fr.func;
@@ -129,6 +131,8 @@ function show(n) {
       boxes.append(g);
     });
   } else boxes.append(node('span', 'empty', '아직 만든 상자가 없어요.'));
+  // 상자 칸은 아래에서 위로 쌓으므로(column-reverse) 호출 더미는 마지막에 넣어야 맨 위에 보인다
+  if (state && k > 0) callPile(boxes, state.stack || [], k < steps.length && state.back ? state.ret : null);
   onBoxes(frames);
   const ret = $('retArrow'), rets = k > 0 && k < steps.length && state.back ? [state.ret] : null;
   ret.replaceChildren();
@@ -140,6 +144,21 @@ function show(n) {
   renderGraph(state);
   renderCond(cur);
   renderMarks();
+}
+
+// R-3 호출 더미: 함수를 부를 때마다 위로 쌓이는 상자. 위가 지금 실행 중인 함수, 돌려준 값은 맨 위에 잠깐.
+function callPile(boxes, stack, ret) {
+  const rows = pileRows(stack, ret); if (!rows.length) return;
+  const g = node('div', 'pile'); g.id = 'callPile';
+  g.append(node('div', 'pile-title', '호출 더미 · 위가 지금'));
+  for (const r of rows) {
+    const row = node('div', 'pile-row' + (r.now ? ' now' : '') + (r.back !== undefined ? ' back' : '') + (r.base ? ' base' : ''));
+    row.append(node('b', '', r.base || r.back !== undefined ? r.func : `${r.func}(${r.args})`));
+    if (r.now) row.append(node('span', 'pile-tag', '← 지금'));
+    if (r.back !== undefined) row.append(node('span', 'pile-tag', `${r.back} 돌려주고 빠져요 ↓`));
+    g.append(row);
+  }
+  boxes.append(g);
 }
 
 function placeLineMark(cur) {

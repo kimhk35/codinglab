@@ -47,12 +47,18 @@ def _val(o):
     elif isinstance(o, (int, float)): t = '수'
     elif isinstance(o, str): t = '글자'
     elif isinstance(o, (list, tuple)): t = '리스트'
+    elif isinstance(o, dict): t = '딕셔너리'
     elif o is None: t = '없음'
     else: t = '기타'
     v = {'v': _short(o, 40), 't': t}
     if isinstance(o, (list, tuple)):
         v['n'] = len(o)
         v['items'] = [_short(e, 20) for e in o[:20]]
+    elif isinstance(o, dict):
+        ks = list(o.keys())[:12]
+        v['n'] = len(o)
+        v['keys'] = [_short(k, 14) for k in ks]
+        v['items'] = [_short(o[k], 20) for k in ks]
     return v
 def _vars(d):
     return {k: _val(v) for k, v in list(d.items()) if not k.startswith('__') and not isinstance(v, (types.ModuleType, type))}

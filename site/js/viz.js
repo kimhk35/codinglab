@@ -137,3 +137,14 @@ export function errorLocation(raw) {
   }
   return { line, col };
 }
+
+// R-3 호출 더미 줄: 위가 지금 실행 중인 함수, 돌려준 값은 맨 위에 잠깐, 맨 아래는 바깥
+export function pileRows(stack, ret) {
+  const fs = stack.filter(f => f.func !== '<module>');
+  if (!fs.length && !ret) return [];
+  const short = vars => Object.entries(vars).filter(([, v]) => v.t !== '함수').slice(0, 3).map(([n, v]) => `${n} = ${String(v.v).length > 12 ? String(v.v).slice(0, 11) + '…' : v.v}`).join(', ');
+  const rows = fs.map((f, i) => ({ func: f.func, args: short(f.vars), now: i === fs.length - 1 && !ret })).reverse();
+  if (ret) rows.unshift({ func: ret.func, args: '', back: ret.v });
+  rows.push({ func: '바깥(처음 코드)', args: '', base: true });
+  return rows;
+}

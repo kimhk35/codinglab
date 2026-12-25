@@ -25,8 +25,9 @@ export function createCubes(w, parent) {
     const o = new Group(); let width;
     if (v.items) {
       const items = v.items.slice(0, SHOW), rest = v.n - items.length; let x = 0;
-      const cell = (text, color) => { const t = cut(text, 7), cw = Math.max(SMALL, .2 + t.length * .12), m = cube(t, color, cw, SMALL, x + cw / 2, 0, o); x += cw + .03; return m; };
+      const cell = (text, color) => { const t = cut(text, v.keys ? 9 : 7), cw = Math.max(SMALL, .2 + t.length * .12), m = cube(t, color, cw, SMALL, x + cw / 2, 0, o); x += cw + .03; return m; };
       items.forEach((it, i) => {
+        if (v.keys) it = String(v.keys[i]).replace(/^['"]|['"]$/g, '') + ':' + it; // 딕셔너리 서랍 = 이름표:값
         const m = cell(it, i === v.at ? '#c97a1e' : i >= v.before ? '#2f9a68' : '#3f6aa0');
         if (i === v.at) m.position.y += .16; // for 가 지금 꺼낸 칸은 솟아 있다
         if (i >= v.before) drop(m);
