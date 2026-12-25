@@ -10,8 +10,25 @@ export const LANG_NAMES = { py: 'Python', r: 'R', c: 'C', m: 'MATLAB' };
 export const CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
 const PEND = 'coding-lab-join', CACHE = 'coding-lab-classes';
 
-/** 친 글을 반 코드 모양으로: 대문자, 글자·숫자만, 6자 */
-export const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+// 키보드가 한글 상태여도 같은 자판의 영어로 바꾼다(두벌식). 예: ㅏ→K, 하→GK
+const KO_KEY = { ㅂ:'q',ㅈ:'w',ㄷ:'e',ㄱ:'r',ㅅ:'t',ㅛ:'y',ㅕ:'u',ㅑ:'i',ㅐ:'o',ㅔ:'p',ㅁ:'a',ㄴ:'s',ㅇ:'d',ㄹ:'f',ㅎ:'g',ㅗ:'h',ㅓ:'j',ㅏ:'k',ㅣ:'l',
+  ㅋ:'z',ㅌ:'x',ㅊ:'c',ㅍ:'v',ㅠ:'b',ㅜ:'n',ㅡ:'m',ㅃ:'q',ㅉ:'w',ㄸ:'e',ㄲ:'r',ㅆ:'t',ㅒ:'o',ㅖ:'p',
+  ㄳ:'rt',ㄵ:'sw',ㄶ:'sg',ㄺ:'fr',ㄻ:'fa',ㄼ:'fq',ㄽ:'ft',ㄾ:'fx',ㄿ:'fv',ㅀ:'fg',ㅄ:'qt',
+  ㅘ:'hk',ㅙ:'ho',ㅚ:'hl',ㅝ:'nj',ㅞ:'np',ㅟ:'nl',ㅢ:'ml' };
+const KO_L = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', KO_V = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+const KO_T = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+export function koToKeys(s) {
+  let out = '';
+  for (const ch of String(s || '')) {
+    const n = ch.charCodeAt(0) - 0xAC00;
+    if (n >= 0 && n < 11172) {
+      out += KO_KEY[KO_L[Math.floor(n / 588)]] + KO_KEY[KO_V[Math.floor((n % 588) / 28)]] + (n % 28 ? KO_KEY[KO_T[n % 28]] : '');
+    } else out += KO_KEY[ch] || ch;
+  }
+  return out;
+}
+/** 친 글을 반 코드 모양으로: 한글 자판도 영어로, 대문자, 글자·숫자만, 6자 */
+export const cleanCode = s => koToKeys(s).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
 /** 주소의 #join=코드 → 코드(없으면 null) */
 export function readJoinHash(hash) {
   const m = /^#join=([A-Za-z0-9]{6})$/.exec(String(hash || ''));
@@ -98,7 +115,10 @@ export function setupClasses({ account, lang = () => 'py', courseOf = () => null
       } catch { if (my === ask) { peek.hidden = false; peek.className = 'cl-peek no'; peek.textContent = SAY.net; } }
       paint();
     }
-    codeIn.addEventListener('input', () => { const c = cleanCode(codeIn.value); if (codeIn.value !== c) codeIn.value = c; clearTimeout(t); t = setTimeout(look, 250); });
+    // 한글 조합 중에 칸을 바꾸면 글자가 겹칠 수 있어, 조합이 끝날 때(compositionend)도 한 번 더 바꾼다
+    const fixCode = () => { const c = cleanCode(codeIn.value); if (codeIn.value !== c) codeIn.value = c; clearTimeout(t); t = setTimeout(look, 250); };
+    codeIn.addEventListener('input', e => { if (!e.isComposing) fixCode(); });
+    codeIn.addEventListener('compositionend', () => setTimeout(fixCode, 0));
     nameIn.addEventListener('input', paint);
     async function go() {
       yes.disabled = true; out.textContent = '';

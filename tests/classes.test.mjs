@@ -7,6 +7,10 @@ test('반 코드 다듬기: 소문자·빈칸·기호를 지우고 6자', () => 
   assert.equal(cleanCode(' k7q-x2m '), 'K7QX2M');
   assert.equal(cleanCode('abcdefgh'), 'ABCDEF');
   assert.equal(cleanCode(null), '');
+  // 한글 자판 상태로 친 것도 영어로(K7QX2M → ㅏ7ㅂㅌ2ㅡ, 하=GK, ㅘ=HK)
+  assert.equal(cleanCode('ㅏ7ㅂㅌ2ㅡ'), 'K7QX2M');
+  assert.equal(cleanCode('하3ㅘ'), 'GK3HK');
+  assert.equal(cleanCode('닭'), 'EKFR');
 });
 test('반 코드 모양: 헷갈리는 0·O·1·I 는 없음', () => {
   assert.ok(CODE_RE.test('K7QX2M'));
