@@ -2065,6 +2065,114 @@ check('퍼즐: 「🧩 퍼즐」로 열고, 틀리면 빨간 줄, 바른 순서�
   await page.context().close();
 });
 
+// ---------- 어디서나 이어 하기(L-1): 가짜 Supabase 로 로그인·합치기·자동 저장·로그아웃 ----------
+const SB = 'https://fake-sb.test';
+const b64u = o => Buffer.from(JSON.stringify(o)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const FAKE_JWT = 'h.' + b64u({ sub: '00000000-0000-0000-0000-0000000000a1', email: 'kim@test.kr', user_metadata: { full_name: '김코딩' } }) + '.s';
+// 서버 한 줄(row)을 시험이 들여다보고 바꿀 수 있게 돌려준다
+async function fakeCloud(ctx, { row = null, off = false } = {}) {
+  const sv = { row, calls: [] };
+  await ctx.route('**/api/auth-config', r => r.fulfill({ status: off ? 503 : 200, contentType: 'application/json', body: JSON.stringify(off ? { ok: false } : { ok: true, url: SB, key: 'pk' }) }));
+  await ctx.route(SB + '/**', async route => {
+    const req = route.request(), u = new URL(req.url()), m = req.method();
+    sv.calls.push(m + ' ' + u.pathname);
+    if (u.pathname === '/auth/v1/authorize') { const back = u.searchParams.get('redirect_to'); return route.fulfill({ status: 302, headers: { location: back + '#access_token=' + FAKE_JWT + '&refresh_token=rt&expires_in=3600&token_type=bearer' } }); }
+    if (u.pathname === '/auth/v1/logout') return route.fulfill({ status: 204 });
+    if (u.pathname !== '/rest/v1/codinglab_progress') return route.fulfill({ status: 404 });
+    const json = (st, b) => route.fulfill({ status: st, contentType: 'application/json', body: JSON.stringify(b) });
+    if (m === 'GET') return json(200, sv.row ? [{ data: sv.row.data, rev: sv.row.rev }] : []);
+    if (m === 'POST') { if (sv.row) return json(409, {}); const b = JSON.parse(req.postData()); sv.row = { data: b.data, rev: 1 }; return json(201, [sv.row]); }
+    if (m === 'PATCH') { const rev = Number(u.searchParams.get('rev').replace('eq.', '')); if (!sv.row || sv.row.rev !== rev) return json(200, []); const b = JSON.parse(req.postData()); sv.row = { data: b.data, rev: b.rev }; return json(200, [sv.row]); }
+    if (m === 'DELETE') { sv.row = null; return route.fulfill({ status: 204 }); }
+    return route.fulfill({ status: 405 });
+  });
+  return sv;
+}
+async function openCloud(opts = {}) {
+  const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 } });
+  await seenTour(ctx);
+  await ctx.addInitScript(([seed]) => { try { localStorage.setItem('coding-lab-3d', 'off'); if (seed && !sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('coding-lab-v2', JSON.stringify(seed)); } } catch { /* 무시 */ } }, [opts.seed || null]);
+  const sv = await fakeCloud(ctx, opts);
+  const page = await ctx.newPage(); page.errors = [];
+  page.on('pageerror', e => page.errors.push(String(e)));
+  await page.goto(opts.home ? base : WORK(), { waitUntil: 'load' });
+  return { page, sv, ctx };
+}
+const localP = page => page.evaluate(() => JSON.parse(localStorage.getItem('coding-lab-v2') || '{}'));
+const seedP = done => ({ app: 'coding-lab', v: 2, name: '', done: { py: done }, drafts: {}, last: {}, review: {}, rdrafts: {}, rday: { day: '', n: 0 }, free: {} });
+async function signIn(page) {
+  await page.waitForSelector('#acctBtn:not([hidden])');
+  await page.click('#acctBtn'); await page.waitForSelector('#loginPanel[open]');
+  await Promise.all([page.waitForURL(u => !String(u).includes('access_token') && !String(u).includes('fake-sb')), page.click('#loginGoogle')]);
+  await page.waitForFunction(() => document.getElementById('acctBtn')?.classList.contains('in'));
+}
+check('로그인: 단추 → 로그인 창 → Google → 돌아오면 주소를 치우고 이름 표시, 이 컴퓨터 진도를 계정에 저장', async () => {
+  const { page, sv, ctx } = await openCloud({ home: true, seed: seedP({ 'py-u1-01': 1 }) });
+  assert((await page.textContent('#acctBtn')).includes('로그인'), '로그인 단추 글');
+  await signIn(page);
+  assert(!(await page.evaluate(() => location.hash)).includes('access_token'), '주소에 열쇠가 남음');
+  assert((await page.textContent('#acctBtn')).includes('김'), '이름 표시');
+  for (let i = 0; i < 100 && !sv.row; i++) await page.waitForTimeout(100);
+  await page.waitForFunction(() => document.querySelector('#acctBtn .ac-dot')?.classList.contains('idle'));
+  assert(sv.row?.data?.done?.py?.['py-u1-01'], '서버에 진도가 안 올라감: ' + JSON.stringify(sv.calls));
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await ctx.close();
+});
+check('로그인: 두 곳에 진도가 있으면 물어보고 합침(잃는 것 없음), 서버 판 번호가 오름', async () => {
+  const remote = seedP({ 'py-u1-01': 1, 'py-u1-02': 2 });
+  const { page, sv, ctx } = await openCloud({ home: true, seed: seedP({ 'py-u1-03': 3 }), row: { data: remote, rev: 5 } });
+  await signIn(page);
+  await page.waitForSelector('#syncPanel[open] #syMerge');
+  assert((await page.textContent('#syncBody')).includes('Python 3개'), '합치면 3개라고 안 나옴: ' + await page.textContent('#syncBody'));
+  await page.click('#syMerge');
+  await page.waitForFunction(() => document.querySelector('#acctBtn .ac-dot')?.classList.contains('idle'));
+  const done = Object.keys((await localP(page)).done.py).sort();
+  assert(done.join() === 'py-u1-01,py-u1-02,py-u1-03', '이 컴퓨터 진도: ' + done);
+  assert(sv.row.rev === 6 && Object.keys(sv.row.data.done.py).length === 3, '서버: ' + JSON.stringify({ rev: sv.row.rev, done: sv.row.data.done }));
+  await ctx.close();
+});
+check('자동 저장: 코드를 고치면 몇 초 뒤 올라가고, 그 사이 다른 컴퓨터가 올린 진도와 합쳐짐', async () => {
+  const { page, sv, ctx } = await openCloud({ seed: seedP({ 'py-u1-01': 1 }) });
+  await signIn(page);
+  for (let i = 0; i < 100 && !sv.row; i++) await page.waitForTimeout(100); // 처음 저장이 서버에 닿을 때까지
+  await page.waitForFunction(() => document.querySelector('#acctBtn .ac-dot')?.classList.contains('idle'));
+  assert(sv.row, '처음 저장이 안 올라감');
+  // 다른 컴퓨터가 그 사이에 올림
+  sv.row = { data: { ...sv.row.data, done: { py: { ...sv.row.data.done.py, 'py-u2-01': 9 } } }, rev: sv.row.rev + 1 };
+  await page.click('#editor'); await page.keyboard.press('End'); await page.keyboard.type('\n# 집에서 쓴 줄');
+  await page.waitForFunction(() => document.querySelector('#acctBtn .ac-dot')?.classList.contains('pending'));
+  await page.waitForFunction(() => document.querySelector('#acctBtn .ac-dot')?.classList.contains('idle'), null, { timeout: 15000 });
+  const d = sv.row.data;
+  assert(d.done.py['py-u2-01'] && Object.values(d.drafts.py || {}).some(c => c.includes('집에서 쓴 줄')), '서버에 둘 다 있어야 함: ' + JSON.stringify({ done: d.done, drafts: d.drafts }));
+  assert((await localP(page)).done.py['py-u2-01'], '다른 컴퓨터 진도가 이 컴퓨터로 안 옴');
+  await ctx.close();
+});
+check('로그아웃: 메뉴 → 「이 컴퓨터에서도 지우기」면 진도를 지우고 다시 로그인 단추', async () => {
+  const { page, ctx } = await openCloud({ home: true, seed: seedP({ 'py-u1-01': 1 }) });
+  await signIn(page); await page.waitForFunction(() => document.querySelector('#acctBtn .ac-dot')?.classList.contains('idle'));
+  await page.click('#acctBtn'); await page.waitForSelector('#acctMenu:not([hidden]) #amOut');
+  assert((await page.textContent('#acctMenu')).includes('kim@test.kr'), '메뉴에 이메일');
+  await page.click('#amOut'); await page.waitForSelector('#syncPanel[open] #syOutWipe');
+  await Promise.all([page.waitForEvent('load'), page.click('#syOutWipe')]);
+  await page.waitForSelector('#acctBtn:not([hidden])');
+  assert(!(await page.$('#acctBtn.in')), '아직 로그인 상태');
+  assert(!Object.keys((await localP(page)).done?.py || {}).length, '이 컴퓨터 진도가 남음');
+  assert(!(await page.evaluate(() => localStorage.getItem('coding-lab-auth'))), '열쇠가 남음');
+  await ctx.close();
+});
+check('로그인: 서버 설정이 없으면 단추를 숨기고, 첫 정답 뒤 권유는 한 번만', async () => {
+  const off = await openCloud({ home: true, off: true });
+  await off.page.waitForTimeout(800); assert(await off.page.isHidden('#acctBtn'), '설정이 없는데 단추가 보임'); await off.ctx.close();
+  const { page, ctx } = await openCloud({});
+  await page.waitForSelector('#acctBtn:not([hidden])');
+  await page.evaluate(async () => { const s = (await import('./js/courses/py.js')).default.lessons[0]; const e = document.getElementById('editor'); e.value = s.solution; e.dispatchEvent(new Event('input')); });
+  await page.click('#runBtn'); await page.waitForSelector('#syncToast:not([hidden]) .st-link', { timeout: 20000 });
+  assert((await page.textContent('#syncToast')).includes('로그인'), '권유 글');
+  await page.click('#syncToast .st-x');
+  assert(await page.evaluate(() => localStorage.getItem('coding-lab-login-nudge')) === '1', '권유를 봤다는 표시');
+  await ctx.close();
+});
+
 // ---------- 학습 보고서·수료증(R-6) ----------
 check('보고서: 확인 화면 → 보고서(이름은 저장 안 함), 다 마친 언어만 수료증, 인쇄 모양은 보고서만', async () => {
   const page = await open(); await ready(page);

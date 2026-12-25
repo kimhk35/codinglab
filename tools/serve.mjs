@@ -5,6 +5,7 @@ import { extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { askTeacher } from '../site/api/_teacher.mjs';
 import { aiEnv } from './ai-env.mjs';
+import { authConfig } from '../site/api/auth-config.mjs';
 
 const root = resolve(fileURLToPath(new URL('../site/', import.meta.url)));
 const port = Number(process.argv[2]) || 5173;
@@ -27,6 +28,7 @@ async function aiRoute(req, res) {
 export function startServer(p = port) {
   const server = createServer(async (req, res) => {
     if (req.method === 'POST' && req.url.split('?')[0] === '/api/ai-teacher') { await aiRoute(req, res); return; }
+    if (req.method === 'GET' && req.url.split('?')[0] === '/api/auth-config') { let env = {}; try { env = aiEnv(); } catch { /* 보관소 없음 */ } const r = authConfig(env); res.writeHead(r.status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }).end(JSON.stringify(r.json)); return; }
     try {
       let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
       let file = normalize(join(root, path));

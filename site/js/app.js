@@ -47,6 +47,7 @@ import { findErrorEntry } from './dict-check.js';
 import { renderDict, underlineTerms } from './dictionary.js';
 import { loadGallery, GALLERY_LANGS, GALLERY_CATS } from './gallery/index.js';
 import { renderGallery } from './gallery.js';
+import { setupAccount } from './account.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -60,6 +61,7 @@ const tracks = {
 const courses = Object.values(tracks).map(t => t.course).filter(Boolean);
 let storage = null; try { storage = window.localStorage; } catch { /* 막힌 저장소 */ }
 const progress = createProgress(storage);
+let account = null; // 어디서나 이어 하기(L-1), 아래에서 켠다
 let lang = tracks[progress.getLang()]?.course ? progress.getLang() : 'py', course = tracks[lang].course, idx = 0, touring = false;
 let part = 'basic'; // 수학과 함께 코딩(C-3)·도전 실습(C-4): 'basic' | 'math' | 'plus'
 const mathStore = {}, plusStore = {};
@@ -701,6 +703,7 @@ function award(l, fullBefore) {
   return { stars: n, trophy, why: starWhy(attempt) + (r.before > n ? ` (가장 좋았던 기록 ★${r.before}은 그대로 남아요)` : '') };
 }
 function afterPass(l, wasDone) {
+  setTimeout(() => account?.nudge(), 2500); // 첫 정답 뒤 한 번만 로그인 권유(L-1)
   const res = progress.notePass(lang, l.id, { review: reviewing, wasDone });
   // 업적·배지(F-2) 셈
   const now = new Date(), h = now.getHours();
@@ -1088,6 +1091,15 @@ hero = mountHero({ course, progress, lang, onTour: () => tour.start(), onPick(i)
 setView();
 paintReview();
 paintDaily();
+
+// ---------- 어디서나 이어 하기(L-1) ----------
+account = setupAccount({ progress, onBump: k => bump(k) });
+// 다른 컴퓨터 진도를 받아 합쳤으면 화면을 새로 그린다(실행 중·연습 중·자유 실습장이면 건드리지 않음)
+addEventListener('coding-lab-synced', () => {
+  paintReview(); paintDaily(); hero?.setCourse(course, lang);
+  if (running || touring || freeLang) return;
+  paintTracks(); select(idx);
+});
 
 // 정답 소리 켜고 끄기(G-3, 기본 끔)
 {

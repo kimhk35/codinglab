@@ -18,7 +18,9 @@ export function createProgress(storage) {
     const raw = storage?.getItem(KEY);
     if (raw) { const s = JSON.parse(raw); if (s?.app === 'coding-lab') state = { ...empty(), ...s }; }
   } catch { /* 막힌 저장소: 메모리만 씀 */ }
-  const save = () => { try { storage?.setItem(KEY, JSON.stringify(state)); } catch { /* 무시 */ } };
+  // 어디서나 이어 하기(L-1): 저장할 때마다 듣는 곳(account.js)에 알린다
+  const listeners = new Set();
+  const save = () => { try { storage?.setItem(KEY, JSON.stringify(state)); } catch { /* 무시 */ } for (const fn of listeners) { try { fn(); } catch { /* 듣는 곳 오류는 무시 */ } } };
   const bucket = (k, lang) => ((state[k] ??= {})[lang] ??= {});
   // 날짜가 된 복습 전부(언어 상관없이), 오래 기다린 것부터
   const waiting = until => Object.entries(state.review || {}).flatMap(([lang, b]) => Object.entries(b || {})
@@ -45,7 +47,7 @@ export function createProgress(storage) {
     load: () => state,
     markDone(lang, id) { bucket('done', lang)[id] = Date.now(); save(); },
     isDone: (lang, id) => Boolean(state.done[lang]?.[id]),
-    setDraft(lang, id, code) { bucket('drafts', lang)[id] = code; save(); },
+    setDraft(lang, id, code, now = Date.now()) { bucket('drafts', lang)[id] = code; bucket('dtime', lang)[id] = now; save(); }, // dtime = 고친 시각(합치기 때 더 나중 것)
     getDraft: (lang, id) => state.drafts[lang]?.[id],
     clearDraft(lang, id) { delete bucket('drafts', lang)[id]; save(); },
     setLast(lang, id) { state.last[lang] = id; save(); },
@@ -173,6 +175,10 @@ export function createProgress(storage) {
     setRDraft(lang, id, code) { bucket('rdrafts', lang)[id] = code; save(); },
     clearRDraft(lang, id) { delete bucket('rdrafts', lang)[id]; save(); },
     exportJSON: () => JSON.stringify(state, null, 1),
+    // 어디서나 이어 하기(L-1)
+    snapshot: () => JSON.parse(JSON.stringify(state)),
+    replaceAll(s) { if (s?.app !== 'coding-lab') return false; state = { ...empty(), ...JSON.parse(JSON.stringify(s)) }; save(); return true; },
+    onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     importJSON(text) {
       let s;
       try { s = JSON.parse(text); } catch { return { ok: false, message: '진도 파일을 읽을 수 없어요. 코딩랩에서 내보낸 파일인지 확인하세요.' }; }

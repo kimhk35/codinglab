@@ -129,6 +129,13 @@
 - 학습 보고서·수료증(R-6): `js/report.js`(reportData 순수 함수 + renderReport), 확인 화면 #reportBtn → 창 #reportPanel. 이름 #reportName 은 저장하지 않음. 기본 과정을 다 마친 언어만 #reportCert.
   인쇄 = body.printing + @media print(보고서만, 색은 늘 밝게 고정). 사진·PDF `tools/shot-report.mjs 폴더 [light|dark]`.
 - 안내 칸 단추(카드·퀴즈·퍼즐·버그)는 mbLabel(그림 + .mb-w 낱말) — 3D 실습 판에서는 낱말을 숨긴다(줄이 꺾이면 AI 선생님 칸이 판 밖으로 밀려 시험이 걸림).
+- 어디서나 이어 하기(L-1, 2026-12-25 승인, 시안 `확인-로그인-시안.html`): Google 로그인은 골라서. Supabase mathmckay(이미 Google 켜짐, 다른 사이트와 같은 계정 — 계정 자체를 지우면 안 됨)
+  표 `codinglab_progress`(user_id·data jsonb·rev, RLS 자기 줄만, 8MB 제한). 라이브러리 없이 `js/account.js`가 /auth/v1/authorize(암시적 흐름, 돌아온 #access_token 은 모듈을 읽자마자 치움)·/rest/v1 를 직접 부른다.
+  설정은 `site/api/auth-config.mjs`(SUPABASE_URL·CODINGLAB_SUPABASE_PUBLISHABLE_KEY — 공개 열쇠도 코드에 안 적음, 미리보기는 serve.mjs 가 열쇠 보관소에서). 설정이 없으면 단추 #acctBtn 숨김.
+  합치기 `js/sync-merge.js` merge3(base, local, remote) = 세 갈래(base = localStorage coding-lab-sync-base, 처음엔 null → 합집합). 쓰던 코드는 progress dtime(고친 시각)으로 더 나중 것, 진 쪽은 자유 실습장 「(다른 컴퓨터)」.
+  올리기 = 고친 뒤 4초(최대 20초) 모아 PATCH rev=eq.N(다른 컴퓨터가 먼저 올렸으면 받아서 합치고 다시). 설정(글자·밝기·3D)은 안 올림. 받은 진도를 넣으면 'coding-lab-synced' 이벤트로 app.js 가 다시 그림.
+  메뉴 줄이 꽉 차서 1500 이하는 이름·NEW·연결 표시 글자(.nb-t)를 숨기고, 900 이하 로고 글자, 560 이하 로고·연결 표시를 숨긴다 — 폭 재기 `tools/probe-acct-width.mjs`. 시험은 가짜 Supabase(fakeCloud), 사진 `tools/shot-login.mjs 폴더 [dark]`.
+  공개 때 할 일: Vercel 환경 변수 CODINGLAB_SUPABASE_PUBLISHABLE_KEY·SUPABASE_URL, Supabase 「Redirect URLs」에 공개 주소/** 추가(안 하면 다른 사이트로 돌아감).
 - picoc 함정 더: 구조체 안 `int x, y;` 한 줄 선언 못 함, `struct P p = {3, 4};` 처음 채우기 못 함, int main 에 return 없으면 오류, main( 이 있으면 겉봉투가 없으니 #include 를 직접.
 - 스타일 함정: theme-css.mjs 는 style.css 의 「테마 색(자동…)」 표시부터 끝까지를 매번 새로 쓴다 → 새 규칙은 파일 끝에 덧붙이지 말고 「어두운 화면 손질(G-1)」 묶음 위에 넣는다(Q-3 ① 규칙이 한 번 지워졌음).
 - 시험 고치는 node 스크립트 함정: `s.replace(a, b)` 의 b 안 `$$`·`$&` 는 특수 문자로 바뀐다(`$$eval`→`$eval`) → `s.replace(a, () => b)` 로 쓴다.

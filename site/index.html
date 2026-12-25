@@ -11,7 +11,7 @@
 </head>
 <body>
 <header><div class="bar"><a class="brand" href="./" id="brandLink"><span class="brand-icon" aria-hidden="true">⌁</span>Coding Lab</a>
-<nav aria-label="주 메뉴"><a href="./" id="homeLink" class="home-link">← 첫 화면</a><label class="lang-pick"><span class="sr">배울 언어</span><select id="langSel"></select></label><button id="mapBtn"><span class="nav-long">학습 </span>지도</button><button id="reviewBtn" class="review-btn"><span class="rv-long">오늘의 </span>복습 <b class="new">NEW</b><i id="reviewCount" hidden></i></button><button id="freeBtn" class="free-btn">자유<span class="rv-long"> 실습</span> <b class="new">NEW</b></button><button id="checkBtn">확인<span class="nav-long"> 화면</span></button><button id="dictBtn" class="dict-btn" hidden aria-label="오류·용어 사전">📖<span class="dict-long"> 사전</span> <b class="new">NEW</b></button><a href="/book/" id="bookLink">책 <b class="new">NEW</b></a><button id="helpBtn" class="help-btn" aria-label="사용법">?<span class="nav-long"> 사용법</span></button></nav><span id="netBadge" class="net-badge" role="status" hidden></span></div></header>
+<nav aria-label="주 메뉴"><a href="./" id="homeLink" class="home-link">← 첫 화면</a><label class="lang-pick"><span class="sr">배울 언어</span><select id="langSel"></select></label><button id="mapBtn"><span class="nav-long">학습 </span>지도</button><button id="reviewBtn" class="review-btn"><span class="rv-long">오늘의 </span>복습 <b class="new">NEW</b><i id="reviewCount" hidden></i></button><button id="freeBtn" class="free-btn">자유<span class="rv-long"> 실습</span> <b class="new">NEW</b></button><button id="checkBtn">확인<span class="nav-long"> 화면</span></button><button id="dictBtn" class="dict-btn" hidden aria-label="오류·용어 사전">📖<span class="dict-long"> 사전</span> <b class="new">NEW</b></button><a href="/book/" id="bookLink">책 <b class="new">NEW</b></a><button id="helpBtn" class="help-btn" aria-label="사용법">?<span class="nav-long"> 사용법</span></button></nav><button id="acctBtn" class="acct-btn" type="button" hidden aria-haspopup="menu" aria-expanded="false"></button><div id="acctMenu" class="acct-menu" role="menu" hidden></div><span id="netBadge" class="net-badge" role="status" hidden></span></div></header>
 <div id="stage3d"></div>
 <main id="top">
 <section class="hero" id="home">
@@ -70,6 +70,14 @@
 <dialog id="conceptPanel" aria-labelledby="conceptTitle"><div class="dialog-head"><h2 id="conceptTitle">개념 카드</h2><button class="close" data-close>닫기</button></div><div id="conceptBody" class="cc-body"></div></dialog>
 <dialog id="badgePanel" aria-labelledby="badgeTitle"><div class="dialog-head"><h2 id="badgeTitle">업적·배지</h2><button class="close" data-close>닫기</button></div><div id="badgeBody" class="bw-body"></div></dialog>
 <div id="badgeToast" class="badge-toast" role="status" hidden></div>
+<div id="syncToast" class="sync-toast" role="status" hidden></div>
+<dialog id="loginPanel" aria-labelledby="loginTitle"><div class="dialog-head"><h2 id="loginTitle">☁️ 어디서나 이어 하기</h2><button class="close" data-close>닫기</button></div>
+<p class="lg-lead">로그인하면 진도·배지·별·복습·자유 실습 파일·오늘의 문제 달력이 계정에 저장돼서 학교·집·휴대폰에서 이어져요.</p>
+<button id="loginGoogle" class="lg-google" type="button"><b aria-hidden="true">G</b> Google 계정으로 로그인</button>
+<p class="lg-box">저장하는 것: <b>이메일·이름</b>, 그리고 코딩랩 진도뿐이에요. 언제든 내 계정 메뉴에서 서버 진도를 지울 수 있어요. 글자 크기·화면 밝기 같은 설정은 컴퓨터마다 따로예요.</p>
+<p class="lg-box warn">만 14세 미만이면 보호자에게 먼저 물어보세요. <b>로그인하지 않아도 모든 기능을 쓸 수 있어요.</b></p>
+<div class="lg-row"><button class="lg-skip" type="button" data-close>로그인 안 하고 계속</button></div></dialog>
+<dialog id="syncPanel" aria-labelledby="syncTitle"><div id="syncBody" class="sy-body"><h2 id="syncTitle">진도 맞추기</h2></div></dialog>
 <dialog id="galleryPanel" aria-labelledby="galleryTitle"><div class="dialog-head"><h2 id="galleryTitle">예제 갤러리</h2><button class="close" data-close>닫기</button></div><div id="galleryBody" class="gl-body"></div></dialog>
 <dialog id="dictPanel" aria-labelledby="dictTitle"><div class="dialog-head"><h2 id="dictTitle">오류·용어 사전</h2><button class="close" data-close>닫기</button></div><div id="dictBody" class="dc-body"></div></dialog>
 <dialog id="reportPanel" aria-labelledby="reportTitle"><div class="dialog-head no-print"><h2 id="reportTitle">학습 보고서 · 수료증</h2><button class="close" data-close>닫기</button></div><div id="reportBody" class="rp-body"></div></dialog>

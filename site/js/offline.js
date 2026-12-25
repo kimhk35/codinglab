@@ -12,7 +12,8 @@ export function registerOffline() {
     const off = navigator.onLine === false, saved = Boolean(navigator.serviceWorker?.controller);
     badge.hidden = !off && !saved;
     badge.classList.toggle('off', off);
-    badge.textContent = off ? '● 오프라인' : '● 오프라인에서도 열림';
+    const t = document.createElement('span'); t.className = 'nb-t'; t.textContent = off ? ' 오프라인' : ' 오프라인에서도 열림';
+    badge.replaceChildren('●', t); // 좁으면 글자(.nb-t)는 숨기고 점만(로그인 단추 자리, L-1)
     badge.title = off ? '인터넷이 끊겼어요. 이 기기에 저장해 둔 화면과 실행기로 계속할 수 있어요.' : '이 화면은 이 기기에 저장돼 있어 인터넷이 끊겨도 열려요.';
   };
   addEventListener('online', paint); addEventListener('offline', paint);

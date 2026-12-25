@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-const NAMES = ['OPENAI_API_KEY', 'SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'CODINGLAB_CLASS_PASSWORD', 'CODINGLAB_AI_MODEL', 'CODINGLAB_AI_PER_PERSON', 'CODINGLAB_AI_DAILY_WON'];
+const NAMES = ['OPENAI_API_KEY', 'SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'CODINGLAB_CLASS_PASSWORD', 'CODINGLAB_AI_MODEL', 'CODINGLAB_AI_PER_PERSON', 'CODINGLAB_AI_DAILY_WON', 'CODINGLAB_SUPABASE_PUBLISHABLE_KEY'];
 export function aiEnv() {
   const env = {};
   for (const line of readFileSync(join(homedir(), '.claude', 'secrets', '.env'), 'utf8').split(/\r?\n/)) {
