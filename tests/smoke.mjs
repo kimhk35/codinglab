@@ -2065,6 +2065,74 @@ check('퍼즐: 「🧩 퍼즐」로 열고, 틀리면 빨간 줄, 바른 순서�
   await page.context().close();
 });
 
+// ---------- 학습 보고서·수료증(R-6) ----------
+check('보고서: 확인 화면 → 보고서(이름은 저장 안 함), 다 마친 언어만 수료증, 인쇄 모양은 보고서만', async () => {
+  const page = await open(); await ready(page);
+  const ids = await page.evaluate(async () => (await import('./js/courses/py.js')).default.lessons.map(l => l.id));
+  await page.evaluate(ids => { const s = JSON.parse(localStorage.getItem('coding-lab-v2')); s.done = { py: Object.fromEntries(ids.map(id => [id, 1])) }; localStorage.setItem('coding-lab-v2', JSON.stringify(s)); }, ids);
+  await page.reload(); await ready(page);
+  await page.click('#checkBtn'); await page.waitForSelector('#checkScreen[open]');
+  await page.click('#reportBtn'); await page.waitForSelector('#reportPanel[open] .rp-page');
+  assert((await page.$$('#reportBody .rp-table tr')).length === 13, '단원 줄 수');
+  await page.fill('#reportName', '시험학생'); assert((await page.textContent('#reportCert .rp-name')) === '시험학생', '수료증 이름');
+  assert(!(await page.evaluate(() => localStorage.getItem('coding-lab-v2'))).includes('시험학생'), '이름이 저장됨');
+  await page.selectOption('#reportLang', 'r'); await page.waitForSelector('#reportLeft');
+  assert(!(await page.$('#reportCert')), 'R 은 안 마쳤는데 수료증');
+  await page.selectOption('#reportLang', 'py'); await page.waitForSelector('#reportCert');
+  await page.evaluate(() => document.body.classList.add('printing')); await page.emulateMedia({ media: 'print' });
+  assert(await page.isHidden('#guide') && await page.isHidden('#reportBody .rp-bar') && await page.isVisible('#reportCert'), '인쇄 모양: 보고서만 보여야 함');
+  await page.emulateMedia({ media: 'screen' });
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
+// ---------- 수업 발표 모드(R-5) ----------
+check('발표 모드: 「📽️ 발표」로 열면 코드가 크게, Enter 실행 결과, → 로 한 줄씩(지금 줄·변수 상자), PageDown 다음 실습, Esc 로 닫힘', async () => {
+  const page = await open(); await ready(page);
+  await page.fill('#editor', 'total = 0\nfor i in range(1, 4):\n    total = total + i\nprint(total)');
+  await page.click('#presentBtn'); await page.waitForSelector('#presentPanel[open] .pr-line');
+  assert((await page.$$('#presentBody .pr-line')).length === 4, '코드 줄 수');
+  const fs1 = await page.$eval('#presentBody .pr-code', e => parseFloat(getComputedStyle(e).fontSize));
+  assert(fs1 >= 28, '코드 글자 크기 ' + fs1);
+  await page.keyboard.press('Enter'); await page.waitForFunction(() => document.querySelector('#presentBody .pr-out')?.textContent.trim() === '6', null, { timeout: 30000 });
+  await page.keyboard.press('ArrowRight'); await page.waitForSelector('#stepPanel:not([hidden])', { timeout: 30000 }); // 처음 → 는 한 줄씩 보기를 연다(기록을 만드는 데 시간이 걸림)
+  for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowRight');
+  await page.waitForSelector('#presentBody .pr-line.cur', { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector('#presentBody .pr-vars .box'), null, { timeout: 10000 });
+  const head1 = await page.textContent('#presentBody .pr-head');
+  await page.keyboard.press('PageDown'); await page.waitForFunction(h => document.querySelector('#presentBody .pr-head')?.textContent !== h, head1, { timeout: 10000 });
+  assert((await page.textContent('#presentBody .pr-head')).includes('2 / 100'), await page.textContent('#presentBody .pr-head'));
+  assert(await page.isHidden('#stepPanel'), '실습을 넘기면 한 줄씩 보기가 닫혀야 함');
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  assert(!(await page.$('#presentPanel[open]')), 'Esc 로 안 닫힘');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
+// ---------- 오늘의 문제(R-4) ----------
+check('오늘의 문제: 첫 화면 카드 → 풀기 → 정답이면 오늘 칸이 칠해지고 연속 날 수, 전에 푼 실습은 처음 코드로', async () => {
+  const page = await open({ home: true }); await page.waitForSelector('#dailyHome:not([hidden])', { timeout: 30000 });
+  const title = await page.textContent('#dailyHome .dl-title');
+  assert((await page.$$('#dailyHome .dl-day')).length === 7, '달력 7칸');
+  await page.click('#dailyGo'); await ready(page);
+  assert(await page.isVisible('#dailyBar'), '오늘의 문제 띠 없음');
+  const l = await page.evaluate(async () => { const id = document.getElementById('guide').dataset.lesson; const c = (await import('./js/courses/py.js')).default; return c.lessons.find(x => x.id === id); });
+  assert(l.title === title, '카드 제목과 실습이 다름');
+  await page.fill('#editor', l.solution);
+  const sin = l.tests && l.tests[0] && l.tests[0].stdin; if (sin) await page.fill('#stdin', Array.isArray(sin) ? sin.join('\n') : String(sin));
+  await page.click('#runBtn'); await page.waitForSelector('.daily-note', { timeout: 60000 });
+  assert((await page.textContent('.daily-note')).includes('1일째'), await page.textContent('.daily-note'));
+  const days = await page.evaluate(() => JSON.parse(localStorage.getItem('coding-lab-v2')).daily);
+  assert(days.length === 1, '푼 날: ' + days);
+  await page.click('#homeLink');
+  await page.waitForSelector('#dailyHome.solved', { timeout: 10000 });
+  await page.click('#dailyGo'); await ready(page);
+  assert((await page.textContent('#dailyBar')).includes('처음 코드'), '두 번째는 처음 코드 안내');
+  assert(await page.inputValue('#editor') === l.starter, '전에 푼 실습인데 처음 코드가 아님');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
 // ---------- 기억 그림(R-3) ----------
 check('기억 그림: 딕셔너리는 이름표 서랍, 재귀는 호출 더미(위가 지금), 돌려줄 때 돌려준 값', async () => {
   const page = await open(); await ready(page);

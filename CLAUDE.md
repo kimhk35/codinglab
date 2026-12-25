@@ -121,6 +121,14 @@
   화면 `js/bug.js`(창 #bugPanel, 1단계 줄 고르기 → 2단계 직접 고쳐 실행 · MATLAB 은 줄 고르기만), 연결 app.js bugFor·openBug(#bugBtn), 진도 progress `bugs`. 확인 `node tools/check-bug.mjs <언어>`, 사진 `tools/shot-bug.mjs 폴더 [언어]`.
 - 기억 그림(R-3): Python 기록에 딕셔너리(t '딕셔너리', keys·items — python-worker _val)를 담고 stepper.js 가 이름표 서랍(.box.dict)으로 그린다. 호출 더미 #callPile = viz.js pileRows(위가 지금·돌려준 값·맨 아래 바깥),
   #varBoxes 는 column-reverse 라 마지막에 넣어야 맨 위. 같은 함수를 여러 번 부르면 상자 제목에 「n번째로 부른 것」. 3D 값 상자도 딕셔너리는 「이름표:값」(cubes.js, boxData keys). 사진 `tools/shot-memory.mjs 폴더 [off|full]`.
+- 오늘의 문제(R-4): 규칙 `js/daily.js`(dailyPick = 날짜·언어·도달 단원으로 기본 과정 실습 하나, streak·weekCells), 진도 progress `daily`(푼 날 목록, 언어 상관없음).
+  첫 화면 카드 #dailyHome(app.js paintDaily, 달력·단추는 한 줄 .dly-row — 첫 화면 높이 900 시험 때문). 「풀기」= select(i, { daily: true }) → 띠 #dailyBar, 전에 푼 실습이면 dailyFresh 로 처음 코드·rdrafts(복습과 같은 칸).
+  afterPass 에서 오늘이면 dailyDone·bump('daily')·.daily-note. 이름 함정: .dl-row 는 내려받기 목록이 이미 씀. 사진 `tools/shot-daily.mjs 폴더`.
+- 수업 발표 모드(R-5): `js/present.js`(presentAction 키 규칙 + setupPresent). 실습 화면은 그대로 두고 덮는 창 #presentPanel 에 편집기 코드(줄마다 colorHtml)·지금 줄(#lineMark)·#stepSay·#varBoxes 복사·결과를
+  MutationObserver 로 따라 그린다. → 한 줄씩(처음이면 시작) ← 이전 Enter 실행 PageUp/Down 실습 Esc 끝. 단추 #presentBtn(편집기 머리, 760 이하 숨김). 사진 `tools/shot-present.mjs 폴더 [off|full]`.
+- 학습 보고서·수료증(R-6): `js/report.js`(reportData 순수 함수 + renderReport), 확인 화면 #reportBtn → 창 #reportPanel. 이름 #reportName 은 저장하지 않음. 기본 과정을 다 마친 언어만 #reportCert.
+  인쇄 = body.printing + @media print(보고서만, 색은 늘 밝게 고정). 사진·PDF `tools/shot-report.mjs 폴더 [light|dark]`.
+- 안내 칸 단추(카드·퀴즈·퍼즐·버그)는 mbLabel(그림 + .mb-w 낱말) — 3D 실습 판에서는 낱말을 숨긴다(줄이 꺾이면 AI 선생님 칸이 판 밖으로 밀려 시험이 걸림).
 - picoc 함정 더: 구조체 안 `int x, y;` 한 줄 선언 못 함, `struct P p = {3, 4};` 처음 채우기 못 함, int main 에 return 없으면 오류, main( 이 있으면 겉봉투가 없으니 #include 를 직접.
 - 스타일 함정: theme-css.mjs 는 style.css 의 「테마 색(자동…)」 표시부터 끝까지를 매번 새로 쓴다 → 새 규칙은 파일 끝에 덧붙이지 말고 「어두운 화면 손질(G-1)」 묶음 위에 넣는다(Q-3 ① 규칙이 한 번 지워졌음).
 - 시험 고치는 node 스크립트 함정: `s.replace(a, b)` 의 b 안 `$$`·`$&` 는 특수 문자로 바뀐다(`$$eval`→`$eval`) → `s.replace(a, () => b)` 로 쓴다.

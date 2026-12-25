@@ -164,6 +164,9 @@ export function createProgress(storage) {
       if (passed) { if (s.todayKey !== k) { s.todayKey = k; s.today = 0; } s.today = (s.today || 0) + 1; s.bestDay = Math.max(s.bestDay || 0, s.today); }
       save();
     },
+    // 오늘의 문제(R-4): 푼 날 목록(언어 상관없이 하루 한 칸)
+    dailyDays: () => [...(state.daily || [])],
+    dailyDone(key) { const d = (state.daily ??= []); if (d.includes(key)) return false; d.push(key); if (d.length > 400) d.splice(0, d.length - 400); save(); return true; },
     badges: () => ({ ...(state.badges || {}) }),
     giveBadge(id, now = Date.now()) { (state.badges ??= {})[id] ??= now; save(); },
     getRDraft: (lang, id) => state.rdrafts[lang]?.[id],
@@ -175,7 +178,7 @@ export function createProgress(storage) {
       try { s = JSON.parse(text); } catch { return { ok: false, message: '진도 파일을 읽을 수 없어요. 코딩랩에서 내보낸 파일인지 확인하세요.' }; }
       if (s?.app !== 'coding-lab') return { ok: false, message: '코딩랩 진도 파일이 아니에요.' };
       const isObj = v => v === undefined || (v !== null && typeof v === 'object' && !Array.isArray(v));
-      if (!isObj(s.done) || !isObj(s.drafts) || !isObj(s.last) || !isObj(s.review) || !isObj(s.rdrafts) || !isObj(s.free) || !isObj(s.stars) || !isObj(s.cards) || !isObj(s.quiz) || !isObj(s.qreview) || !isObj(s.part) || !isObj(s.mlast) || !isObj(s.plast) || !isObj(s.stats) || !isObj(s.badges) || !isObj(s.puzzle) || !isObj(s.bugs)) return { ok: false, message: '진도 파일 내용이 손상됐어요. 다시 내보낸 파일로 불러오세요.' };
+      if (!isObj(s.done) || !isObj(s.drafts) || !isObj(s.last) || !isObj(s.review) || !isObj(s.rdrafts) || !isObj(s.free) || !isObj(s.stars) || !isObj(s.cards) || !isObj(s.quiz) || !isObj(s.qreview) || !isObj(s.part) || !isObj(s.mlast) || !isObj(s.plast) || !isObj(s.stats) || !isObj(s.badges) || !isObj(s.puzzle) || !isObj(s.bugs) || (s.daily !== undefined && !Array.isArray(s.daily))) return { ok: false, message: '진도 파일 내용이 손상됐어요. 다시 내보낸 파일로 불러오세요.' };
       state = { ...empty(), ...s }; save();
       return { ok: true, message: '진도를 불러왔어요.' };
     }

@@ -30,6 +30,9 @@ import { puzzleRunnable } from './puzzle-check.js';
 import { loadBugs } from './bugs/index.js';
 import { renderBug } from './bug.js';
 import { bugRunnable } from './bug-check.js';
+import { dailyPick, dayKey, streak, weekCells } from './daily.js';
+import { setupPresent } from './present.js';
+import { reportData, renderReport } from './report.js';
 import { renderQuiz, quizStars } from './quiz.js';
 import { wrapCode } from './quiz-check.js';
 import { loadMath, MATH_LANGS } from './courses/math-index.js';
@@ -120,7 +123,7 @@ editor.addEventListener('scroll', () => { $('gutter').scrollTop = editor.scrollT
 editor.addEventListener('input', () => {
   numbers();
   if (freeLang) { if (freeId) { const r = progress.freeSave(freeLang, freeId, editor.value); $('feedback').textContent = r.ok ? '' : r.message; } }
-  else if (!touring) (reviewing ? progress.setRDraft : progress.setDraft)(lang, lesson().id, editor.value); if (lastErr) placeErrMark(null);
+  else if (!touring) (fresh() ? progress.setRDraft : progress.setDraft)(lang, lesson().id, editor.value); if (lastErr) placeErrMark(null);
   if (selfMode()) { if (compared) $('feedback').textContent = '고친 뒤에는 다시 비교해 보세요.'; return; }
   if ($('runState').textContent !== '대기') { $('runState').textContent = '수정 후 실행 필요'; $('feedback').textContent = ''; }
 });
@@ -204,6 +207,8 @@ function markReady() {
 }
 
 let running = false, slowTimer = 0, reviewing = false; // reviewing: 복습 목록에서 연 실습
+let dailyOn = null, dailyFresh = false; // 오늘의 문제(R-4)로 연 실습: 그날 날짜 · 이미 끝낸 실습이면 처음 코드로(복습처럼 코드를 따로 둠)
+const fresh = () => reviewing || dailyFresh;
 const stdinLines = () => { const v = $('stdin').value.replace(/\r/g, ''); return v === '' ? [] : v.split('\n'); };
 
 let lastRaw = ''; // AI 선생님에게 보낼 마지막 오류 원문
@@ -424,6 +429,7 @@ function select(i, opts = {}) {
   idx = Math.max(0, Math.min(course.lessons.length - 1, i));
   const l = lesson();
   reviewing = Boolean(opts.review);
+  dailyOn = opts.daily && part === 'basic' ? dayKey(Date.now()) : null; dailyFresh = Boolean(dailyOn && progress.isDone(lang, l.id));
   attempt = { miss: 0, hint: false, saw: false, tries: 0, at: Date.now() };
   if (part === 'math') progress.setMathLast(lang, l.id); else if (part === 'plus') progress.setPlusLast(lang, l.id); else progress.setLast(lang, l.id);
   renderGuide({
@@ -449,7 +455,8 @@ function select(i, opts = {}) {
   addGuideRead(l);
   if (reviewing) { const bar = node('div', 'review-bar', '🔁 복습 중 · 처음 코드로 다시 풀어 보세요. 힌트와 AI 선생님도 쓸 수 있어요.'); bar.id = 'reviewBar'; $('guide').prepend(bar); }
   $('filename').textContent = l.id.replace(/^[a-z]+-/, '') + '.' + course.ext;
-  editor.value = (reviewing ? progress.getRDraft(lang, l.id) : progress.getDraft(lang, l.id)) ?? l.starter; editor.scrollTop = 0; numbers();
+  if (dailyOn) { const bar = node('div', 'review-bar daily-bar', '📅 오늘의 문제' + (dailyFresh ? ' · 전에 푼 실습이에요. 처음 코드로 다시 풀어 보세요.' : ' · 풀면 오늘 달력이 칠해져요.')); bar.id = 'dailyBar'; $('guide').prepend(bar); }
+  editor.value = (fresh() ? progress.getRDraft(lang, l.id) : progress.getDraft(lang, l.id)) ?? l.starter; editor.scrollTop = 0; numbers();
   $('stdin').value = l.cases[0].stdin.join('\n');
   clearResult();
   paintMode(); if (selfMode()) paintSelf(l);
@@ -509,8 +516,8 @@ $('reset').onclick = () => {
   const l = lesson();
   if (touring) { editor.value = l.starter; editor.dispatchEvent(new Event('input')); return; }
   if (editor.value !== l.starter && !confirm('작성한 코드를 이 실습의 처음 코드로 되돌릴까요?')) return;
-  if (reviewing) { progress.clearRDraft(lang, l.id); select(idx, { review: true }); return; }
-  progress.clearDraft(lang, l.id); select(idx);
+  if (fresh()) { progress.clearRDraft(lang, l.id); select(idx, { review: reviewing, daily: Boolean(dailyOn) }); return; }
+  progress.clearDraft(lang, l.id); select(idx, { daily: Boolean(dailyOn) });
 };
 
 // ---------- 개념 카드(C-1) ----------
@@ -526,7 +533,7 @@ async function cardsFor(l) {
   const cards = cs?.[l.unit]; if (!cards?.length || freeLang || lesson() !== l || lang !== myLang) return;
   const meta = $('guide').querySelector('.meta');
   if (meta && !meta.querySelector('.cc-open')) {
-    const b = node('button', 'cc-open', '📘 카드'); b.type = 'button'; b.id = 'cardsBtn'; b.title = `개념 카드 ${cards.length}장 보기`; b.setAttribute('aria-label', b.title);
+    const b = node('button', 'cc-open'); b.append(...mbLabel('📘', '카드')); b.type = 'button'; b.id = 'cardsBtn'; b.title = `개념 카드 ${cards.length}장 보기`; b.setAttribute('aria-label', b.title);
     b.onclick = () => openConcepts(l.unit); meta.append(b);
   }
   const first = course.lessons.find(x => x.unit === l.unit) === l;
@@ -568,7 +575,7 @@ async function quizFor(l) {
   const meta = $('guide').querySelector('.meta');
   if (meta && !meta.querySelector('.qz-open')) {
     const best = progress.quizOf(myLang, l.unit);
-    const b = node('button', 'qz-open', '📝 퀴즈' + (best ? ' ' + '★'.repeat(best.s) : '')); b.type = 'button'; b.id = 'quizBtn'; b.title = `개념 퀴즈 ${list.length}문제 풀기`; b.setAttribute('aria-label', b.title);
+    const b = node('button', 'qz-open'); b.append(...mbLabel('📝', '퀴즈', best ? ' ' + '★'.repeat(best.s) : '')); b.type = 'button'; b.id = 'quizBtn'; b.title = `개념 퀴즈 ${list.length}문제 풀기`; b.setAttribute('aria-label', b.title);
     b.onclick = () => openQuiz(l.unit);
     const cc = meta.querySelector('.cc-open'), box = node('span', 'meta-btns'); if (cc) { cc.before(box); box.append(cc); } box.append(b); if (!cc) meta.append(box);
   }
@@ -586,7 +593,7 @@ async function puzzleFor(l) {
   let box = meta.querySelector('.meta-btns'); if (!box) { box = node('span', 'meta-btns'); meta.append(box); }
   box.append(b);
 }
-function paintPuzzleBtn(b, pl, unit, n) { if (!b) return; const k = progress.puzzleOf(pl, unit).length; b.replaceChildren('🧩 퍼즐' + (k ? ` ${k}/${n}` : '')); b.classList.toggle('all', k >= n); }
+function paintPuzzleBtn(b, pl, unit, n) { if (!b) return; const k = progress.puzzleOf(pl, unit).length; b.replaceChildren(...mbLabel('🧩', '퍼즐', k ? ` ${k}/${n}` : '')); b.classList.toggle('all', k >= n); }
 async function openPuzzle(unitId, opts = {}) {
   const pl = opts.lang || lang, all = (puzzleStore ??= {})[pl] ??= await loadPuzzles(pl), list = all?.[unitId];
   if (!list?.length) return;
@@ -608,6 +615,8 @@ async function openPuzzle(unitId, opts = {}) {
   if (!$('puzzlePanel').open) $('puzzlePanel').showModal();
   pz.focus();
 }
+// 안내 칸 단추 글: 그림 + 낱말(좁은 3D 판에서는 낱말을 숨겨 한 줄에 들게) + 덧붙임(별·개수)
+function mbLabel(icon, word, rest = '') { const w = node('span', 'mb-w', word); return rest ? [icon + ' ', w, rest] : [icon + ' ', w]; }
 // ---------- 버그 잡기(R-2) ----------
 var bugStore;
 async function bugFor(l) {
@@ -619,7 +628,7 @@ async function bugFor(l) {
   let box = meta.querySelector('.meta-btns'); if (!box) { box = node('span', 'meta-btns'); meta.append(box); }
   box.append(b);
 }
-function paintBugBtn(b, bl, unit, n) { if (!b) return; const k = progress.bugOf(bl, unit).length; b.replaceChildren('🐞 버그' + (k ? ` ${k}/${n}` : '')); b.classList.toggle('all', k >= n); }
+function paintBugBtn(b, bl, unit, n) { if (!b) return; const k = progress.bugOf(bl, unit).length; b.replaceChildren(...mbLabel('🐞', '버그', k ? ` ${k}/${n}` : '')); b.classList.toggle('all', k >= n); }
 async function openBug(unitId, opts = {}) {
   const bl = opts.lang || lang, all = (bugStore ??= {})[bl] ??= await loadBugs(bl), list = all?.[unitId];
   if (!list?.length) return;
@@ -664,7 +673,7 @@ async function openQuiz(unitId, opts = {}) {
       if (r.review) return {};
       const stars = quizStars(r.right, r.total), b = progress.setQuiz(ql, unitId, r.right, r.total, stars);
       if (r.right === r.total) { confetti(); if (soundOn()) ding(); }
-      document.getElementById('quizBtn')?.replaceChildren('📝 퀴즈 ' + '★'.repeat(progress.quizOf(ql, unitId)?.s || 0));
+      document.getElementById('quizBtn')?.replaceChildren(...mbLabel('📝', '퀴즈', ' ' + '★'.repeat(progress.quizOf(ql, unitId)?.s || 0)));
       return { stars, note: b.before && b.before.s > stars ? `가장 좋았던 기록 ★${b.before.s}은 그대로 남아요.` : '' };
     },
     onMove: d => { if (hero.room === 'quiz') hero.openRoom('quiz', d); },
@@ -717,7 +726,34 @@ function afterPass(l, wasDone) {
     if (left.length) { nb.textContent = '다음 복습 ▶'; nb.onclick = () => openReviewItem(left[0]); }
     else { nb.textContent = '오늘 복습 끝! 복습 상자 보기'; nb.onclick = () => openReview(); }
   }
+  if (dailyOn && dailyOn === dayKey(Date.now())) {
+    const first = progress.dailyDone(dailyOn);
+    if (first) { progress.bump('daily'); checkBadges(); }
+    if (card) card.append(node('p', 'daily-note', `📅 오늘의 문제 성공! 연속 ${streak(progress.dailyDays())}일째`));
+    paintDaily();
+  }
   paintReview();
+}
+// ---------- 오늘의 문제(R-4): 첫 화면 카드 ----------
+function paintDaily() {
+  const box = $('dailyHome'); if (!box) return;
+  const c = tracks[lang].course, now = Date.now(), key = dayKey(now);
+  const p = dailyPick(c, c.lessons.filter(l => progress.isDone(lang, l.id)).map(l => l.id), key, lang);
+  if (!p) { box.hidden = true; return; }
+  const days = progress.dailyDays(), solved = days.includes(key), d = new Date(now), n = streak(days, now);
+  const head = node('div', 'dl-head');
+  const dt = node('span', 'dl-date', `${d.getMonth() + 1}월 ${d.getDate()}일 오늘의 문제 `); dt.append(node('b', 'new', 'NEW'));
+  head.append(dt, node('span', 'dl-stars', '★'.repeat(p.stars) + '☆'.repeat(3 - p.stars)));
+  const title = node('b', 'dl-title', p.lesson.title);
+  const week = node('div', 'dl-week');
+  for (const w of weekCells(days, now)) { const cell = node('span', 'dl-day' + (w.done ? ' done' : '') + (w.today ? ' today' : '')); cell.title = `${w.key}${w.done ? ' 풀었어요' : ''}`; cell.append(node('small', '', w.label), node('i', '', w.done ? '✓' : String(w.date))); week.append(cell); }
+  const foot = node('div', 'dl-foot');
+  foot.append(node('span', 'dl-streak', n ? `🔥 ${n}일 연속` : '오늘부터 이어 가 봐요'));
+  const go = node('button', 'dl-go', solved ? '다시 풀기 ▶' : '풀기 ▶'); go.type = 'button'; go.id = 'dailyGo';
+  go.onclick = async () => { if (!(await usePart('basic'))) return; select(p.index, { daily: true }); goWork(); editor.focus({ preventScroll: true }); };
+  foot.append(go);
+  const row = node('div', 'dly-row'); row.append(week, foot); // 첫 화면이 한 화면에 들도록 달력·단추를 한 줄에
+  box.replaceChildren(head, title, row); box.classList.toggle('solved', solved); box.hidden = false;
 }
 function paintReview() {
   const n = progress.reviewToday().items.length + progress.quizReviewToday().length, c = $('reviewCount'), h = $('reviewHome');
@@ -886,7 +922,7 @@ function setLang(next, keepPart = true) {
   exitStep();
   if (touring) { touring = false; tour.stop(false, true); }
   lang = next; part = 'basic'; course = tracks[next].course; progress.setLang(next);
-  paintSymbols(next); paintTracks(); hero?.setCourse(course, lang);
+  paintSymbols(next); paintTracks(); hero?.setCourse(course, lang); paintDaily();
   const last = course.lessons.findIndex(l => l.id === progress.getLast(lang));
   select(last >= 0 ? last : 0);
   if (hero?.room === 'map') openMap();
@@ -902,6 +938,19 @@ const openCheck = () => { $('checkName').value = progress.load().name; renderChe
   if (!hero.openRoom('check', { langs }) && !$('checkScreen').open) $('checkScreen').showModal();
 };
 $('checkBtn').onclick = openCheck;
+// ---------- 학습 보고서·수료증(R-6) ----------
+async function openReport() {
+  const count = all => Object.fromEntries(Object.entries(all || {}).map(([u, l]) => [u, l.length]));
+  renderReport($('reportBody'), {
+    langs: Object.entries(tracks).map(([id, t]) => ({ id, name: t.name })), lang, name: $('checkName').value || progress.load().name,
+    build: async l => reportData({ course: tracks[l].course, lang: l, p: progress, extra: { puzzles: count(await loadPuzzles(l)), bugs: count(await loadBugs(l)) },
+      badges: BADGES, have: progress.badges(), streakDays: streak(progress.dailyDays()) }),
+    onPrint: () => { document.body.classList.add('printing'); bump('report'); setTimeout(() => print(), 50); }
+  });
+  if (!$('reportPanel').open) $('reportPanel').showModal();
+}
+addEventListener('afterprint', () => document.body.classList.remove('printing'));
+$('reportBtn').onclick = openReport;
 // ---------- 글자 크기·읽기 도움(F-3) ----------
 function addGuideRead(l) {
   const h = $('guide').querySelector('h1, h2, h3'); if (!h || h.querySelector('.read-btn')) return;
@@ -939,6 +988,22 @@ function addGuideRead(l) {
   document.addEventListener('click', () => show(false));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) show(false); });
   addEventListener('hashchange', stopSpeak);
+})();
+// ---------- 수업 발표 모드(R-5) ----------
+(() => {
+  const pr = setupPresent({
+    info: () => {
+      const l = lesson(), lg = touring ? 'py' : freeLang || lang;
+      if (freeLang) return { head: '자유 실습장', lang: lg };
+      const ui = course.units.findIndex(u => u.id === l.unit), u = course.units[ui];
+      return { head: `${u ? (u.id === 'p' ? u.title : `${ui + 1}단원 ${u.title}`) : ''} · ${l.title} · ${idx + 1} / ${course.lessons.length}`, lang: lg };
+    },
+    nextLesson: () => { if (!freeLang) select(idx + 1); },
+    prevLesson: () => { if (!freeLang) select(idx - 1); }
+  });
+  const b = node('button', 'present-btn'); b.type = 'button'; b.id = 'presentBtn'; b.title = '수업 발표 모드(프로젝터용 큰 화면)'; b.setAttribute('aria-label', b.title);
+  b.append('📽️ 발표 ', node('b', 'new', 'NEW')); b.onmousedown = e => e.preventDefault(); b.onclick = () => { pr.open(); bump('present'); };
+  document.querySelector('.editor-head .head-btns').prepend(b);
 })();
 // ---------- 업적·배지(F-2) ----------
 function bump(k) { progress.bump(k); checkBadges(); }
@@ -1022,6 +1087,7 @@ hero = mountHero({ course, progress, lang, onTour: () => tour.start(), onPick(i)
 } });
 setView();
 paintReview();
+paintDaily();
 
 // 정답 소리 켜고 끄기(G-3, 기본 끔)
 {
