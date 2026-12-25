@@ -19,6 +19,7 @@ const browser = await chromium.launch({ executablePath: exe });
 const checks = [];
 const check = (name, fn) => checks.push({ name, fn });
 const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
+assert.equal = (a, b, msg) => { if (a !== b) throw new Error((msg ? msg + " — " : "") + JSON.stringify(a) + " ≠ " + JSON.stringify(b)); };
 
 // 사용법 연습을 이미 본 사람으로 만든다(시험마다 연습 안내가 가리지 않게)
 // 개념 카드가 저절로 뜨면 다른 시험을 가리므로 끈다(카드 시험은 opts.cards 로 켬)
@@ -1822,6 +1823,52 @@ check('수학과 함께: ∑ 칸으로 열고 이름표·수학 칸·정답 뒤 
   await page.waitForFunction(() => /^py-/.test(document.getElementById('guide').dataset.lesson));
   assert(!(await page.isVisible('#guide .math-box')), '기본 과정인데 수학 칸이 보임');
   assert((await page.textContent('#partStop')).includes('1 / 40'), '∑ 칸 진도: ' + await page.textContent('#partStop'));
+  await page.context().close();
+});
+
+// ---------- 편집기 도움(F-1) ----------
+check('편집기 도움: 색칠 판이 글 상자와 꼭 겹침, Enter 자동 들여쓰기, Tab·Shift+Tab 여러 줄, 괄호 짝, 설정 끄면 원래 글자', async () => {
+  const page = await open(); await ready(page);
+  const geo = () => page.evaluate(() => { const a = document.getElementById('editor').getBoundingClientRect(), b = document.getElementById('codeColor').getBoundingClientRect(); return [a.left - b.left, a.top - b.top, a.width - b.width, a.height - b.height].map(Math.round); });
+  assert((await geo()).every(v => Math.abs(v) <= 1), '색칠 판 자리: ' + await geo());
+  await page.fill('#editor', ''); await page.click('#editor');
+  await page.keyboard.type('for x in [1, 2]:'); await page.keyboard.press('Enter'); await page.keyboard.type('print(x)');
+  assert.equal(await page.inputValue('#editor'), 'for x in [1, 2]:\n    print(x)');
+  assert.equal(await page.textContent('#codeColor'), 'for x in [1, 2]:\n    print(x)\n', '색칠 판 글이 다름');
+  assert(await page.locator('#codeColor .k-kw', { hasText: 'for' }).count() === 1, 'for 가 예약어 색이 아님');
+  await page.keyboard.press('End'); await page.keyboard.press('ArrowLeft');
+  assert(await page.locator('#codeColor .k-pr').count() === 2, '괄호 짝 표시 없음');
+  await page.keyboard.press('Control+A'); await page.keyboard.press('Tab');
+  assert.equal(await page.inputValue('#editor'), '    for x in [1, 2]:\n        print(x)', 'Tab 여러 줄');
+  await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Shift+Tab');
+  assert.equal(await page.inputValue('#editor'), 'for x in [1, 2]:\nprint(x)', 'Shift+Tab 여러 줄');
+  await page.keyboard.press('Control+z');
+  assert.equal(await page.inputValue('#editor'), 'for x in [1, 2]:\n    print(x)', 'Ctrl+Z 되돌리기가 안 됨');
+  assert(await page.isVisible('#edSetBtn'), '⚙ 편집기 단추 없음');
+  await page.click('#edSetBtn'); await page.waitForSelector('#edSetBox:not([hidden])');
+  assert(!(await page.isChecked('#edSetBox [data-k="close"]')), '자동 닫기가 기본으로 켜져 있음');
+  await page.uncheck('#edSetBox [data-k="color"]');
+  assert(await page.evaluate(() => getComputedStyle(document.getElementById('editor')).color !== 'rgba(0, 0, 0, 0)' && document.getElementById('codeColor').hidden), '색칠을 꺼도 글자가 투명함');
+  await page.check('#edSetBox [data-k="color"]'); await page.check('#edSetBox [data-k="close"]');
+  await page.keyboard.press('Escape'); assert(await page.isHidden('#edSetBox'), 'Esc 로 설정 창이 안 닫힘');
+  await page.click('#editor'); await page.keyboard.press('Control+End'); await page.keyboard.press('Enter'); await page.keyboard.type('print(');
+  assert((await page.inputValue('#editor')).endsWith('print()'), '자동 닫기');
+  await page.reload(); await ready(page);
+  assert(await page.evaluate(() => JSON.parse(localStorage.getItem('coding-lab-editor')).close === true), '설정이 저장 안 됨');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('편집기 도움: 한 줄씩 보기 중에도 색칠이 글과 맞고, R·C·MATLAB 도 칠해짐', async () => {
+  const page = await open(); await ready(page);
+  await page.click('#stepBtn'); await page.waitForSelector('#stepPanel:not([hidden])', { timeout: 60000 });
+  assert.equal(await page.textContent('#codeColor'), (await page.inputValue('#editor')) + '\n', '한 줄씩 보기 중 색칠 판 글');
+  await page.click('#stepExit');
+  for (const [lg, word] of [['r', 'cat'], ['c', 'printf'], ['m', 'disp']]) {
+    await page.selectOption('#langSel', lg);
+    await page.waitForFunction(w => document.getElementById('codeColor').textContent === document.getElementById('editor').value + '\n', word, { timeout: 60000 });
+    assert(await page.locator('#codeColor .k-kw, #codeColor .k-fn').count() > 0, lg + ' 색칠 없음');
+  }
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
   await page.context().close();
 });
 

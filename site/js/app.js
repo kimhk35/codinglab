@@ -27,6 +27,7 @@ import { renderQuiz, quizStars } from './quiz.js';
 import { wrapCode } from './quiz-check.js';
 import { loadMath, MATH_LANGS } from './courses/math-index.js';
 import { loadPlus, PLUS_LANGS } from './courses/plus-index.js';
+import { setupEditorHelp } from './editor-help.js';
 import { loadDict, DICT_LANGS } from './dict/index.js';
 import { findErrorEntry } from './dict-check.js';
 import { renderDict, underlineTerms } from './dictionary.js';
@@ -80,7 +81,17 @@ for (const id of ['homeLink', 'brandLink']) $(id).addEventListener('click', e =>
 
 // ---------- 편집기 ----------
 const editor = $('editor');
-function numbers() { $('gutter').textContent = editor.value.split('\n').map((_, i) => i + 1).join('\n') + '\n '; $('gutter').scrollTop = editor.scrollTop; }
+function numbers() { $('gutter').textContent = editor.value.split('\n').map((_, i) => i + 1).join('\n') + '\n '; $('gutter').scrollTop = editor.scrollTop; edHelp?.paint(); }
+// 편집기 도움(F-1): 색칠·괄호 짝·자동 들여쓰기·여러 줄 Tab·자동 닫기. var: numbers() 가 이 줄보다 먼저 불릴 수 있다
+var edHelp = setupEditorHelp({ editor, lang: () => (touring ? 'py' : freeLang || lang) });
+function paintEdSet() {
+  const box = $('edSetBox'), s = edHelp.get();
+  box.querySelectorAll('input[data-k]').forEach(c => { c.checked = s[c.dataset.k]; });
+}
+$('edSetBtn').onclick = e => { e.stopPropagation(); const box = $('edSetBox'); box.hidden = !box.hidden; $('edSetBtn').setAttribute('aria-expanded', String(!box.hidden)); paintEdSet(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('edSetBox').hidden) { $('edSetBox').hidden = true; $('edSetBtn').setAttribute('aria-expanded', 'false'); } });
+$('edSetBox').addEventListener('change', e => { const k = e.target.dataset.k; if (k) { edHelp.set(k, e.target.checked); editor.focus(); } });
+document.addEventListener('click', e => { const box = $('edSetBox'); if (!box.hidden && !box.contains(e.target) && e.target !== $('edSetBtn')) { box.hidden = true; $('edSetBtn').setAttribute('aria-expanded', 'false'); } });
 editor.addEventListener('scroll', () => { $('gutter').scrollTop = editor.scrollTop; positionErr(); });
 editor.addEventListener('input', () => {
   numbers();

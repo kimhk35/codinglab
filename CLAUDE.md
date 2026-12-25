@@ -86,4 +86,7 @@
   app.js PARTS(math·plus)·part 세 값('basic'|'math'|'plus'), 진도 progress `plast`. 길 막대 끝 칸은 여러 개(renderRoute extra 목록, 🚀 칸 #plusStop, 돌아가기는 #partStop).
   도전 문제 잠금 = lesson.js gate(힌트 2번·정답 보기 3번, attempt.tries = 실행·비교 횟수, #chLock), 지도 .ch-row·「🔥 도전 성공」. 도전 표시(.ch-badge)는 활동 이름 뒤에(맨 앞이면 활동 이름 모양이 깨짐).
   길 막대가 14칸이라 .many 최소 폭 80px(넓히면 1366에서 잘림). 확인 `node tools/check-course.mjs py-plus`, 사진 `tools/shot-plus.mjs 폴더 [언어]`.
+- 편집기 도움(F-1): `js/editor-help.js`(classify·findPair·colorHtml·enterText = 화면 없는 순수 함수, setupEditorHelp = 화면). 글 상자(#editor)는 그대로 두고 밑에 색칠 판 #codeColor 를 겹쳐 그림(.codewrap.hl-on 이면 글 상자 글자 투명).
+  app.js numbers() 가 edHelp.paint() 를 부름 — editor.value 를 직접 바꾸면 numbers() 나 input 이벤트를 꼭 거칠 것(안 그러면 색칠 판이 옛 글). 글 넣기는 execCommand('insertText')(Ctrl+Z 되돌리기 유지).
+  설정 localStorage `coding-lab-editor`(자동 닫기만 기본 끔), 단추 #edSetBtn·창 #edSetBox(Esc·바깥 클릭으로 닫힘). Esc 다음 Tab 은 편집기 밖으로. 사진 `tools/shot-editor.mjs 폴더`.
 - 글꼴 함정: 맑은 고딕은 역슬래시를 ₩ 로 그린다 → style.css 맨 위 @font-face 'BackslashFix'(U+005C 한 글자만 Segoe UI)를 본문 글꼴 맨 앞에 둠. 지우지 말 것.
