@@ -1,0 +1,302 @@
+{
+ "style": "Refined editorial textbook illustration in soft watercolor and gouache with fine ink linework, gentle paper grain, calm and warm, generous empty space on the left third for a chapter title, balanced composition, muted palette with one accent color, high craft like a premium publisher's science book for teenagers. No text, no letters, no numbers, no digits, no symbols, no code, no logo, no watermark, no signature.",
+ "scene": "Wide landscape chapter-opener vignette that fades softly into a cream paper background at the edges.",
+ "cover": "Portrait book-cover artwork, rich but calm, subject in the lower two thirds, open sky or plain field in the upper third.",
+ "items": {
+  "py-ch05": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A small friendly steam train of identical wooden cars on a curving track through morning hills; each open car carries one different fruit (apple, pear, tangerine, persimmon), the cars evenly spaced like neat slots in a row. Accent color: deep blue."
+  },
+  "r-ch05": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A row of glass jars of the same size on a long wooden shelf in a sunny greenhouse, each jar filled with seeds to a different height so the row reads like a gentle bar chart; a watering can and a small notebook nearby. Accent color: teal green."
+  },
+  "c-ch05": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "An old post office wall of identical numbered-looking wooden mail cubbies seen in perspective, a few letters and parcels tucked into neighboring slots, warm lamplight, a brass key resting on the counter. Accent color: violet purple."
+  },
+  "m-ch09": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A garden laid out as a precise grid of square flower beds, three rows by three columns seen from a slight bird's-eye view, one bed in the middle glowing with orange marigolds while the others hold calm greens, a gardener's string line marking rows and columns. Accent color: burnt orange."
+  },
+  "py-ch00": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A small blue steam train waiting at a quiet country station at dawn, an open ticket window, a lantern, a winding track leading off into hills. Accent color: deep blue. Recurring world: a friendly little blue steam train travelling through countryside, stations and hills."
+  },
+  "py-ch01": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A train conductor's chalkboard-less signal post with a bright lantern being lifted to greet the morning, the blue train puffing a first friendly cloud of steam. Accent color: deep blue. Recurring world: a friendly little blue steam train travelling through countryside, stations and hills."
+  },
+  "py-ch02": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "Rows of luggage tags tied neatly to wooden crates on a station platform, each crate a different size, waiting to be loaded on the blue train. Accent color: deep blue. Recurring world: a friendly little blue steam train travelling through countryside, stations and hills."
+  },
+  "py-ch03": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A railway junction where the track splits into two paths, a signal lever in the foreground, one path to a seaside town, the other to mountain woods. Accent color: deep blue. Recurring world: a friendly little blue steam train travelling through countryside, stations and hills."
+  },
+  "py-ch04": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A circular toy-like railway loop around a hill, the blue train going round and round past the same windmill, gentle motion lines in watercolor. Accent color: deep blue. Recurring world: a friendly little blue steam train travelling through countryside, stations and hills."
+  },
+  "py-ch06": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A cosy station workshop with a stamping machine that takes in blank tickets on one side and gives out printed tickets on the other, the blue train outside. Accent color: deep blue. Recurring world: a friendly little blue steam train travelling through countryside, stations and hills."
+  },
+  "py-ch07": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A long paper ribbon of decorative bunting flags strung along the train cars, each flag a separate little piece, fluttering in a breeze. Accent color: deep blue. Recurring world: a friendly little blue steam train travelling through countryside, stations and hills."
+  },
+  "py-ch08": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A nested arrangement of railway loops, a small loop inside a big loop, with a station master holding a stop flag at a crossing. Accent color: deep blue. Recurring world: a friendly little blue steam train travelling through countryside, stations and hills."
+  },
+  "py-ch09": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A station departure board made of wooden slats arranged in rows and columns, viewed at an angle, with the blue train arriving beneath it. Accent color: deep blue. Recurring world: a friendly little blue steam train travelling through countryside, stations and hills."
+  },
+  "py-ch10": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A sorting yard where freight cars are being arranged from shortest to tallest along parallel tracks, a lamp-lit tower overseeing the work. Accent color: deep blue. Recurring world: a friendly little blue steam train travelling through countryside, stations and hills."
+  },
+  "py-ch11": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A wall of brass-labelled lockers at a grand station hall, travellers' bags peeking out, soft afternoon light through tall windows. Accent color: deep blue. Recurring world: a friendly little blue steam train travelling through countryside, stations and hills."
+  },
+  "py-ch12": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "The blue train arriving at a festive terminal station decorated with garlands, four different little workshops lit up along the platform. Accent color: deep blue. Recurring world: a friendly little blue steam train travelling through countryside, stations and hills."
+  },
+  "py-cover": {
+   "frame": "cover",
+   "size": "1024x1536",
+   "text": "Cover art: the little blue steam train crossing a stone bridge over a valley at sunrise, fruit-laden cars, hills fading into soft mist. Accent color: deep blue. Recurring world: a friendly little blue steam train travelling through countryside, stations and hills."
+  },
+  "r-ch00": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "The entrance of a sunlit glass greenhouse with its door open, a path of stepping stones leading in, a notebook and pencil on a stool. Accent color: teal green. Recurring world: a sunny glass greenhouse, seed jars, garden beds, notebooks and measuring tools."
+  },
+  "r-ch01": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A tiny seedling sprouting from a clay pot on a greenhouse windowsill, catching the first ray of sun, a magnifying glass beside it. Accent color: teal green. Recurring world: a sunny glass greenhouse, seed jars, garden beds, notebooks and measuring tools."
+  },
+  "r-ch02": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "Labelled-looking seed packets clipped to a string above a potting bench, small scoops and measuring spoons laid out neatly. Accent color: teal green. Recurring world: a sunny glass greenhouse, seed jars, garden beds, notebooks and measuring tools."
+  },
+  "r-ch03": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A garden path forking around a fountain, one branch leading to shade-loving ferns, the other to sun-loving sunflowers. Accent color: teal green. Recurring world: a sunny glass greenhouse, seed jars, garden beds, notebooks and measuring tools."
+  },
+  "r-ch04": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A slowly turning wooden water wheel feeding a greenhouse irrigation channel, water flowing round and round. Accent color: teal green. Recurring world: a sunny glass greenhouse, seed jars, garden beds, notebooks and measuring tools."
+  },
+  "r-ch06": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A hand-cranked seed sorter machine on a workbench, seeds going in at the top and neat little bags coming out the bottom. Accent color: teal green. Recurring world: a sunny glass greenhouse, seed jars, garden beds, notebooks and measuring tools."
+  },
+  "r-ch07": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "Strings of drying herbs hung in a row along a greenhouse beam, each bundle tied separately, light filtering through. Accent color: teal green. Recurring world: a sunny glass greenhouse, seed jars, garden beds, notebooks and measuring tools."
+  },
+  "r-ch08": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "Rows of seedling trays with smaller cell trays nested inside larger ones, a gardener's gloved hand pausing over one tray. Accent color: teal green. Recurring world: a sunny glass greenhouse, seed jars, garden beds, notebooks and measuring tools."
+  },
+  "r-ch09": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A large wooden planting table divided into rows and columns of small square pots, viewed from above at an angle. Accent color: teal green. Recurring world: a sunny glass greenhouse, seed jars, garden beds, notebooks and measuring tools."
+  },
+  "r-ch10": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "Pumpkins and squashes lined up on a long bench from smallest to largest, a measuring tape curled beside them. Accent color: teal green. Recurring world: a sunny glass greenhouse, seed jars, garden beds, notebooks and measuring tools."
+  },
+  "r-ch11": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A tall wooden seed cabinet with many small drawers, a few drawers pulled open showing different seeds, a lamp on top. Accent color: teal green. Recurring world: a sunny glass greenhouse, seed jars, garden beds, notebooks and measuring tools."
+  },
+  "r-ch12": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A flourishing greenhouse at harvest time with four distinct corners of activity: a weather station, a sorting table, a planting bed and a little market stall. Accent color: teal green. Recurring world: a sunny glass greenhouse, seed jars, garden beds, notebooks and measuring tools."
+  },
+  "r-plus": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A meadow at golden hour where flowers of different heights form a smooth rising curve across a hillside, a rolled paper chart and pencil on a fence post. Accent color: teal green. Recurring world: a sunny glass greenhouse, seed jars, garden beds, notebooks and measuring tools."
+  },
+  "r-cover": {
+   "frame": "cover",
+   "size": "1024x1536",
+   "text": "Cover art: a glowing glass greenhouse in a meadow at golden hour, rows of seed jars inside forming a gentle rising pattern, a watering can by the door. Accent color: teal green. Recurring world: a sunny glass greenhouse, seed jars, garden beds, notebooks and measuring tools."
+  },
+  "c-ch00": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "The front door of an old-fashioned post office at dawn, a brass bell above the door, a clockmaker's shop window glowing next door. Accent color: violet purple. Recurring world: an old post office and a clockmaker's workshop with wooden cubbies, brass gears and lamps."
+  },
+  "c-ch01": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A brass mail slot in a wooden door with a single envelope sliding through, warm lamp light spilling out. Accent color: violet purple. Recurring world: an old post office and a clockmaker's workshop with wooden cubbies, brass gears and lamps."
+  },
+  "c-ch02": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "Rows of small wooden boxes of different sizes on a postal sorting shelf, a scale and brass weights beside them. Accent color: violet purple. Recurring world: an old post office and a clockmaker's workshop with wooden cubbies, brass gears and lamps."
+  },
+  "c-ch03": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A mail-sorting chute that splits into two wooden slides, letters travelling down one or the other, a lever in between. Accent color: violet purple. Recurring world: an old post office and a clockmaker's workshop with wooden cubbies, brass gears and lamps."
+  },
+  "c-ch04": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A large clock mechanism with gears turning in a steady cycle, a pendulum swinging, seen from behind the clock face. Accent color: violet purple. Recurring world: an old post office and a clockmaker's workshop with wooden cubbies, brass gears and lamps."
+  },
+  "c-ch06": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A clockmaker's bench with a small mechanical machine that takes a gear in and gives out a finished part, tiny tools arranged in a row. Accent color: violet purple. Recurring world: an old post office and a clockmaker's workshop with wooden cubbies, brass gears and lamps."
+  },
+  "c-ch07": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A long strip of punched paper tape unspooling from a telegraph machine across a desk, each punch a separate small hole. Accent color: violet purple. Recurring world: an old post office and a clockmaker's workshop with wooden cubbies, brass gears and lamps."
+  },
+  "c-ch08": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "Gears within gears inside an open pocket watch, a small wheel turning inside a bigger wheel, magnifier lamp overhead. Accent color: violet purple. Recurring world: an old post office and a clockmaker's workshop with wooden cubbies, brass gears and lamps."
+  },
+  "c-ch09": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A big wall of wooden mail cubbies arranged in a strict grid of rows and columns, one cubby glowing with lamp light. Accent color: violet purple. Recurring world: an old post office and a clockmaker's workshop with wooden cubbies, brass gears and lamps."
+  },
+  "c-ch10": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "Parcels of different sizes being lined up from smallest to largest on a long wooden counter, a brass ruler beside them. Accent color: violet purple. Recurring world: an old post office and a clockmaker's workshop with wooden cubbies, brass gears and lamps."
+  },
+  "c-ch11": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A wooden filing cabinet with brass label plates on each drawer, one drawer open revealing neatly divided compartments. Accent color: violet purple. Recurring world: an old post office and a clockmaker's workshop with wooden cubbies, brass gears and lamps."
+  },
+  "c-ch12": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A bustling post office workshop at evening with four lit workstations: a telegraph desk, a parcel scale, a clock repair bench and a ticket counter. Accent color: violet purple. Recurring world: an old post office and a clockmaker's workshop with wooden cubbies, brass gears and lamps."
+  },
+  "c-plus": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A brass key and a small paper tag tied to it pointing toward a specific cubby across the room, a dotted path of light connecting them. Accent color: violet purple. Recurring world: an old post office and a clockmaker's workshop with wooden cubbies, brass gears and lamps."
+  },
+  "c-cover": {
+   "frame": "cover",
+   "size": "1024x1536",
+   "text": "Cover art: an old post office facade at blue hour with a giant clock above the door, wooden cubbies visible through warm-lit windows, a brass key on the step. Accent color: violet purple. Recurring world: an old post office and a clockmaker's workshop with wooden cubbies, brass gears and lamps."
+  },
+  "m-ch00": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A small hilltop observatory at dusk with its dome opening, a path of stone steps winding up past neat garden terraces. Accent color: burnt orange. Recurring world: a precise grid garden and a small hilltop observatory with telescopes, star charts and instruments."
+  },
+  "m-ch01": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A brass telescope pointed at a single bright star appearing in the evening sky, an open star chart on a wooden table. Accent color: burnt orange. Recurring world: a precise grid garden and a small hilltop observatory with telescopes, star charts and instruments."
+  },
+  "m-ch02": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "Glass measuring beakers and brass scales on a garden workbench, each holding a different amount of water or soil. Accent color: burnt orange. Recurring world: a precise grid garden and a small hilltop observatory with telescopes, star charts and instruments."
+  },
+  "m-ch03": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A garden terrace path dividing at a sundial, one way leading to a shady orchard, the other to an open vegetable field. Accent color: burnt orange. Recurring world: a precise grid garden and a small hilltop observatory with telescopes, star charts and instruments."
+  },
+  "m-ch04": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A sundial and the arc of the sun repeating across a grid garden through the day, shadows sweeping in a gentle circle. Accent color: burnt orange. Recurring world: a precise grid garden and a small hilltop observatory with telescopes, star charts and instruments."
+  },
+  "m-ch05": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A single long row of identical square planters along a garden wall, each holding a different herb, morning light raking across them. Accent color: burnt orange. Recurring world: a precise grid garden and a small hilltop observatory with telescopes, star charts and instruments."
+  },
+  "m-ch06": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A hand-cranked orrery machine on a table, planets moving on brass arms, a curious device turning input into motion. Accent color: burnt orange. Recurring world: a precise grid garden and a small hilltop observatory with telescopes, star charts and instruments."
+  },
+  "m-ch07": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "Paper lanterns hung in a long line across the observatory garden, each lantern a separate glowing shape at twilight. Accent color: burnt orange. Recurring world: a precise grid garden and a small hilltop observatory with telescopes, star charts and instruments."
+  },
+  "m-ch08": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "Concentric circular garden beds around a central fountain, smaller rings inside larger rings, seen from slightly above. Accent color: burnt orange. Recurring world: a precise grid garden and a small hilltop observatory with telescopes, star charts and instruments."
+  },
+  "m-ch10": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "Harvested vegetables arranged on a long table from smallest to largest, a brass balance scale at one end. Accent color: burnt orange. Recurring world: a precise grid garden and a small hilltop observatory with telescopes, star charts and instruments."
+  },
+  "m-ch11": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "An astronomer's cabinet with labelled-looking drawers of star maps and instruments, one drawer open showing tidy compartments. Accent color: burnt orange. Recurring world: a precise grid garden and a small hilltop observatory with telescopes, star charts and instruments."
+  },
+  "m-ch12": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "The observatory and grid garden at night with four lit corners of activity: a telescope deck, a weather vane, a seed table and a chalk-free drawing desk. Accent color: burnt orange. Recurring world: a precise grid garden and a small hilltop observatory with telescopes, star charts and instruments."
+  },
+  "m-plus": {
+   "frame": "scene",
+   "size": "1536x1024",
+   "text": "A night sky where a gentle smooth arc of stars rises and falls like a wave over the observatory dome, an astronomer sketching it in a notebook. Accent color: burnt orange. Recurring world: a precise grid garden and a small hilltop observatory with telescopes, star charts and instruments."
+  },
+  "m-cover": {
+   "frame": "cover",
+   "size": "1024x1536",
+   "text": "Cover art: a hilltop observatory above a perfect grid garden under a starry twilight sky, a smooth arc of stars over the dome. Accent color: burnt orange. Recurring world: a precise grid garden and a small hilltop observatory with telescopes, star charts and instruments."
+  }
+ }
+}

@@ -2,3 +2,12 @@ node_modules/
 .superpowers/
 .vercel/
 tests/out/
+
+# 책 삽화 원본(PNG, 약 180MB)은 이 PC에만 둔다 — 사이트용 JPEG 는 site/book/art
+book/art/*.png
+# 네 권이 다 될 때까지 견본 책은 저장소에 안 넣음(B-5에서 함께)
+site/book/first-c.*
+site/book/first-r.*
+site/book/first-matlab.*
+site/book/first-python.html
+site/book/art/

@@ -49,6 +49,7 @@ import { loadGallery, GALLERY_LANGS, GALLERY_CATS } from './gallery/index.js';
 import { renderGallery } from './gallery.js';
 import { setupAccount } from './account.js';
 import { setupClasses } from './classes.js';
+import { readGoHash, pickInUnit } from './golink.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -1112,6 +1113,14 @@ paintDaily();
 
 // ---------- 어디서나 이어 하기(L-1) ----------
 account = setupAccount({ progress, onBump: k => bump(k) });
+// 책 QR 주소 #go=언어-단원 → 그 단원의 안 푼 첫 실습(B-5)
+function openGoLink() {
+  const go = readGoHash(location.hash); if (!go || !tracks[go.lang]?.course) return;
+  history.replaceState(null, '', '#work');
+  const id = pickInUnit(tracks[go.lang].course, go.unit, x => progress.isDone(go.lang, x));
+  if (id) openLessonById(go.lang, id); else setView();
+}
+openGoLink(); addEventListener('hashchange', openGoLink);
 setupClasses({ account, lang: () => lang, courseOf: l => tracks[l]?.course, onLesson: openLessonById, progress, openItem: openAssignItem }); // 반(L-3a·b·c)
 // 다른 컴퓨터 진도를 받아 합쳤으면 화면을 새로 그린다(실행 중·연습 중·자유 실습장이면 건드리지 않음)
 addEventListener('coding-lab-synced', () => {

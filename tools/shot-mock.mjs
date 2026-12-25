@@ -7,5 +7,5 @@ const b = await chromium.launch({ channel: 'msedge' }), p = await b.newPage({ vi
 const errs = []; p.on('pageerror', e => errs.push(e.message));
 await p.goto(pathToFileURL(file).href);
 const tabs = await p.$$eval('#tabs button', bs => bs.map(b => b.dataset.s));
-for (const t of tabs) { await p.click(`#tabs button[data-s="${t}"]`); await p.locator('#stage').screenshot({ path: `${out}/${t}.png` }); }
+for (const t of tabs) { await p.click(`#tabs button[data-s="${t}"]`); await p.screenshot({ path: `${out}/${t}.png`, fullPage: true }); }
 console.log('탭', tabs.length, '오류', errs.length, errs.join('|')); await b.close();
