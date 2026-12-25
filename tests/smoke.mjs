@@ -2012,6 +2012,35 @@ check('다음 배지까지: 정답 칸에 가장 가까운 배지와 막대, 배
   await page.context().close();
 });
 
+// ---------- 화면·3D 완성도(Q-4) ----------
+check('Q-4: 길 막대 단원 이름·수학·도전 칸 글자를 눌러도 열림', async () => {
+  const page = await open(); await ready(page);
+  await page.click('#route .stop[data-unit="u3"] h4');
+  await page.waitForFunction(() => document.getElementById('mapPanel').open, null, { timeout: 5000 });
+  await page.click('#mapPanel [data-close]');
+  await page.click('#plusStop h4'); await page.waitForFunction(() => /^pyp-/.test(document.getElementById('guide').dataset.lesson || ''), null, { timeout: 10000 });
+  await page.click('#partStop h4'); await page.waitForFunction(() => /^py-u/.test(document.getElementById('guide').dataset.lesson || ''), null, { timeout: 10000 });
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('Q-4: 처음 온 학생이 연습을 건너뛰면 그다음에 1단원 카드가 차례로 열림(겹치지 않음)', async () => {
+  const page = await open({ home: true, tour: true, cards: true });
+  await page.click('#startBtn'); await page.waitForSelector('#tourWelcome[open]');
+  assert(!(await page.evaluate(() => document.getElementById('conceptPanel').open)), '환영 창과 카드가 같이 열림');
+  await page.click('#tourNo');
+  await page.waitForFunction(() => document.getElementById('conceptPanel').open, null, { timeout: 8000 });
+  assert(await page.isHidden('#tourWelcome'), '환영 창이 남음');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('Q-4: 휴대폰 폭에서 편집기 위 줄 단추·파일 이름이 한 줄(꺾이지 않음)', async () => {
+  const page = await open(); await page.setViewportSize({ width: 390, height: 844 }); await ready(page);
+  const tall = await page.evaluate(() => ['filename', 'toFree', 'reset', 'readLineBtn', 'outTab'].map(id => { const e = document.getElementById(id); const lh = parseFloat(getComputedStyle(e).lineHeight) || 20; return [id, e.getBoundingClientRect().height, lh]; }).filter(([, h, lh]) => h > Math.max(40, lh * 1.8)));
+  assert(!tall.length, '꺾인 단추: ' + JSON.stringify(tall));
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '가로 넘침');
+  await page.context().close();
+});
+
 // ---------- 도전 실습(C-4) ----------
 for (const [f, rt, fn, name] of [['py', 'python', 'createPythonRunner', 'Python'], ['r', 'r', 'createRRunner', 'R'], ['c', 'c', 'createCRunner', 'C']]) {
   check('도전 실습(' + name + '): 모든 실습의 정답이 모든 검사 사례를 통과', async () => {

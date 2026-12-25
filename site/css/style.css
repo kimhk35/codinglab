@@ -1050,6 +1050,29 @@ html[data-theme=dark]{--art-ink:#d4e3f5;--art-sub:#a9bccf;--art-paper:#1d2c40}
 .bw-prog{margin-top:6px;width:100%}
 .bw-card em.bw-left{color:var(--fg-8a6a2a);font-style:normal;font-size:12px}
 html[data-theme=dark] .nb-bar,html[data-theme=dark] .bw-prog{background:#2c3a52}
+/* Q-4 ① 길 막대 칸 전체가 눌림 */
+#route .stop{cursor:pointer}
+#route .stop:hover .node{transform:translateY(-2px)}
+#route .stop:hover h4{text-decoration:underline;text-underline-offset:3px}
+/* Q-4 ③ 휴대폰 손질: 편집기 위 줄·결과 칸 탭이 꺾이지 않게, 누름 칸은 넉넉하게 */
+@media(max-width:560px){
+  .editor-head{flex-wrap:wrap;row-gap:6px}
+  .editor-head .file,#filename,.editor-head .head-btns button,.console-head button,.console-head #runState{white-space:nowrap}
+  .editor-head .head-btns{gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .editor-head .head-btns button{min-height:34px}
+  .ph-long{display:none}
+  .console-head{gap:6px;flex-wrap:wrap}
+  .console-head .out-tabs button{min-height:34px;padding:2px 8px}
+  .console-head .out-tabs .new{font-size:9px;padding:0 3px}
+  nav>button,nav .home-link,nav .help-btn,.lang-pick select{min-height:34px}
+  nav .help-btn{min-width:30px}
+  .meta .cc-open,.meta .qz-open,#cardsBtn,#quizBtn{min-height:34px}
+  .view-tools{flex-wrap:wrap;row-gap:8px}
+  .view-tools button,.view-tools select{min-height:34px;white-space:nowrap}
+}
+/* Q-4 ④ 컴퓨터의 「움직임 줄이기」가 켜져 있으면 모든 깜빡임·이동 효과를 바로 끝낸다(3D 는 world.js tween 이 따로 따름) */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+/* 주의: 여기서 transition-duration 을 덮지 말 것 — 움직임이 없던 칸(transition-property 기본 all)에 짧은 움직임이 새로 생겨 3D 판 위치 재기가 한 박자 늦어진다. 움직임(transition)은 칸마다 따로 끈다 */
 /* 어두운 화면 손질(G-1): 자동 색으로 안 되는 곳만. 이 규칙들은 theme-css.mjs 가 건드리지 않는다 */
 html[data-theme=dark] dialog{background:var(--bg-ffffff)}
 html[data-theme=dark] dialog::backdrop{background:#03081299}

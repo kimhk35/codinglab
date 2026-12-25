@@ -224,13 +224,14 @@ export function renderRoute(course, progress, currentId, onUnit, extra = null) {
     // 길 지도에는 괄호 풀이를 뺀 짧은 이름을 쓴다(전체 이름은 마우스를 올리면 보임)
     const h = node('h4', '', u.title.replace(/\s*\(.*\)$/, '')); h.title = u.title;
     stop.append(btn, h, dots, node('p', '', `${done} / ${ls.length}`));
+    stop.onclick = e => { if (!btn.contains(e.target)) btn.click(); }; // Q-4: 글자·점을 눌러도 열림(키보드는 단추)
     track.append(stop);
   });
   for (const extra of extras) {
     const stop = node('div', 'stop part-stop' + (extra.id ? ' part-' + extra.id : '')); stop.id = extra.id === 'plus' ? 'plusStop' : 'partStop';
     const btn = node('button', 'node', extra.mark); btn.setAttribute('aria-label', extra.title); btn.title = extra.title; btn.onclick = extra.onClick;
     const h = node('h4', '', extra.label); if (extra.isNew) stop.append(node('b', 'new part-new', 'NEW'));
-    stop.append(btn, h, node('p', '', extra.count || '')); track.append(stop);
+    stop.append(btn, h, node('p', '', extra.count || '')); stop.onclick = e => { if (!btn.contains(e.target)) btn.click(); }; track.append(stop);
   }
   root.append(track);
   // 길이 화면보다 길면 지금 단원이 가운데 오게 옆으로 밀어 둔다

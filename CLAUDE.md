@@ -109,6 +109,9 @@
 - 코드·결과 읽어 주기(Q-3 ③): view-settings.js codeToSpeech(한 줄 → 기호를 말로)·outputToSpeech(결과 줄마다), 빠르기 rate(0.8·1·1.25, #viewRate). 단추 #readLineBtn(편집기 머리 「🔊 줄」=커서 줄)·#readOutBtn(결과 칸 「🔊 결과」, 오류면 풀이).
 - 3D 「가」(Q-3 ④): 조작대 자판 #viewSet3dBtn(work3d.js KEYS). 누르면 #viewSetBox 를 body 로 옮겨 단추 위에 띄우고(.vs-float) 닫으면 보기 도구 줄로 되돌린다. 사진 `tools/shot-view3d.mjs 폴더`.
 - 다음 배지까지(Q-3 ⑤): badges.js badgeProgress(숨은 배지·셀 수 없는 것은 null)·nextBadge(시작했고 목표 2 이상 중 가장 가까운 것). 정답 칸 #nextBadge(정답 칸은 늘 어두운 초록이라 글자색 고정), 배지 벽 .bw-prog. 사진 `tools/shot-nextbadge.mjs 폴더`.
+- 화면·3D 완성도(Q-4): 길 막대 칸(.stop) 전체가 단추를 누름(lesson.js renderRoute). 환영 창을 건너뛰면 close 이벤트로 지금 단원 카드를 연다(app.js, 연습을 하면 끝난 뒤 select 가 연다).
+  휴대폰(560 이하)은 편집기 위 줄·결과 탭 nowrap, 긴 단추 글은 .ph-long 으로 숨김(「자유 ↗」「처음 코드」), 누름 칸 최소 34px. 「움직임 줄이기」 = style.css 전체 안전 규칙(animation 만 — transition-duration 을 덮으면 3D 판 재기가 틀어짐) + world.js tween(calm).
+  🖼🗺🗓🏔 는 글자 모양이 기본이라 뒤에 U+FE0F 를 붙여야 그림으로 나온다. 사진 `tools/shot-phone.mjs 폴더 [dark]`, 창 순서 기록 `tools/probe-first.mjs`.
 - 스타일 함정: theme-css.mjs 는 style.css 의 「테마 색(자동…)」 표시부터 끝까지를 매번 새로 쓴다 → 새 규칙은 파일 끝에 덧붙이지 말고 「어두운 화면 손질(G-1)」 묶음 위에 넣는다(Q-3 ① 규칙이 한 번 지워졌음).
 - 시험 고치는 node 스크립트 함정: `s.replace(a, b)` 의 b 안 `$$`·`$&` 는 특수 문자로 바뀐다(`$$eval`→`$eval`) → `s.replace(a, () => b)` 로 쓴다.
 - 글꼴 함정: 맑은 고딕은 역슬래시를 ₩ 로 그린다 → style.css 맨 위 @font-face 'BackslashFix'(U+005C 한 글자만 Segoe UI)를 본문 글꼴 맨 앞에 둠. 지우지 말 것.

@@ -513,6 +513,8 @@ var conceptStore; // var: 처음 실습을 고를 때 이 줄보다 먼저 쓰�
 const conceptsOf = l => conceptStore?.[l] || null;
 const cardsAuto = () => { try { return localStorage.getItem('coding-lab-cards-auto') !== '0' && localStorage.getItem('coding-lab-tour'); } catch { return false; } };
 // 실습을 열 때: 안내 칸에 「📘 개념 카드」 단추를 달고, 단원 첫 실습을 처음 열면 카드를 한 번 저절로 연다
+// Q-4 ② 환영 창을 「건너뛰기」로 닫으면 그다음 차례로 지금 단원 카드를 연다(연습을 하면 연습이 끝난 뒤 select 가 연다)
+$('tourWelcome')?.addEventListener('close', () => setTimeout(() => { if (!touring && document.body.classList.contains('view-work') && !freeLang) cardsFor(lesson()); }, 250));
 async function cardsFor(l) {
   const myLang = lang, store = (conceptStore ??= {}), cs = store[myLang] ??= await loadConcepts(myLang);
   const cards = cs?.[l.unit]; if (!cards?.length || freeLang || lesson() !== l || lang !== myLang) return;

@@ -13,7 +13,7 @@ export function renderGallery(root, opts) {
   if (opts.start?.id && cur) cat = 'all';
   root.replaceChildren();
   const tabs = node('div', 'gl-tabs'); tabs.setAttribute('role', 'tablist');
-  const all = [{ id: 'all', icon: '🖼', name: '전체' }, ...GALLERY_CATS];
+  const all = [{ id: 'all', icon: '🖼️', name: '전체' }, ...GALLERY_CATS];
   const tabBtns = all.map(c => {
     const n = c.id === 'all' ? works.length : works.filter(w => w.cat === c.id).length;
     const b = node('button', 'gl-tab'); b.type = 'button'; b.dataset.cat = c.id; b.setAttribute('role', 'tab');

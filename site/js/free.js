@@ -58,7 +58,7 @@ export function renderFreePanel(host, ctx) {
     btn('복사', 'free-copy', () => { const r = progress.freeCopy(lang, cur); if (r.ok) open(r.id, `"${r.name}"(으)로 복사했어요.`); else paint(r.message); }, !cur);
     btn('지우기', 'free-del', () => { ask = 'delete'; paint(); }, !cur);
     box.append(acts);
-    if (ctx.onGallery && ctx.hasGallery?.(lang)) { const g = node('button', 'free-gallery'); g.type = 'button'; g.id = 'freeGallery'; g.append('🖼 예제 갤러리에서 가져오기 ', node('b', 'new', 'NEW')); g.onclick = () => ctx.onGallery(lang); box.append(g); }
+    if (ctx.onGallery && ctx.hasGallery?.(lang)) { const g = node('button', 'free-gallery'); g.type = 'button'; g.id = 'freeGallery'; g.append('🖼️ 예제 갤러리에서 가져오기 ', node('b', 'new', 'NEW')); g.onclick = () => ctx.onGallery(lang); box.append(g); }
 
     if (ask === 'new' || ask === 'rename') {
       const f = node('form', 'free-ask'), inp = node('input'); inp.id = 'freeName'; inp.maxLength = FREE.nameLen + 4; inp.autocomplete = 'off';
