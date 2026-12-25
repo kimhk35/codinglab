@@ -67,3 +67,36 @@ export const BADGES = [
 // 아직 안 받은 배지 가운데 이제 조건을 채운 것
 export function newBadges(ctx, have = {}) { return BADGES.filter(b => !have[b.id] && b.test(ctx)); }
 export const badgeById = id => BADGES.find(b => b.id === id);
+
+// ---------- 다음 배지까지(Q-3 ⑤) ----------
+// 배지마다 [지금, 목표]. 숨은 배지와 셀 수 없는 것은 없음(null).
+const unitCount = (ctx, unit) => Math.max(0, ...LANGS.map(l => { const c = ctx.basic?.[l]; return c ? c.lessons.filter(x => x.unit === unit && ctx.st.done?.[l]?.[x.id]).length : 0; }));
+const unitSize = (ctx, unit) => Math.max(1, ...LANGS.map(l => ctx.basic?.[l]?.lessons.filter(x => x.unit === unit).length || 0));
+const basicBest = ctx => Math.max(0, ...LANGS.map(l => { const c = ctx.basic?.[l]; return c ? c.lessons.filter(x => ctx.st.done?.[l]?.[x.id]).length : 0; }));
+const basicSize = ctx => Math.max(1, ...LANGS.map(l => ctx.basic?.[l]?.lessons.length || 0));
+const PROG = {
+  first: c => [doneCount(c.st), 1], run1: c => [n(c, 'runs'), 1],
+  unit1: c => [unitCount(c, 'u1'), unitSize(c, 'u1')], loop: c => [unitCount(c, 'u4'), unitSize(c, 'u4')], func: c => [unitCount(c, 'u6'), unitSize(c, 'u6')],
+  grad: c => [basicBest(c), basicSize(c)], star10: c => [starSum(c.st), 10], star100: c => [starSum(c.st), 100], clean10: c => [threeStars(c.st), 10],
+  fix20: c => [n(c, 'fixes'), 20], step10: c => [n(c, 'steps'), 10], langs4: c => [LANGS.filter(l => Object.keys(c.st.done?.[l] || {}).length > 0).length, 4],
+  days3: c => [longestStreak(c.stats?.days), 3], days7: c => [longestStreak(c.stats?.days), 7], days30: c => [new Set(c.stats?.days || []).size, 30],
+  review20: c => [n(c, 'reviews'), 20],
+  cards: c => [LANGS.reduce((a, l) => a + Object.keys(c.st.cards?.[l] || {}).length, 0), 12], dict30: c => [n(c, 'dict'), 30], gallery5: c => [n(c, 'gallery'), 5],
+  math10: c => [doneIds(c.st).filter(isMath).length, 10], ch1: c => [n(c, 'challenge'), 1], ch10: c => [n(c, 'challenge'), 10],
+  plus25: c => [doneIds(c.st).filter(isPlus).length, 25], free5: c => [n(c, 'freeNew'), 5]
+};
+export function badgeProgress(b, ctx) {
+  const f = !b.secret && PROG[b.id]; if (!f) return null;
+  const [now, need] = f(ctx); return { now: Math.min(now, need), need };
+}
+// 가장 가까운 배지: 목표가 2 이상이고 시작한 것(지금 > 0) 가운데 남은 비율이 가장 작은 것. 없으면 null.
+export function nextBadge(ctx, have = {}) {
+  let best = null;
+  for (const b of BADGES) {
+    if (have[b.id]) continue;
+    const p = badgeProgress(b, ctx); if (!p || p.need < 2 || p.now <= 0 || p.now >= p.need) continue;
+    const r = p.now / p.need;
+    if (!best || r > best.r || (r === best.r && p.need - p.now < best.p.need - best.p.now)) best = { b, p, r };
+  }
+  return best && { badge: best.b, ...best.p };
+}

@@ -34,3 +34,15 @@ test('배지: 수학·도전·퀴즈 만점·숨은 배지', () => {
   for (const id of ['math10', 'quiz', 'ch1', 'fast', 'dark', 'langs4'].slice(0, 5)) assert.ok(got.includes(id), id);
   assert.ok(!got.includes('ch10'));
 });
+
+// ---------- 다음 배지까지(Q-3 ⑤) ----------
+import { badgeProgress, nextBadge, BADGES as ALL } from '../site/js/badges.js';
+test('다음 배지: 숨은 배지는 막대 없음, 시작한 것 중 가장 가까운 것', () => {
+  const ctx = { st: { done: {}, stars: {} }, stats: { runs: 5, steps: 8, dict: 3 }, basic: {}, now: 0 };
+  assert.equal(badgeProgress(ALL.find(b => b.id === 'run100'), ctx), null);
+  assert.deepEqual(badgeProgress(ALL.find(b => b.id === 'step10'), ctx), { now: 8, need: 10 });
+  const nx = nextBadge(ctx, {});
+  assert.equal(nx.badge.id, 'step10');
+  assert.equal(nextBadge(ctx, { step10: 1 }).badge.id, 'dict30');
+  assert.equal(nextBadge({ st: { done: {} }, stats: {}, basic: {} }, {}), null);
+});

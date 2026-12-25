@@ -16,6 +16,7 @@ const KEYS = [
   ['stopBtn', 92, 'white', () => !self() && !stepping()],
   ['cmpBtn', 230, 'orange', self],
   ['download', 108, 'white', () => !stepping()],
+  ['viewSet3dBtn', 64, 'orange', () => !stepping()], // Q-3 ④ 글자·읽기 설정
   ['stepPrev', 104, 'white', stepping],
   ['stepNext', 140, 'green', stepping],
   ['stepExit', 190, 'white', stepping]

@@ -1,8 +1,8 @@
 // 업적·배지(F-2) 화면: 배지 벽(창 #badgePanel 안 #badgeBody)과 새 배지 알림(#badgeToast).
-import { BADGES, BADGE_CATS } from './badges.js';
+import { BADGES, BADGE_CATS, badgeProgress } from './badges.js';
 const node = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-export function renderBadgeWall(root, { have = {}, fresh = null } = {}) {
+export function renderBadgeWall(root, { have = {}, fresh = null, ctx = null } = {}) {
   root.replaceChildren();
   const got = BADGES.filter(b => have[b.id]).length;
   const head = node('div', 'bw-head');
@@ -17,6 +17,8 @@ export function renderBadgeWall(root, { have = {}, fresh = null } = {}) {
       const on = Boolean(have[b.id]), hide = b.secret && !on;
       const card = node('div', 'bw-card' + (on ? ' on' : '') + (b.id === fresh ? ' fresh' : '')); card.dataset.badge = b.id;
       card.append(node('i', '', hide ? '❓' : b.icon), node('b', '', hide ? '???' : b.name), node('small', '', hide ? '숨은 배지 — 해 보면 알게 돼요' : b.how));
+      const pg = !on && ctx ? badgeProgress(b, ctx) : null; // Q-3 ⑤ 얼마나 왔나
+      if (pg && pg.need > 1) { const pb = node('span', 'bw-prog'); const pf = node('i'); pf.style.width = (pg.now / pg.need * 100) + '%'; pb.append(pf); card.append(pb, node('em', 'bw-left', `${pg.now} / ${pg.need}`)); }
       if (on) { const t = new Date(have[b.id]); card.append(node('em', '', `${t.getMonth() + 1}월 ${t.getDate()}일`)); card.title = `${b.name} — ${b.how}`; }
       grid.append(card);
     }

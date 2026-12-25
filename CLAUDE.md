@@ -106,5 +106,9 @@
   고친 코드가 진짜로 도는지 `node tools/check-pinpoint.mjs`. 규칙을 더하면 tests/pinpoint.test.mjs 의 FLOOR 를 올린다. 한 글자 이름은 대소문자만 다를 때만 철자 권유. 사진 `tools/shot-pinpoint.mjs 폴더`.
 - 자동 완성(Q-3 ②): `js/autocomplete.js`(vocabIn·learnedWords·madeIn·suggest·prefixAt 순수 함수 + setupAutocomplete 화면 #acBox). 배운 낱말 = 앞선 실습 모범 답안의 예약어·부른 함수 + 지금 실습 처음 코드
   (지금 실습 답은 안 보여 줌, 다른 실습의 변수 이름도 안 넣음), 수학·도전·자유 실습장은 기본 과정 전체. 설정 = 편집기 도움 ac(기본 켬, #edSetBox). 키는 capture 로 편집기 도움보다 먼저 받는다. 사진 `tools/shot-autocomplete.mjs 폴더`.
+- 코드·결과 읽어 주기(Q-3 ③): view-settings.js codeToSpeech(한 줄 → 기호를 말로)·outputToSpeech(결과 줄마다), 빠르기 rate(0.8·1·1.25, #viewRate). 단추 #readLineBtn(편집기 머리 「🔊 줄」=커서 줄)·#readOutBtn(결과 칸 「🔊 결과」, 오류면 풀이).
+- 3D 「가」(Q-3 ④): 조작대 자판 #viewSet3dBtn(work3d.js KEYS). 누르면 #viewSetBox 를 body 로 옮겨 단추 위에 띄우고(.vs-float) 닫으면 보기 도구 줄로 되돌린다. 사진 `tools/shot-view3d.mjs 폴더`.
+- 다음 배지까지(Q-3 ⑤): badges.js badgeProgress(숨은 배지·셀 수 없는 것은 null)·nextBadge(시작했고 목표 2 이상 중 가장 가까운 것). 정답 칸 #nextBadge(정답 칸은 늘 어두운 초록이라 글자색 고정), 배지 벽 .bw-prog. 사진 `tools/shot-nextbadge.mjs 폴더`.
+- 스타일 함정: theme-css.mjs 는 style.css 의 「테마 색(자동…)」 표시부터 끝까지를 매번 새로 쓴다 → 새 규칙은 파일 끝에 덧붙이지 말고 「어두운 화면 손질(G-1)」 묶음 위에 넣는다(Q-3 ① 규칙이 한 번 지워졌음).
 - 시험 고치는 node 스크립트 함정: `s.replace(a, b)` 의 b 안 `$$`·`$&` 는 특수 문자로 바뀐다(`$$eval`→`$eval`) → `s.replace(a, () => b)` 로 쓴다.
 - 글꼴 함정: 맑은 고딕은 역슬래시를 ₩ 로 그린다 → style.css 맨 위 @font-face 'BackslashFix'(U+005C 한 글자만 Segoe UI)를 본문 글꼴 맨 앞에 둠. 지우지 말 것.

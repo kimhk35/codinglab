@@ -154,7 +154,7 @@ async function openWork3d(opts = {}) {
   await ready(page); return page;
 }
 // 문서 안 요소의 차례(3D를 껐을 때 원래대로 돌아왔는지 본다)
-const order = page => page.evaluate(() => [...document.querySelectorAll('#home [id],#work [id],.ide > *,.run-row > *')].map(e => e.id || e.className).filter(x => !/^(stage3d|selfDone|passNext)$/.test(x)).join());
+const order = page => page.evaluate(() => [...document.querySelectorAll('#home [id],#work [id],.ide > *,.run-row > *')].map(e => e.id || e.className).filter(x => !/^(stage3d|selfDone|passNext|nextBadge)$/.test(x)).join());
 // 화면에 실제로 그려진 점의 색
 async function pixel(page, x, y) {
   const b64 = (await page.screenshot()).toString('base64');
@@ -1911,6 +1911,29 @@ check('자동 완성: 배운 낱말이 뜨고 Tab 으로 넣음, Esc 로 닫힘,
   await page.context().close();
 });
 
+// ---------- 코드·결과 읽어 주기(Q-3 ③) ----------
+check('읽어 주기: 「🔊 줄」은 커서 줄을 기호까지 말로, 「🔊 결과」는 결과·오류를, 빠르기 설정이 목소리에 들어감', async () => {
+  const page = await open(); await ready(page);
+  await page.evaluate(() => { window.__said = []; if (window.speechSynthesis) { speechSynthesis.speak = u => { window.__said.push({ t: u.text, r: u.rate }); u.onend?.(); }; } });
+  await page.fill('#editor', 'for i in range(3):\n    print(i * 2)');
+  await page.click('#editor'); await page.keyboard.press('Control+End');
+  await page.click('#readLineBtn');
+  let said = await page.evaluate(() => window.__said.pop());
+  assert(said && said.t.startsWith('2번째 줄') && said.t.includes('곱하기') && said.t.includes('들여쓰기'), '줄 읽기: ' + JSON.stringify(said));
+  await page.click('#runBtn'); await page.waitForFunction(() => /완료|오류/.test(document.getElementById('runState').textContent), null, { timeout: 60000 });
+  await page.click('#readOutBtn');
+  said = await page.evaluate(() => window.__said.pop());
+  assert(said && said.t.includes('3줄') && said.t.includes('4'), '결과 읽기: ' + JSON.stringify(said));
+  await page.click('#viewSetBtn'); await page.selectOption('#viewRate', '1.25'); await page.keyboard.press('Escape');
+  await page.click('#readLineBtn'); said = await page.evaluate(() => window.__said.pop());
+  assert(Math.abs(said.r - 0.95 * 1.25) < 0.01, '빠르기: ' + said.r);
+  await page.fill('#editor', 'print("안녕)'); await page.click('#runBtn'); await page.waitForSelector('#errBox .err-title', { timeout: 60000 });
+  await page.click('#readOutBtn'); said = await page.evaluate(() => window.__said.pop());
+  assert(said.t.includes('따옴표'), '오류 읽기: ' + said.t);
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
 // ---------- 답 숫자 직접 쓰기 막기(Q-2) ----------
 check('답 숫자 직접 쓰기: 결과만 찍으면 「거의 다 왔어요」로 막고, 계산하면 완료', async () => {
   const page = await open(); await ready(page);
@@ -1968,6 +1991,23 @@ check('배지: 첫 정답에 「새 배지!」 알림, 확인 화면 배지 수,
   await page.reload(); await ready(page);
   await page.click('#checkBtn'); await page.waitForSelector('#checkScreen[open]');
   assert.equal(await page.textContent('#badgeCount'), have.length + ' / 36', '새로고침 뒤 배지 수');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
+check('다음 배지까지: 정답 칸에 가장 가까운 배지와 막대, 배지 벽에 못 받은 배지의 막대(숨은 배지는 없음)', async () => {
+  const page = await open(); await ready(page);
+  const l = await page.evaluate(async () => (await import('./js/courses/py.js')).default.lessons[0]);
+  await page.fill('#editor', l.solution); await page.fill('#stdin', l.cases[0].stdin.join('\n'));
+  await page.click('#runBtn'); await page.waitForSelector('#nextBadge', { timeout: 60000 });
+  const t = await page.textContent('#nextBadge');
+  assert(t.includes('다음 배지') && /\d+ \/ \d+/.test(t), '다음 배지 글: ' + t);
+  await page.click('#checkBtn'); await page.waitForSelector('#checkScreen[open]');
+  await page.click('#badgeBtn'); await page.waitForSelector('#badgePanel[open] .bw-card');
+  assert(await page.locator('#badgeBody [data-badge="unit1"] .bw-prog').count() === 1, '기초 다지기 막대 없음');
+  assert((await page.textContent('#badgeBody [data-badge="unit1"]')).match(/1 \/ \d+/), '기초 다지기 1 / N');
+  assert(await page.locator('#badgeBody [data-badge="run100"] .bw-prog').count() === 0, '숨은 배지에 막대');
+  assert(await page.locator('#badgeBody [data-badge="first"] .bw-prog').count() === 0, '받은 배지에 막대');
   assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
   await page.context().close();
 });

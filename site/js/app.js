@@ -30,8 +30,8 @@ import { loadMath, MATH_LANGS } from './courses/math-index.js';
 import { loadPlus, PLUS_LANGS } from './courses/plus-index.js';
 import { setupEditorHelp } from './editor-help.js';
 import { setupAutocomplete, learnedWords } from './autocomplete.js';
-import { loadView, saveView, applyView, readButton, speakText, stopSpeak, canSpeak } from './view-settings.js';
-import { newBadges, BADGES } from './badges.js';
+import { loadView, saveView, applyView, readButton, speakText, stopSpeak, canSpeak, codeToSpeech, outputToSpeech } from './view-settings.js';
+import { newBadges, BADGES, nextBadge } from './badges.js';
 import { renderBadgeWall, toastBadges } from './badge-wall.js';
 import { loadDict, DICT_LANGS } from './dict/index.js';
 import { findErrorEntry } from './dict-check.js';
@@ -632,6 +632,10 @@ function afterPass(l, wasDone) {
   checkBadges();
   const card = document.querySelector('#diff .pass-card > div');
   if (res && card) card.append(node('p', 'review-note', passNote(res)));
+  // Q-3 ⑤ 다음 배지까지
+  const nx = nextBadge(badgeCtx(), progress.badges());
+  if (nx && card) { const p = node('p', 'next-badge'); p.id = 'nextBadge'; const bar = node('span', 'nb-bar'); const f = node('i'); f.style.width = (nx.now / nx.need * 100) + '%'; bar.append(f);
+    p.append(node('b', '', `다음 배지 ${nx.badge.icon} ${nx.badge.name}`), bar, node('small', '', `${nx.now} / ${nx.need} · ${nx.badge.how}`)); card.append(p); }
   if (reviewing) {
     const left = progress.reviewToday().items, b = $('passNext');
     const nb = b || node('button', 'pass-next'); nb.id = 'passNext';
@@ -833,13 +837,31 @@ function addGuideRead(l) {
 (function setupView() {
   const v = loadView(); applyView(v);
   const box = $('viewSetBox'), btn = $('viewSetBtn');
-  const paint = () => { const c = loadView(); $('viewUi').value = c.ui; $('viewCode').value = c.code; $('viewWide').checked = c.wide; $('viewRead').checked = c.read;
+  const paint = () => { const c = loadView(); $('viewUi').value = c.ui; $('viewCode').value = c.code; $('viewWide').checked = c.wide; $('viewRead').checked = c.read; $('viewRate').value = String(c.rate);
     $('viewRead').disabled = !canSpeak(); if (!canSpeak()) $('viewReadNote').textContent = '이 브라우저는 읽어 주기를 못 해요.'; };
-  const show = on => { box.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (on) paint(); };
+  // Q-3 ④ 3D 실습 화면: 보기 도구 줄이 숨어 있어 조작대의 「가」(#viewSet3dBtn)로 연다 → 상자를 body 로 옮겨 그 단추 위에 띄우고, 닫으면 제자리로
+  const home = box.parentElement;
+  const show = (on, anchor = null) => {
+    box.hidden = !on; btn.setAttribute('aria-expanded', String(on)); if (on) paint();
+    if (on && anchor) {
+      document.body.append(box); box.classList.add('vs-float');
+      const r = anchor.getBoundingClientRect(), w = box.offsetWidth || 270;
+      box.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; box.style.bottom = Math.max(8, innerHeight - r.top + 10) + 'px';
+    } else if (!on && box.classList.contains('vs-float')) { box.classList.remove('vs-float'); box.style.left = box.style.bottom = ''; home.append(box); }
+  };
   btn.onclick = e => { e.stopPropagation(); show(box.hidden); };
+  $('viewSet3dBtn').onclick = e => { e.stopPropagation(); show(box.hidden, $('viewSet3dBtn')); };
   box.onclick = e => e.stopPropagation();
-  const save = () => { saveView({ ui: +$('viewUi').value, code: +$('viewCode').value, wide: $('viewWide').checked, read: $('viewRead').checked }); if (!$('viewRead').checked) stopSpeak(); edHelp?.paint(); numbers(); };
-  ['viewUi', 'viewCode', 'viewWide', 'viewRead'].forEach(id => { $(id).onchange = save; });
+  const save = () => { saveView({ ui: +$('viewUi').value, code: +$('viewCode').value, wide: $('viewWide').checked, read: $('viewRead').checked, rate: +$('viewRate').value }); if (!$('viewRead').checked) stopSpeak(); edHelp?.paint(); numbers(); };
+  ['viewUi', 'viewCode', 'viewWide', 'viewRead', 'viewRate'].forEach(id => { $(id).onchange = save; });
+  // Q-3 ③ 코드 한 줄·결과 읽어 주기
+  const lineNow = () => { const v = editor.value, s = editor.selectionStart, n = v.slice(0, s).split('\n').length; return { n, text: v.split('\n')[n - 1] ?? '' }; };
+  const lineBtn = readButton(() => { const { n, text } = lineNow(); return `${n}번째 줄. ${codeToSpeech(text, touring ? 'py' : freeLang || lang)}`; }, '커서가 있는 줄 읽기');
+  lineBtn.id = 'readLineBtn'; lineBtn.textContent = '🔊 줄'; lineBtn.onmousedown = e => e.preventDefault();
+  document.querySelector('.editor-head .head-btns').prepend(lineBtn);
+  const outBtn = readButton(() => { const eb = $('errBox'); if (eb.textContent.trim()) return speakText([eb.querySelector('.err-title')?.textContent, eb.querySelector('.err-body')?.textContent]); return outputToSpeech($('out').textContent === '코드를 실행하면 결과가 여기에 나타납니다.' ? '' : $('out').textContent); }, '실행 결과 읽기');
+  outBtn.id = 'readOutBtn'; outBtn.textContent = '🔊 결과';
+  $('runState').before(outBtn);
   document.addEventListener('click', () => show(false));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) show(false); });
   addEventListener('hashchange', stopSpeak);
@@ -848,9 +870,10 @@ function addGuideRead(l) {
 function bump(k) { progress.bump(k); checkBadges(); }
 // AI 선생님: 진짜 질문(암호 확인 말고)을 보낼 때만 센다
 function aiFetch(url, init) { try { if (JSON.parse(init?.body || '{}').mode !== 'check') bump('ai'); } catch { /* 무시 */ } return fetch(url, init); }
+function badgeCtx() { return { st: progress.load(), stats: progress.stats(), basic: Object.fromEntries(Object.entries(tracks).map(([l, t]) => [l, t.course])), now: Date.now() }; }
 function checkBadges() {
   const basic = Object.fromEntries(Object.entries(tracks).map(([l, t]) => [l, t.course]));
-  const got = newBadges({ st: progress.load(), stats: progress.stats(), basic, now: Date.now() }, progress.badges());
+  const got = newBadges(badgeCtx(), progress.badges());
   if (!got.length) return;
   got.forEach(b => progress.giveBadge(b.id));
   paintBadgeCount(); hero.refresh();
@@ -859,7 +882,7 @@ function checkBadges() {
 function paintBadgeCount() { $('badgeCount').textContent = `${Object.keys(progress.badges()).length} / ${BADGES.length}`; }
 function openBadges(fresh = null) {
   hero.closeRoom(); if ($('checkScreen').open) $('checkScreen').close();
-  renderBadgeWall($('badgeBody'), { have: progress.badges(), fresh });
+  renderBadgeWall($('badgeBody'), { have: progress.badges(), fresh, ctx: badgeCtx() });
   if (!$('badgePanel').open) $('badgePanel').showModal();
   if (fresh) $('badgeBody').querySelector(`[data-badge="${fresh}"]`)?.scrollIntoView({ block: 'center' });
 }
