@@ -2041,6 +2041,30 @@ check('Q-4: 휴대폰 폭에서 편집기 위 줄 단추·파일 이름이 한 �
   await page.context().close();
 });
 
+// ---------- 코드 조각 맞추기(R-1) ----------
+check('퍼즐: 「🧩 퍼즐」로 열고, 틀리면 빨간 줄, 바른 순서면 정답·결과·진도 저장, 단추에 1/4', async () => {
+  const page = await open(); await ready(page);
+  await page.waitForSelector('#puzzleBtn', { timeout: 15000 });
+  await page.click('#puzzleBtn'); await page.waitForSelector('#puzzlePanel[open] .pz-pool .pz-line');
+  const p = await page.evaluate(async () => (await import('./js/puzzles/py.js')).default.u1[0]);
+  const n = await page.locator('#puzzleBody .pz-pool .pz-line').count();
+  for (let k = 0; k < n; k++) await page.locator('#puzzleBody .pz-pool .pz-line').first().click();
+  await page.click('#puzzleBody .pz-go'); await page.waitForSelector('#puzzleBody .pz-bad', { timeout: 30000 });
+  assert(await page.locator('#puzzleBody .pz-line.bad').count() >= 1, '틀린 줄 표시 없음');
+  assert((await page.textContent('#puzzleBody .pz-bad')).includes('번째 줄'), '틀림 안내: ' + await page.textContent('#puzzleBody .pz-msg'));
+  await page.click('#puzzleBody .pz-reset');
+  for (const line of p.lines) await page.locator('#puzzleBody .pz-pool .pz-line', { hasText: line.trim() }).first().click();
+  await page.click('#puzzleBody .pz-go'); await page.waitForSelector('#puzzleBody .pz-ok', { timeout: 30000 });
+  assert((await page.textContent('#puzzleBody .pz-out')).includes(p.out.split('\n')[0]), '결과 안 보임');
+  assert((await page.textContent('#puzzleBody .pz-tab.on')).includes('✓'), '탭에 ✓ 없음');
+  const st = await page.evaluate(() => JSON.parse(localStorage.getItem('coding-lab-v2')).puzzle?.py?.u1);
+  assert(JSON.stringify(st) === '[0]', '진도 저장: ' + JSON.stringify(st));
+  await page.click('#puzzlePanel [data-close]');
+  assert((await page.textContent('#puzzleBtn')).includes('1/4'), '단추 글: ' + await page.textContent('#puzzleBtn'));
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
 // ---------- 도전 실습(C-4) ----------
 for (const [f, rt, fn, name] of [['py', 'python', 'createPythonRunner', 'Python'], ['r', 'r', 'createRRunner', 'R'], ['c', 'c', 'createCRunner', 'C']]) {
   check('도전 실습(' + name + '): 모든 실습의 정답이 모든 검사 사례를 통과', async () => {

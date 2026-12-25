@@ -24,6 +24,9 @@ import { starsFor, starWhy, confetti, ding, soundOn, setSound } from './cheer.js
 import { loadConcepts } from './concepts/index.js';
 import { renderDeck } from './concept-cards.js';
 import { loadQuizzes } from './quizzes/index.js';
+import { loadPuzzles } from './puzzles/index.js';
+import { renderPuzzle } from './puzzle.js';
+import { puzzleRunnable } from './puzzle-check.js';
 import { renderQuiz, quizStars } from './quiz.js';
 import { wrapCode } from './quiz-check.js';
 import { loadMath, MATH_LANGS } from './courses/math-index.js';
@@ -449,7 +452,7 @@ function select(i, opts = {}) {
   paintMode(); if (selfMode()) paintSelf(l);
   paintRoute();
   markReady();
-  cardsFor(l).then(() => quizFor(l));
+  cardsFor(l).then(() => quizFor(l)).then(() => puzzleFor(l));
   paintDictBtn(); dictFor(lang).then(() => dictUnderline(l));
   paintGalleryBtn();
 }
@@ -566,6 +569,41 @@ async function quizFor(l) {
     b.onclick = () => openQuiz(l.unit);
     const cc = meta.querySelector('.cc-open'), box = node('span', 'meta-btns'); if (cc) { cc.before(box); box.append(cc); } box.append(b); if (!cc) meta.append(box);
   }
+}
+// ---------- 코드 조각 맞추기(R-1) ----------
+var puzzleStore;
+const puzzlesOf = l => puzzleStore?.[l] || null;
+async function puzzleFor(l) {
+  const myLang = lang, store = (puzzleStore ??= {}), ps = store[myLang] ??= await loadPuzzles(myLang);
+  const list = ps?.[l.unit]; if (!list?.length || freeLang || lesson() !== l || lang !== myLang || course !== tracks[myLang].course) return;
+  const meta = $('guide').querySelector('.meta'); if (!meta || meta.querySelector('.pz-open')) return;
+  const b = node('button', 'pz-open'); b.type = 'button'; b.id = 'puzzleBtn'; b.title = `코드 조각 맞추기 ${list.length}개`; b.setAttribute('aria-label', b.title);
+  paintPuzzleBtn(b, myLang, l.unit, list.length);
+  b.onclick = () => openPuzzle(l.unit);
+  let box = meta.querySelector('.meta-btns'); if (!box) { box = node('span', 'meta-btns'); meta.append(box); }
+  box.append(b);
+}
+function paintPuzzleBtn(b, pl, unit, n) { if (!b) return; const k = progress.puzzleOf(pl, unit).length; b.replaceChildren('🧩 퍼즐' + (k ? ` ${k}/${n}` : '')); b.classList.toggle('all', k >= n); }
+async function openPuzzle(unitId, opts = {}) {
+  const pl = opts.lang || lang, all = (puzzleStore ??= {})[pl] ??= await loadPuzzles(pl), list = all?.[unitId];
+  if (!list?.length) return;
+  const c = tracks[pl].course, ui = c.units.findIndex(u => u.id === unitId), u = c.units[ui];
+  $('puzzleTitle').textContent = (unitId === 'p' ? u.title : `${ui + 1}단원 ${u.title}`) + ' · 코드 조각 맞추기';
+  const close = () => $('puzzlePanel').close();
+  const pz = renderPuzzle($('puzzleBody'), {
+    items: list.map((p, id) => ({ p, id })), solved: progress.puzzleOf(pl, unitId), lang: pl,
+    title: c.selfCheck ? '섞인 줄을 바른 순서로 놓아요 · 결과는 MATLAB에서 돌린 모양' : '섞인 줄을 바른 순서로 놓아요',
+    outLabel: c.selfCheck ? 'MATLAB에서 돌리면' : '실행 결과',
+    run: puzzleRunnable(pl) ? (code, stdin) => runnerFor(pl).run(wrapCode(pl, code), stdin) : null,
+    onSolved: id => {
+      if (progress.puzzleDone(pl, unitId, id)) bump('puzzle');
+      paintPuzzleBtn($('puzzleBtn'), pl, unitId, list.length);
+      if (progress.puzzleOf(pl, unitId).length === list.length) { confetti(); if (soundOn()) ding(); }
+    },
+    leaveLabel: lesson().unit === unitId && pl === lang ? '실습으로 돌아가기 ▶' : '닫기', onLeave: () => { close(); editor.focus({ preventScroll: true }); }
+  });
+  if (!$('puzzlePanel').open) $('puzzlePanel').showModal();
+  pz.focus();
 }
 const quizTrace = l => (['py', 'r', 'c'].includes(l) ? async (code, stdin) => {
   const t = await runnerFor(l).trace(wrapCode(l, code), stdin);

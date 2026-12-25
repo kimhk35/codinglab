@@ -112,6 +112,11 @@
 - 화면·3D 완성도(Q-4): 길 막대 칸(.stop) 전체가 단추를 누름(lesson.js renderRoute). 환영 창을 건너뛰면 close 이벤트로 지금 단원 카드를 연다(app.js, 연습을 하면 끝난 뒤 select 가 연다).
   휴대폰(560 이하)은 편집기 위 줄·결과 탭 nowrap, 긴 단추 글은 .ph-long 으로 숨김(「자유 ↗」「처음 코드」), 누름 칸 최소 34px. 「움직임 줄이기」 = style.css 전체 안전 규칙(animation 만 — transition-duration 을 덮으면 3D 판 재기가 틀어짐) + world.js tween(calm).
   🖼🗺🗓🏔 는 글자 모양이 기본이라 뒤에 U+FE0F 를 붙여야 그림으로 나온다. 사진 `tools/shot-phone.mjs 폴더 [dark]`, 창 순서 기록 `tools/probe-first.mjs`.
+- 고도화 6차(2026-12-25 승인, 시안 `확인-고도화6-시안.html`): R-1 조각 맞추기 → R-2 버그 잡기 → R-3 기억 그림 → R-4 오늘의 문제 → R-5 발표 모드 → R-6 보고서·수료증. 공개는 사용자가 보류.
+- 코드 조각 맞추기(R-1): 자료 `js/puzzles/<언어>.js`(기본 과정 단원마다 4개, 모양은 puzzles/index.js 주석), 규칙 `js/puzzle-check.js`(shuffled 씨앗 섞기·judge·puzzleProblems·checkPuzzles),
+  화면 `js/puzzle.js`(창 #puzzlePanel, 누르기·▲▼·◀▶(tab 퍼즐, Python)·끌기), 연결 app.js puzzleFor·openPuzzle(안내 칸 .meta-btns 의 #puzzleBtn). 진도 progress `puzzle`[언어][단원]=[번호].
+  순서가 달라도 같은 결과면 정답(진짜 실행, MATLAB 은 정확한 순서만). 같은 줄(} · end)은 여러 번 나와도 되고 서로 바꿔도 정답. 창 안 단추 규칙은 `#puzzleBody#puzzleBody button.…`.
+  확인 `node tools/check-puzzle.mjs <언어> [--port]`, 사진 `tools/shot-puzzle.mjs 폴더 [언어] [단원]`.
 - 스타일 함정: theme-css.mjs 는 style.css 의 「테마 색(자동…)」 표시부터 끝까지를 매번 새로 쓴다 → 새 규칙은 파일 끝에 덧붙이지 말고 「어두운 화면 손질(G-1)」 묶음 위에 넣는다(Q-3 ① 규칙이 한 번 지워졌음).
 - 시험 고치는 node 스크립트 함정: `s.replace(a, b)` 의 b 안 `$$`·`$&` 는 특수 문자로 바뀐다(`$$eval`→`$eval`) → `s.replace(a, () => b)` 로 쓴다.
 - 글꼴 함정: 맑은 고딕은 역슬래시를 ₩ 로 그린다 → style.css 맨 위 @font-face 'BackslashFix'(U+005C 한 글자만 Segoe UI)를 본문 글꼴 맨 앞에 둠. 지우지 말 것.
