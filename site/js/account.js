@@ -79,6 +79,7 @@ export function setupAccount({ progress, $ = id => document.getElementById(id), 
   }
   const hideToast = () => { if (toastEl) toastEl.hidden = true; };
   function ago(t) { if (!t) return '아직 없음'; const s = Math.round((Date.now() - t) / 1000); return s < 60 ? '방금' : s < 3600 ? `${Math.round(s / 60)}분 전` : new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  const menuParts = []; // 다른 기능(반 L-3a 등)이 메뉴 칸을 더한다
   function paintMenu() {
     if (!menu || menu.hidden || !session) return;
     menu.replaceChildren();
@@ -87,6 +88,8 @@ export function setupAccount({ progress, $ = id => document.getElementById(id), 
     menu.append(head);
     const item = (id, text, fn, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'am-item ' + cls; b.textContent = text; b.onclick = () => { closeMenu(); fn(); }; menu.append(b); };
     item('amSave', state === 'offline' ? '📴 인터넷이 끊겼어요 — 다시 해 보기' : '☁️ 지금 저장하기', () => syncNow(true));
+    for (const f of menuParts) { try { f(item, menu); } catch { /* 메뉴 한 칸이 깨져도 나머지는 그린다 */ } }
+    menu.append(Object.assign(document.createElement('div'), { className: 'am-sep' }));
     item('amOut', '🚪 로그아웃', askLogout);
     item('amWipe', '🗑️ 서버에 저장한 코딩랩 진도 지우기', askWipe, 'danger');
   }
@@ -116,6 +119,17 @@ export function setupAccount({ progress, $ = id => document.getElementById(id), 
   const line = (label, z) => { const d = document.createElement('div'); d.className = 'sy-cmp'; d.append(Object.assign(document.createElement('b'), { textContent: label }), countText(z)); return d; };
   const NAMES = { py: 'Python', r: 'R', c: 'C', m: 'MATLAB' };
   const countText = z => [Object.entries(z.done).map(([l, n]) => `${NAMES[l] || l} ${n}개`).join(' · ') || '끝낸 실습 없음', `배지 ${z.badges}`, z.files ? `자유 실습 파일 ${z.files}` : ''].filter(Boolean).join(' · ');
+
+  // 다른 표·함수 부르기(반 L-3a): path 는 /rest/v1/ 다음 부분
+  async function call(method, path, body, prefer) {
+    if (!session || !cfg) throw new Error('out');
+    const h = { apikey: cfg.key, Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' };
+    if (prefer) h.Prefer = prefer;
+    const r = await fetch(`${cfg.url}/rest/v1/${path}`, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
+    if (r.status === 401) { session.exp = 0; throw new Error('net'); }
+    if (!r.ok) throw Object.assign(new Error('http'), { status: r.status });
+    return r.status === 204 ? null : { status: r.status, rows: await r.json().catch(() => null) };
+  }
 
   // ---------- 서버 ----------
   async function config() {
@@ -288,5 +302,5 @@ export function setupAccount({ progress, $ = id => document.getElementById(id), 
   });
   // AI 선생님(L-2)이 쓸 로그인 표: 끝났으면 새로 받아 준다. 못 받으면 null
   const accessToken = async () => { if (!session || !cfg) return null; try { return await token(); } catch { return null; } };
-  return { nudge, open: openLogin, ready: start, get session() { return session; }, get state() { return state; }, syncNow, accessToken, available: () => Boolean(cfg) };
+  return { nudge, open: openLogin, ready: start, get session() { return session; }, get state() { return state; }, syncNow, accessToken, available: () => Boolean(cfg), call, addMenu: f => menuParts.push(f), toast };
 }

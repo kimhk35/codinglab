@@ -140,6 +140,12 @@
   하루 횟수 칸 번호 = accountWho(계정 id 해시 32자리 — 이메일·이름 안 남김). 수업 암호를 안 정한 서버도 로그인한 학생은 씀. 로그인 상태가 바뀌면 account.js 가 'coding-lab-account' 이벤트.
 - 한글 조합 커서: 브라우저가 조합 중 글자 뒤에 넓은 네모를 칠함 → 조합하는 동안 글 상자를 투명하게(.composing) 하고 색칠 판에 얇은 커서(.ime-caret)를 그림(editor-help.js putCaret). 사진 `tools/shot-ime.mjs 폴더 이름`.
 - 메뉴 「사용법」 단추는 글자로(「?」 아님, 2026-12-25 사용자 요청). 좁은 폭은 간격을 줄여 맞춤 — 메뉴를 바꾸면 `tools/probe-acct-width.mjs`·`tools/shot-nav.mjs`.
+- 반·선생님 화면(L-3, 2026-12-25 승인, 시안 `확인-반화면-시안.html`): 표 `codinglab_classes`(반 코드 6자, 선생님 반 5개)·`codinglab_members`(학생 반 10개, 반 100명)·`codinglab_assignments`,
+  함수 codinglab_class_create·peek·join·newcode·my_classes·class_progress(반 선생님만, 진도·별·퀴즈·틀린 횟수·퍼즐·버그만 — 코드는 안 줌)·my_assignments. 규칙 시험은 가짜 auth.users 를 넣고 rollback 하는 SQL 로 했다.
+  L-3a 화면 `js/classes.js`(내 계정 메뉴 「🏫 반」, 창 #classPanel, 반 주소 #join=코드 는 sessionStorage 에 두고 로그인 뒤 연다, QR 은 `js/lib/qrcode.js` — vendor 에 두면 오프라인이 깨짐).
+  L-3b `js/class-view.js`(classSummary 등 순수 함수 + openTeacherView, 창 #teachPanel, 30초마다 새로, 막힘 = 한 실습 3번 넘게 틀리고 못 풂). 지도 칸 색·글자는 밝기와 상관없이 고정(rgb 로 적어 theme-css 가 안 바꾸게).
+  L-3c `js/assign.js`(과제 칸 = 실습 하나 · 단원 조각 맞추기 묶음 · 단원 버그 잡기 묶음, 반 화면 「📌 과제」 탭, 학생 첫 화면 띠 #assignHome, 칸 열기 = app.js openAssignItem).
+  account.js 는 call(method, path, body, prefer)·addMenu 를 내준다. 시험은 fakeCloud 의 fakeClassApi, 사진 `tools/shot-classes.mjs 폴더 [dark|phone]`.
 - picoc 함정 더: 구조체 안 `int x, y;` 한 줄 선언 못 함, `struct P p = {3, 4};` 처음 채우기 못 함, int main 에 return 없으면 오류, main( 이 있으면 겉봉투가 없으니 #include 를 직접.
 - 스타일 함정: theme-css.mjs 는 style.css 의 「테마 색(자동…)」 표시부터 끝까지를 매번 새로 쓴다 → 새 규칙은 파일 끝에 덧붙이지 말고 「어두운 화면 손질(G-1)」 묶음 위에 넣는다(Q-3 ① 규칙이 한 번 지워졌음).
 - 시험 고치는 node 스크립트 함정: `s.replace(a, b)` 의 b 안 `$$`·`$&` 는 특수 문자로 바뀐다(`$$eval`→`$eval`) → `s.replace(a, () => b)` 로 쓴다.

@@ -48,6 +48,7 @@ import { renderDict, underlineTerms } from './dictionary.js';
 import { loadGallery, GALLERY_LANGS, GALLERY_CATS } from './gallery/index.js';
 import { renderGallery } from './gallery.js';
 import { setupAccount } from './account.js';
+import { setupClasses } from './classes.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -765,6 +766,21 @@ function paintReview() {
   c.hidden = !n; c.textContent = String(n); $('reviewBtn').setAttribute('aria-label', n ? `오늘의 복습 ${n}개` : '오늘의 복습');
   h.hidden = !n; h.textContent = `🔁 오늘의 복습 ${n}개`;
 }
+// 반 화면(L-3b)에서 실습 한 칸 열기: 그 언어 기본 과정의 실습
+// 과제(L-3c) 한 칸 열기: 실습 · 그 단원 조각 맞추기 · 버그 잡기
+async function openAssignItem(l, it) {
+  if (it.k === 'lesson') return openLessonById(l, it.id);
+  if (it.k === 'puzzle') return openPuzzle(it.unit, { lang: l });
+  if (it.k === 'bug') return openBug(it.unit, { lang: l });
+}
+async function openLessonById(l, id) {
+  if (running) { $('feedback').textContent = '실행이 끝난 뒤 이동할 수 있어요. 멈추려면 ■ 중지를 누르세요.'; return; }
+  if (!tracks[l]) return;
+  if (l !== lang) { $('langSel').value = l; setLang(l, false); }
+  if (!(await usePart('basic'))) return;
+  const i = course.lessons.findIndex(x => x.id === id); if (i < 0) return;
+  select(i); goWork();
+}
 async function openReviewItem(it) {
   if (running) { $('feedback').textContent = '실행이 끝난 뒤 이동할 수 있어요. 멈추려면 ■ 중지를 누르세요.'; return; }
   if (!hero.closeRoom() && $('reviewPanel').open) $('reviewPanel').close();
@@ -1096,6 +1112,7 @@ paintDaily();
 
 // ---------- 어디서나 이어 하기(L-1) ----------
 account = setupAccount({ progress, onBump: k => bump(k) });
+setupClasses({ account, lang: () => lang, courseOf: l => tracks[l]?.course, onLesson: openLessonById, progress, openItem: openAssignItem }); // 반(L-3a·b·c)
 // 다른 컴퓨터 진도를 받아 합쳤으면 화면을 새로 그린다(실행 중·연습 중·자유 실습장이면 건드리지 않음)
 addEventListener('coding-lab-synced', () => {
   paintReview(); paintDaily(); hero?.setCourse(course, lang);

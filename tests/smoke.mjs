@@ -2070,16 +2070,17 @@ const SB = 'https://fake-sb.test';
 const b64u = o => Buffer.from(JSON.stringify(o)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const FAKE_JWT = 'h.' + b64u({ sub: '00000000-0000-0000-0000-0000000000a1', email: 'kim@test.kr', user_metadata: { full_name: '김코딩' } }) + '.s';
 // 서버 한 줄(row)을 시험이 들여다보고 바꿀 수 있게 돌려준다
-async function fakeCloud(ctx, { row = null, off = false } = {}) {
-  const sv = { row, calls: [] };
+async function fakeCloud(ctx, { row = null, off = false, classes = [], members = [], classProgress = null, assigns = [] } = {}) {
+  const sv = { row, calls: [], classes, members, classProgress, assigns };
   await ctx.route('**/api/auth-config', r => r.fulfill({ status: off ? 503 : 200, contentType: 'application/json', body: JSON.stringify(off ? { ok: false } : { ok: true, url: SB, key: 'pk' }) }));
   await ctx.route(SB + '/**', async route => {
     const req = route.request(), u = new URL(req.url()), m = req.method();
     sv.calls.push(m + ' ' + u.pathname);
     if (u.pathname === '/auth/v1/authorize') { const back = u.searchParams.get('redirect_to'); return route.fulfill({ status: 302, headers: { location: back + '#access_token=' + FAKE_JWT + '&refresh_token=rt&expires_in=3600&token_type=bearer' } }); }
     if (u.pathname === '/auth/v1/logout') return route.fulfill({ status: 204 });
-    if (u.pathname !== '/rest/v1/codinglab_progress') return route.fulfill({ status: 404 });
     const json = (st, b) => route.fulfill({ status: st, contentType: 'application/json', body: JSON.stringify(b) });
+    if (u.pathname.startsWith('/rest/v1/rpc/codinglab_') || u.pathname === '/rest/v1/codinglab_members' || u.pathname === '/rest/v1/codinglab_classes' || u.pathname === '/rest/v1/codinglab_assignments') return fakeClassApi(sv, u, m, req, json, route);
+    if (u.pathname !== '/rest/v1/codinglab_progress') return route.fulfill({ status: 404 });
     if (m === 'GET') return json(200, sv.row ? [{ data: sv.row.data, rev: sv.row.rev }] : []);
     if (m === 'POST') { if (sv.row) return json(409, {}); const b = JSON.parse(req.postData()); sv.row = { data: b.data, rev: 1 }; return json(201, [sv.row]); }
     if (m === 'PATCH') { const rev = Number(u.searchParams.get('rev').replace('eq.', '')); if (!sv.row || sv.row.rev !== rev) return json(200, []); const b = JSON.parse(req.postData()); sv.row = { data: b.data, rev: b.rev }; return json(200, [sv.row]); }
@@ -2087,6 +2088,39 @@ async function fakeCloud(ctx, { row = null, off = false } = {}) {
     return route.fulfill({ status: 405 });
   });
   return sv;
+}
+// 반(L-3a) 가짜 서버: 나 = FAKE_JWT 의 사용자
+const ME = '00000000-0000-0000-0000-0000000000a1';
+function fakeClassApi(sv, u, m, req, json, route) {
+  const fn = u.pathname.replace('/rest/v1/rpc/', ''), b = req.postData() ? JSON.parse(req.postData()) : {};
+  const eq = k => (u.searchParams.get(k) || '').replace('eq.', '');
+  if (fn === 'codinglab_my_classes') return json(200, {
+    teach: sv.classes.filter(c => c.owner === ME).map(c => ({ ...c, n: sv.members.filter(x => x.class_id === c.id).length })),
+    learn: sv.members.filter(x => x.user_id === ME).map(x => { const c = sv.classes.find(k => k.id === x.class_id); return { id: c.id, name: c.name, lang: c.lang, teacher: c.teacher, display: x.display_name }; }) });
+  if (fn === 'codinglab_class_peek') { const c = sv.classes.find(k => k.code === b.p_code); return json(200, c ? { name: c.name, lang: c.lang, teacher: c.teacher, n: sv.members.filter(x => x.class_id === c.id).length } : null); }
+  if (fn === 'codinglab_class_join') {
+    const c = sv.classes.find(k => k.code === b.p_code); if (!c) return json(200, { ok: false, why: 'code' });
+    if (c.owner === ME) return json(200, { ok: false, why: 'own' });
+    const had = sv.members.find(x => x.class_id === c.id && x.user_id === ME);
+    if (had) had.display_name = b.p_name; else sv.members.push({ class_id: c.id, user_id: ME, display_name: b.p_name });
+    return json(200, { ok: true, id: c.id, again: Boolean(had) });
+  }
+  if (fn === 'codinglab_class_create') { const c = { id: 'c' + (sv.classes.length + 1), owner: ME, name: b.p_name, lang: b.p_lang, teacher: b.p_teacher, code: 'K7QX2M' }; if (!b.p_name) return json(200, { ok: false, why: 'bad' }); sv.classes.push(c); return json(200, { ok: true, id: c.id, code: c.code }); }
+  if (fn === 'codinglab_class_progress') { const c = sv.classes.find(k => k.id === b.p_class && k.owner === ME); return json(200, c ? { ok: true, lang: c.lang, students: sv.classProgress || [] } : { ok: false, why: 'own' }); }
+  if (fn === 'codinglab_my_assignments') return json(200, sv.assigns.filter(a => sv.members.some(x => x.class_id === a.class_id && x.user_id === ME)).map(a => { const c = sv.classes.find(k => k.id === a.class_id); return { ...a, cls: c.name, teacher: c.teacher, lang: c.lang }; }));
+  if (u.pathname === '/rest/v1/codinglab_assignments') {
+    if (m === 'GET') return json(200, sv.assigns.filter(a => a.class_id === eq('class_id')));
+    if (m === 'POST') { sv.assigns.push({ id: 'a' + (sv.assigns.length + 1), ...b }); return route.fulfill({ status: 201, body: '' }); }
+    if (m === 'DELETE') { sv.assigns = sv.assigns.filter(a => a.id !== eq('id')); return route.fulfill({ status: 204 }); }
+  }
+  if (fn === 'codinglab_class_newcode') { const c = sv.classes.find(k => k.id === b.p_class); c.code = 'PQ3R9T'; return json(200, { ok: true, code: c.code }); }
+  if (u.pathname === '/rest/v1/codinglab_members') {
+    if (m === 'GET') return json(200, sv.members.filter(x => x.class_id === eq('class_id')).map(x => ({ display_name: x.display_name })));
+    if (m === 'PATCH') { const x = sv.members.find(k => k.class_id === eq('class_id') && k.user_id === eq('user_id')); if (x) x.display_name = b.display_name; return route.fulfill({ status: 204 }); }
+    if (m === 'DELETE') { sv.members = sv.members.filter(k => !(k.class_id === eq('class_id') && k.user_id === eq('user_id'))); return route.fulfill({ status: 204 }); }
+  }
+  if (u.pathname === '/rest/v1/codinglab_classes' && m === 'DELETE') { sv.classes = sv.classes.filter(k => k.id !== eq('id')); return route.fulfill({ status: 204 }); }
+  return route.fulfill({ status: 404 });
 }
 async function openCloud(opts = {}) {
   const ctx = await browser.newContext({ viewport: opts.viewport || { width: 1280, height: 900 } });
@@ -2190,6 +2224,139 @@ check('AI 선생님(L-2): 로그인 전엔 「로그인하면 암호 없이」 �
   const b = sent.at(-1);
   assert(b.token === FAKE_JWT && !b.pass && !b.who, '보낸 것: ' + JSON.stringify({ token: !!b.token, pass: b.pass, who: b.who }));
   assert((await page.textContent('#aiLeft')).includes('7번 남음') && (await page.textContent('#aiLeft')).includes('내 계정'), '남은 횟수: ' + await page.textContent('#aiLeft'));
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await ctx.close();
+});
+
+check('반(L-3a): 반 주소로 오면 로그인 → 들어가기 창(코드 채움·반 이름 보임) → 이름 넣고 들어가면 메뉴에 반, 이름 바꾸기·나가기', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await seenTour(ctx); await ctx.addInitScript(() => localStorage.setItem('coding-lab-3d', 'off'));
+  const sv = await fakeCloud(ctx, { classes: [{ id: 'k1', owner: 'someone', name: '2학년 3반 파이썬', lang: 'py', teacher: '김선생', code: 'K7QX2M' }] });
+  const page = await ctx.newPage(); page.errors = []; page.on('pageerror', e => page.errors.push(String(e)));
+  await page.goto(base + '#join=k7qx2m', { waitUntil: 'load' });
+  await page.waitForSelector('#loginPanel[open]');
+  assert(!(await page.evaluate(() => location.hash)).includes('join'), '주소에 반 코드가 남음');
+  await Promise.all([page.waitForURL(u => !String(u).includes('access_token') && !String(u).includes('fake-sb')), page.click('#loginGoogle')]);
+  await page.waitForSelector('#classPanel[open] #cjCode');
+  assert(await page.inputValue('#cjCode') === 'K7QX2M', '반 코드가 안 채워짐');
+  await page.waitForSelector('#cjPeek.ok');
+  assert((await page.textContent('#cjPeek')).includes('2학년 3반 파이썬') && (await page.textContent('#cjPeek')).includes('김선생'), '반 이름: ' + await page.textContent('#cjPeek'));
+  assert(await page.isDisabled('#cjYes'), '이름 없이 들어가기가 열림');
+  assert((await page.textContent('#classBody')).includes('AI 질문은 안 봐요'), '개인정보 안내 없음');
+  await page.fill('#cjName', '7번 김민준'); await page.click('#cjYes');
+  await page.waitForFunction(() => !document.getElementById('classPanel').open);
+  assert(sv.members.length === 1 && sv.members[0].display_name === '7번 김민준', '서버: ' + JSON.stringify(sv.members));
+  await page.click('#acctBtn'); await page.waitForSelector('#amLearn0');
+  assert((await page.textContent('#amLearn0')).includes('2학년 3반'), '메뉴에 반이 없음');
+  await page.click('#amLearn0'); await page.waitForSelector('#classPanel[open] #clName');
+  await page.fill('#clName', '7번 민준'); await page.click('#clSave');
+  await page.waitForFunction(() => document.getElementById('clMsg').textContent.includes('바꿨어요'));
+  assert(sv.members[0].display_name === '7번 민준', '이름 바꾸기 안 됨');
+  await page.click('#clLeave'); await page.waitForSelector('#cfYes'); await page.click('#cfYes');
+  await page.waitForFunction(() => !document.getElementById('classPanel').open);
+  assert(sv.members.length === 0, '나가기 안 됨');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await ctx.close();
+});
+check('반(L-3a): 선생님이 반 만들기 → 반 코드·QR·주소, 학생 목록, 코드 새로 만들기, 반 없애기', async () => {
+  const { page, sv, ctx } = await openCloud({ home: true });
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  await signIn(page);
+  await page.click('#acctBtn'); await page.click('#amMake');
+  await page.waitForSelector('#classPanel[open] #cmName');
+  assert(await page.inputValue('#cmTeacher') === '김코딩', '선생님 이름 기본값: ' + await page.inputValue('#cmTeacher'));
+  await page.fill('#cmName', '2학년 3반 파이썬'); await page.click('#cmYes');
+  await page.waitForSelector('#ctCode');
+  assert((await page.textContent('#ctCode')) === 'K7QX2M', '반 코드');
+  assert(await page.$('#ctQr svg'), 'QR 없음');
+  assert((await page.textContent('#ctLink')).endsWith('/#join=K7QX2M'), '주소: ' + await page.textContent('#ctLink'));
+  await page.waitForFunction(() => document.getElementById('ctList').textContent.includes('아직'));
+  sv.members.push({ class_id: 'c1', user_id: 'u2', display_name: '3번 박○○' });
+  await page.click('#ctNew'); await page.click('#cfYes');
+  await page.waitForFunction(() => document.getElementById('ctCode')?.textContent === 'PQ3R9T');
+  await page.waitForFunction(() => document.getElementById('ctList').textContent.includes('3번 박'));
+  const shot = await page.locator('#classPanel').boundingBox();
+  assert(shot && shot.height <= 900, '창이 화면보다 큼');
+  await page.click('#ctDel'); await page.click('#cfYes');
+  await page.waitForFunction(() => !document.getElementById('classPanel').open);
+  assert(sv.classes.length === 0, '반 없애기 안 됨');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await ctx.close();
+});
+
+check('반 화면(L-3b): 메뉴 → 반 화면, 위쪽 숫자·학생 표·줄 세우기·한 명 자세히(막힌 실습)·막힌 곳 지도·실습 열기', async () => {
+  const now = new Date().toISOString();
+  const students = [
+    { name: '1번 강', seen: now, done: { 'py-u1-01': 1, 'py-u1-02': 1, 'py-u1-03': 1 }, stars: { 'py-u1-01': 3 }, quiz: { u1: { s: 3, r: 12, n: 12 } }, miss: { 'py-u1-04': 3 }, daily: [] },
+    { name: '2번 김', seen: now, done: { 'py-u1-01': 1 }, stars: {}, quiz: {}, miss: { 'py-u1-02': 4, 'py-u1-04': 5 }, daily: [] },
+    { name: '3번 박', seen: null, done: {}, stars: {}, quiz: {}, miss: {}, daily: [] }];
+  const { page, ctx } = await openCloud({ home: true, classes: [{ id: 'k1', owner: ME, name: '2학년 3반 파이썬', lang: 'py', teacher: '김선생', code: 'K7QX2M' }], classProgress: students });
+  await signIn(page);
+  await page.click('#acctBtn'); await page.waitForSelector('#amTeach0'); await page.click('#amTeach0');
+  await page.waitForSelector('#teachPanel[open] #tvTable');
+  const cards = await page.textContent('#tvCards');
+  assert(cards.includes('3명') && cards.includes('2명') && cards.includes('평균 진도'), '위쪽 숫자: ' + cards);
+  assert(await page.$$eval('#tvTable tbody tr', r => r.length) === 3, '학생 줄 수');
+  await page.click('#tvTable .tv-sort[data-k="done"]'); await page.click('#tvTable .tv-sort[data-k="done"]');
+  assert((await page.textContent('#tvTable tbody tr:first-child')).includes('1번 강'), '진도 순 줄 세우기');
+  assert((await page.textContent('#tvTable')).includes('막힘') && (await page.textContent('#tvTable')).includes('쉬는 중'), '상태 표시');
+  await page.click('#tvTable .tv-name:text("2번 김")'); await page.waitForSelector('#tvDetail');
+  const d = await page.textContent('#tvDetail');
+  assert(d.includes('4번 틀림') || d.includes('5번 틀림'), '막힌 실습: ' + d.slice(0, 200));
+  assert(d.includes('코드는 보이지 않아요'), '코드 안 보임 안내');
+  await page.click('#tvBack'); await page.click('#tvHeat'); await page.waitForSelector('#tvGrid');
+  assert(await page.$('#tvGrid .tv-cell.hot[data-id="py-u1-04"]'), '많이 틀리는 실습 표시 없음');
+  await page.click('#tvGrid .tv-cell[data-id="py-u1-02"]'); await page.waitForSelector('#tvCellInfo');
+  assert((await page.textContent('#tvCellInfo')).includes('1번 강'), '푼 학생 목록');
+  await page.click('#tvOpenLesson');
+  await page.waitForFunction(() => location.hash === '#work' && !document.getElementById('teachPanel').open);
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await ctx.close();
+});
+
+check('과제(L-3c): 선생님이 단원에서 실습·버그 잡기를 골라 과제 내기 → 목록·끝낸 학생 수·학생별, 지우기', async () => {
+  const students = [{ name: '1번 강', seen: new Date().toISOString(), done: { 'py-u1-01': 1, 'py-u1-02': 1 }, stars: {}, quiz: {}, miss: {}, daily: [] }, { name: '2번 김', seen: null, done: { 'py-u1-01': 1 }, stars: {}, quiz: {}, miss: {}, daily: [] }];
+  const { page, sv, ctx } = await openCloud({ home: true, classes: [{ id: 'k1', owner: ME, name: '2학년 3반', lang: 'py', teacher: '김선생', code: 'K7QX2M' }], classProgress: students });
+  await signIn(page);
+  await page.click('#acctBtn'); await page.waitForSelector('#amTeach0'); await page.click('#amTeach0');
+  await page.waitForSelector('#teachPanel[open] #tvAssign'); await page.click('#tvAssign');
+  await page.waitForSelector('#taNew'); await page.click('#taNew');
+  await page.click('#taSave'); await page.waitForSelector('#taMsg');
+  assert((await page.textContent('#taMsg')).includes('이름'), '이름 없이 내면 막아야 함');
+  await page.fill('#taTitle', '1단원 복습');
+  await page.click('.ta-pick input[data-key="l:py-u1-01"]'); await page.click('.ta-pick input[data-key="l:py-u1-02"]');
+  await page.click('.ta-pick input[data-key="bug:u1"]');
+  assert((await page.textContent('#taSave')).includes('3칸'), '고른 칸 수');
+  await page.click('#taSave');
+  await page.waitForSelector('.ta-card[data-id="a1"]');
+  assert(sv.assigns.length === 1 && sv.assigns[0].items.length === 3 && sv.assigns[0].class_id === 'k1' && /^\d{4}-\d\d-\d\d$/.test(sv.assigns[0].due), '서버에 과제: ' + JSON.stringify(sv.assigns));
+  const card = await page.textContent('.ta-card[data-id="a1"]');
+  assert(card.includes('끝낸 학생 0/2명') && card.includes('🐞 1단원 버그 잡기') && card.includes('D-7'), '과제 카드: ' + card);
+  await page.click('.ta-card .ta-who'); await page.waitForSelector('.ta-detail');
+  assert((await page.textContent('.ta-detail')).includes('1번 강(2/3)'), '학생별');
+  await page.click('.ta-card .ta-del'); assert((await page.textContent('.ta-card .ta-del')).includes('한 번 더'), '지우기 다시 묻기');
+  await page.click('.ta-card .ta-del'); await page.waitForFunction(() => !document.querySelector('.ta-card'));
+  assert(sv.assigns.length === 0, '서버에서 지워짐');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await ctx.close();
+});
+
+check('과제(L-3c): 학생 첫 화면 띠 → 과제 보기 → 칸을 눌러 실습 열기, 푼 칸은 ✅', async () => {
+  const classes = [{ id: 'k1', owner: 'teacher-x', name: '2학년 3반', lang: 'py', teacher: '김선생', code: 'K7QX2M' }];
+  const members = [{ class_id: 'k1', user_id: ME, display_name: '7번 학생' }];
+  const due = new Date(Date.now() + 2 * 864e5); const ds = due.getFullYear() + '-' + String(due.getMonth() + 1).padStart(2, '0') + '-' + String(due.getDate()).padStart(2, '0');
+  const assigns = [{ id: 'a1', class_id: 'k1', title: '1단원 복습', due: ds, items: [{ k: 'lesson', id: 'py-u1-01' }, { k: 'lesson', id: 'py-u1-02' }, { k: 'puzzle', unit: 'u1' }] }];
+  const { page, ctx } = await openCloud({ home: true, classes, members, assigns, seed: seedP({ 'py-u1-01': true }) });
+  await signIn(page);
+  await page.waitForSelector('#assignHome:not([hidden])');
+  const band = await page.textContent('#assignHome');
+  assert(band.includes('1단원 복습') && band.includes('1/3칸') && band.includes('D-2'), '띠: ' + band);
+  await page.click('#assignOpen'); await page.waitForSelector('#classPanel[open] .ta-card.my');
+  assert(await page.$('.ta-chip.go.ok[data-key="l:py-u1-01"]'), '푼 칸 ✅ 없음');
+  assert((await page.textContent('.ta-chip.go[data-key="puzzle:u1"]')).includes('(0/4)'), '퍼즐 묶음 개수');
+  await page.click('.ta-chip.go[data-key="l:py-u1-02"]');
+  await page.waitForFunction(() => location.hash === '#work' && !document.getElementById('classPanel').open);
+  assert((await page.textContent('#guide')).includes('자기소개'), '실습 2 열림');
   assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
   await ctx.close();
 });
