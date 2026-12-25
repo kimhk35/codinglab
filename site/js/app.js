@@ -29,6 +29,7 @@ import { wrapCode } from './quiz-check.js';
 import { loadMath, MATH_LANGS } from './courses/math-index.js';
 import { loadPlus, PLUS_LANGS } from './courses/plus-index.js';
 import { setupEditorHelp } from './editor-help.js';
+import { setupAutocomplete, learnedWords } from './autocomplete.js';
 import { loadView, saveView, applyView, readButton, speakText, stopSpeak, canSpeak } from './view-settings.js';
 import { newBadges, BADGES } from './badges.js';
 import { renderBadgeWall, toastBadges } from './badge-wall.js';
@@ -88,6 +89,19 @@ const editor = $('editor');
 function numbers() { $('gutter').textContent = editor.value.split('\n').map((_, i) => i + 1).join('\n') + '\n '; $('gutter').scrollTop = editor.scrollTop; edHelp?.paint(); }
 // 편집기 도움(F-1): 색칠·괄호 짝·자동 들여쓰기·여러 줄 Tab·자동 닫기. var: numbers() 가 이 줄보다 먼저 불릴 수 있다
 var edHelp = setupEditorHelp({ editor, lang: () => (touring ? 'py' : freeLang || lang) });
+// Q-3 ② 자동 완성: 배운 낱말 = 앞선 실습 모범 답안 + 지금 실습 처음 코드(답은 안 보여 줌). 자유 실습장·수학·도전 과정은 기본 과정 전체를 배운 셈.
+let acCache = { key: '', set: new Set() };
+function acPool() {
+  if (touring) return new Set();
+  const lg = freeLang || lang, key = [lg, freeLang ? 'free' : part, freeLang ? '' : idx].join('|');
+  if (acCache.key === key) return acCache.set;
+  const basic = tracks[lg]?.course?.lessons || [];
+  const set = freeLang ? learnedWords(lg, basic) : part === 'basic' ? learnedWords(lg, course.lessons.slice(0, idx), course.lessons[idx])
+    : learnedWords(lg, [...basic, ...course.lessons.slice(0, idx)], course.lessons[idx]);
+  acCache = { key, set }; return set;
+}
+var acHelp = setupAutocomplete({ editor, lang: () => (touring ? 'py' : freeLang || lang), pool: acPool, isOn: () => edHelp.get().ac !== false,
+  put: (text, a, b) => { editor.setSelectionRange(a, b); if (!document.execCommand?.('insertText', false, text)) { editor.setRangeText(text, a, b, 'end'); editor.dispatchEvent(new Event('input')); } } });
 function paintEdSet() {
   const box = $('edSetBox'), s = edHelp.get();
   box.querySelectorAll('input[data-k]').forEach(c => { c.checked = s[c.dataset.k]; });

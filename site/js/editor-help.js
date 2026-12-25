@@ -1,10 +1,10 @@
 // 편집기 도움(F-1): 색칠 · 괄호 짝 · 자동 들여쓰기 · 여러 줄 Tab · 괄호/따옴표 자동 닫기.
 // 진짜 글 상자(textarea)는 그대로 두고, 그 밑에 같은 글을 색칠한 판(#codeColor)을 겹쳐 그린다(글 상자 글자는 투명).
 // 그래서 오류 표시·한 줄씩 보기·3D 편집기·기호 줄은 하던 대로 움직인다.
-// 설정 = localStorage 'coding-lab-editor' { color, pair, indent, close } (자동 닫기만 기본 끔)
+// 설정 = localStorage 'coding-lab-editor' { color, pair, indent, close, ac } (자동 닫기만 기본 끔, ac = 자동 완성 Q-3 ②)
 
 const KEY = 'coding-lab-editor';
-export const EDITOR_DEFAULT = { color: true, pair: true, indent: true, close: false };
+export const EDITOR_DEFAULT = { color: true, pair: true, indent: true, close: false, ac: true };
 export function loadEditorSet(store = localStorage) {
   try { return { ...EDITOR_DEFAULT, ...JSON.parse(store.getItem(KEY) || '{}') }; } catch { return { ...EDITOR_DEFAULT }; }
 }

@@ -104,4 +104,7 @@
   app.js showError 가 실행한 코드 = 편집기 글일 때만 부르고, 결과 칸에 짚은 줄 + ^ 와 「이렇게 고치면 돼요」(보여만 줌)를 그린다. 못 알아보면 errors-ko.js 풀이 그대로.
   시험 자료 = 사전 오류 칸·줄 찾기 퀴즈를 진짜 실행기로 돌린 오류 `tests/fixtures/errors-<언어>.json`(다시 모으기 `node tools/collect-errors.mjs`), 적중 보고 `node tools/pinpoint-report.mjs --all`,
   고친 코드가 진짜로 도는지 `node tools/check-pinpoint.mjs`. 규칙을 더하면 tests/pinpoint.test.mjs 의 FLOOR 를 올린다. 한 글자 이름은 대소문자만 다를 때만 철자 권유. 사진 `tools/shot-pinpoint.mjs 폴더`.
+- 자동 완성(Q-3 ②): `js/autocomplete.js`(vocabIn·learnedWords·madeIn·suggest·prefixAt 순수 함수 + setupAutocomplete 화면 #acBox). 배운 낱말 = 앞선 실습 모범 답안의 예약어·부른 함수 + 지금 실습 처음 코드
+  (지금 실습 답은 안 보여 줌, 다른 실습의 변수 이름도 안 넣음), 수학·도전·자유 실습장은 기본 과정 전체. 설정 = 편집기 도움 ac(기본 켬, #edSetBox). 키는 capture 로 편집기 도움보다 먼저 받는다. 사진 `tools/shot-autocomplete.mjs 폴더`.
+- 시험 고치는 node 스크립트 함정: `s.replace(a, b)` 의 b 안 `$$`·`$&` 는 특수 문자로 바뀐다(`$$eval`→`$eval`) → `s.replace(a, () => b)` 로 쓴다.
 - 글꼴 함정: 맑은 고딕은 역슬래시를 ₩ 로 그린다 → style.css 맨 위 @font-face 'BackslashFix'(U+005C 한 글자만 Segoe UI)를 본문 글꼴 맨 앞에 둠. 지우지 말 것.

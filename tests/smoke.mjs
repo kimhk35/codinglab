@@ -1888,6 +1888,29 @@ check('오류 콕 짚기: 따옴표를 빠뜨리면 그 줄과 ^ 자리, 고친 
   await page.context().close();
 });
 
+// ---------- 자동 완성(Q-3 ②) ----------
+check('자동 완성: 배운 낱말이 뜨고 Tab 으로 넣음, Esc 로 닫힘, 설정에서 끄면 안 뜸', async () => {
+  const page = await open(); await ready(page);
+  await openLesson(page, 'py-u2-01');
+  await page.fill('#editor', ''); await page.click('#editor');
+  await page.keyboard.type('price = 3\npr');
+  await page.waitForSelector('#acBox:not([hidden])');
+  const rows = await page.evaluate(() => [...document.querySelectorAll('#acBox .ac-row b')].map(x => x.textContent));
+  assert(rows[0] === 'price' && rows.includes('print'), '목록: ' + rows);
+  await page.keyboard.press('ArrowDown'); await page.keyboard.press('Tab');
+  assert((await page.inputValue('#editor')).endsWith('\nprint'), '넣기: ' + JSON.stringify(await page.inputValue('#editor')));
+  assert(await page.isHidden('#acBox'), '넣은 뒤 닫혀야 함');
+  await page.keyboard.type('(pr'); await page.waitForSelector('#acBox:not([hidden])');
+  await page.keyboard.press('Escape'); assert(await page.isHidden('#acBox'), 'Esc');
+  await page.keyboard.press('Enter'); assert((await page.inputValue('#editor')).endsWith('(pr\n'), 'Esc 다음 Enter 는 줄바꿈');
+  await page.click('#edSetBtn'); await page.click('#edSetBox input[data-k="ac"]'); await page.keyboard.press('Escape');
+  await page.click('#editor'); await page.keyboard.press('Control+End'); await page.keyboard.type('pri'); await page.waitForTimeout(200);
+  assert(await page.isHidden('#acBox'), '끄면 안 떠야 함');
+  assert(await page.evaluate(() => JSON.parse(localStorage.getItem('coding-lab-editor')).ac === false), '설정 저장');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
 // ---------- 답 숫자 직접 쓰기 막기(Q-2) ----------
 check('답 숫자 직접 쓰기: 결과만 찍으면 「거의 다 왔어요」로 막고, 계산하면 완료', async () => {
   const page = await open(); await ready(page);

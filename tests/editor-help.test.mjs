@@ -41,7 +41,7 @@ test('자동 들여쓰기: 윗줄을 이어 가고, 블록을 여는 줄 뒤면 
 });
 test('설정: 기본은 색칠·괄호 짝·자동 들여쓰기 켬, 자동 닫기 끔', () => {
   const mem = { getItem: () => null };
-  assert.deepEqual(loadEditorSet(mem), { color: true, pair: true, indent: true, close: false });
+  assert.deepEqual(loadEditorSet(mem), { color: true, pair: true, indent: true, close: false, ac: true });
   assert.equal(loadEditorSet({ getItem: () => '{"close":true}' }).close, true);
 });
 
