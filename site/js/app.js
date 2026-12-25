@@ -29,6 +29,8 @@ import { loadMath, MATH_LANGS } from './courses/math-index.js';
 import { loadDict, DICT_LANGS } from './dict/index.js';
 import { findErrorEntry } from './dict-check.js';
 import { renderDict, underlineTerms } from './dictionary.js';
+import { loadGallery, GALLERY_LANGS, GALLERY_CATS } from './gallery/index.js';
+import { renderGallery } from './gallery.js';
 
 const $ = id => document.getElementById(id);
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
@@ -390,6 +392,7 @@ function select(i, opts = {}) {
   markReady();
   cardsFor(l).then(() => quizFor(l));
   paintDictBtn(); dictFor(lang).then(() => dictUnderline(l));
+  paintGalleryBtn();
 }
 function paintRoute() {
   hero?.refresh();
@@ -604,7 +607,7 @@ function enterFree(l, id, fromHash) {
   if (id) progress.freeSetCur(l, id);
   freeLang = l; document.body.classList.add('mode-free'); paintMode();
   const g = $('guide'); g.dataset.lesson = 'free';
-  freeUi = renderFreePanel(g, { progress, lang: l, onOpen: showFreeFile, onEmpty: lg => showFreeFile(lg, null) });
+  freeUi = renderFreePanel(g, { progress, lang: l, onOpen: showFreeFile, onEmpty: lg => showFreeFile(lg, null), hasGallery: lg => GALLERY_LANGS.includes(lg), onGallery: lg => openGallery({}, lg) });
   const ai = mountAiTeacher(g, () => {
     const out = $('out').textContent, fb = $('feedback').textContent;
     const shown = /^코드를 실행하면|^출력된 값이 없습니다/.test(out) ? '' : out;
@@ -686,6 +689,39 @@ async function openDict(start = {}) {
   dictView.focus();
 }
 $('dictBtn').onclick = () => openDict();
+
+// ---------- 예제 갤러리(C-6) ----------
+var galleryStore, galleryView; // 언어마다 작품 목록(없는 언어 null)
+async function galleryFor(l) { const s = (galleryStore ??= {}); if (!(l in s)) s[l] = await loadGallery(l); return s[l]; }
+function paintGalleryBtn() { $('galleryHome').hidden = !GALLERY_LANGS.includes(lang); }
+// 3D 전시판의 자리: 분야 = 줄, 그 분야 안의 차례 = 칸
+const galleryPos = (works, m) => ({ ...m, row: GALLERY_CATS.findIndex(c => c.id === m.cat), col: works.filter(x => x.cat === m.cat).findIndex(x => x.id === m.id) });
+async function openGallery(start = {}, l = lang) {
+  const works = await galleryFor(l); if (!works) return;
+  const basic = tracks[l].course;
+  const unitName = u => { const i = basic.units.findIndex(x => x.id === u); return i < 0 ? '' : u === 'p' ? basic.units[i].title : `${i + 1}단원`; };
+  const close = () => { if (!hero.closeRoom()) $('galleryPanel').close(); };
+  const toBasic = async () => { if (part !== 'basic') await setPart('basic'); };
+  const sameLang = l === lang;
+  galleryView = renderGallery($('galleryBody'), {
+    works, start, unitName, outLabel: l === 'm' ? 'MATLAB에서 돌리면' : '실행 결과',
+    onTake: FREE.langs.includes(l) ? (w, say) => {
+      if (running) return say('실행이 끝난 뒤 가져올 수 있어요.', true);
+      const r = progress.freeNew(l, w.t, w.code, { auto: true }); if (!r.ok) return say(r.message, true);
+      close(); enterFree(l, r.id);
+      if (w.stdin?.length) $('stdin').value = w.stdin.join('\n');
+      freeUi?.say(`갤러리의 "${w.t}"을(를) "${r.name}" 파일로 가져왔어요. 「여기를 고쳐 봐요」를 해 보세요!`);
+    } : null,
+    onCard: sameLang && conceptsOf(l) ? async u => { close(); leaveFree(); await toBasic(); openConcepts(u); } : null,
+    onLesson: sameLang ? async u => { if (running) return; close(); leaveFree(); await toBasic(); const i = course.lessons.findIndex(x => x.unit === u); if (i >= 0) select(i); goWork(); } : null,
+    onMove: m => { if (hero.room === 'gallery') hero.openRoom('gallery', galleryPos(works, m)); }
+  });
+  const c = galleryView.cur;
+  if (hero.openRoom('gallery', galleryPos(works, { id: c.id, cat: c.cat }))) { galleryView.focus(); return; }
+  if (!$('galleryPanel').open) $('galleryPanel').showModal();
+  galleryView.focus();
+}
+$('galleryHome').onclick = () => openGallery();
 function setLang(next, keepPart = true) {
   if (!tracks[next]?.course || next === lang) return;
   exitStep();

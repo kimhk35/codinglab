@@ -359,3 +359,49 @@ export function createDictRoom(w) {
     dispose() { pageGeo.dispose(); purple.dispose(); sheet.dispose(); room.removeFromParent(); }
   };
 }
+
+// 예제 갤러리(C-6) 방: 책상 위에 선 전시판(분야마다 한 줄, 작품마다 작은 액자). 고른 작품의 액자가 앞으로 나오고, 판에 코드·결과가 펼쳐진다.
+export function createGalleryRoom(w) {
+  const { mat } = w, room = new Group(), set = new Group(), sheet = createSheet(w, room, '예제 갤러리');
+  w.scene.add(room); room.add(set); set.position.y = FLOOR;
+  w.box(13.4, .5, 4.6, mat.desk, 0, 2.55, -.6, .14, set);
+  for (const x of [-6.2, 6.2]) for (const z of [-2.4, 1.2]) w.box(.4, 2.4, .4, mat.leg, x, 1.2, z, .08, set);
+  const TOP = 2.8, BX = -3.4, BZ = -1.7, purple = new MeshStandardMaterial({ color: '#9a6bd6', roughness: .6 });
+  const board = new Group(); board.position.set(BX, TOP, BZ); board.rotation.x = -.12; set.add(board);
+  w.box(6.2, 3.3, .2, mat.navy, 0, 1.95, 0, .1, board);                              // 전시판
+  w.box(.3, .5, 1.2, mat.dark, -2.4, .25, .2, .06, board); w.box(.3, .5, 1.2, mat.dark, 2.4, .25, .2, .06, board); // 받침
+  const ROW = [mat.orange, mat.green, mat.red, purple], frames = [];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 10; c++) {
+    const g = new Group(); g.position.set(-2.7 + c * .6, 3.2 - r * .74, .14); board.add(g);
+    w.box(.5, .58, .08, ROW[r], 0, 0, 0, .03, g); w.box(.38, .44, .04, mat.black, 0, 0, .05, .02, g);
+    frames.push(g);
+  }
+  let on = null;
+  function pick(row, col) {
+    const f = frames[row * 10 + col]; if (!f || f === on) return;
+    const prev = on; on = f; w.wake(2);
+    w.tween(380, k => {
+      const e = ease(k);
+      if (prev) { prev.position.z = .14 + .45 * (1 - e); prev.scale.setScalar(1 + .35 * (1 - e)); }
+      f.position.z = .14 + .45 * e; f.scale.setScalar(1 + .35 * e);
+    }, () => w.wake(1));
+  }
+  const open = d => { if (d.row !== undefined) pick(d.row, d.col); w.wake(2); };
+  const box = () => {
+    const W = w.host.clientWidth, H = w.host.clientHeight, pw = Math.round(Math.max(560, Math.min(860, W * .56)) / 2) * 2, ph = Math.round((H - 24 - EDGE * 2 - 22) / 2) * 2;
+    return { W, H, pw, ph, t: 12 + EDGE, l: W - pw - EDGE - 26, taken: pw + EDGE * 2 + 40 };
+  };
+  function seat() {
+    const { W, taken } = box(), dd = w.fit(9 * W / Math.max(200, W - taken), 9), shift = taken / 2 / (w.host.clientHeight / (2 * dd * Math.tan(w.cam.fov * Math.PI / 360)));
+    return { t: V(shift + BX, 2.6, -1), p: V(shift + BX, 2.6, -1).add(V(0, .55, 1).normalize().multiplyScalar(dd)), turn: .55, up: [.8, 1.35] };
+  }
+  return {
+    group: room, name: 'gallery', sheet, open,
+    layout() { const b = box(); sheet.place(seat(), b.l, b.t, b.pw, b.ph); },
+    sit: (ms = 0) => w.fly(seat(), ms),
+    arrive() { const p = seat(); w.fly({ t: p.t, p: p.p.clone().add(V(-4, 4, 6)) }, 0); w.fly(p, 900); },
+    focus: () => sheet.el.querySelector('.gl-item.on')?.focus({ preventScroll: true }),
+    leave() { if (on) { on.position.z = .14; on.scale.setScalar(1); } on = null; },
+    dispose() { purple.dispose(); sheet.dispose(); room.removeFromParent(); }
+  };
+}

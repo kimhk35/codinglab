@@ -1917,6 +1917,53 @@ check('사전: 3D 사전 방에서 칸을 옮기고, 닫으면 창으로 돌아�
   await page.done();
 });
 
+check('갤러리: 모든 작품을 진짜 실행기로 — 적힌 결과와 같음', async () => {
+  const page = await open();
+  const res = await page.evaluate(async () => {
+    const { GALLERY_LANGS } = await import('./js/gallery/index.js'), { checkGallery } = await import('./js/gallery-check.js'), out = [];
+    for (const l of GALLERY_LANGS) { const r = await checkGallery(l); out.push(...r.bad.map(b => l + ' ' + b)); }
+    return out;
+  });
+  assert(res.length === 0, res.slice(0, 6).join(' / '));
+  await page.context().close();
+});
+check('갤러리: 첫 화면에서 열고 분야·작품 고르기 → 자유 실습장으로 가져가 실행, 자유 실습장 단추로도 열림', async () => {
+  const page = await open({ home: true });
+  await page.waitForSelector('#galleryHome:not([hidden])'); await page.click('#galleryHome');
+  await page.waitForSelector('#galleryPanel[open] .gl-item');
+  assert(await page.locator('#galleryList .gl-item').count() === 40, '작품 수: ' + await page.locator('#galleryList .gl-item').count());
+  await page.click('#galleryPanel .gl-tab[data-cat="game"]');
+  assert(await page.locator('#galleryList .gl-item').count() === 10, '분야 탭 작품 수');
+  await page.locator('#galleryList .gl-item').nth(2).click();
+  const id = await page.getAttribute('#galleryList .gl-item.on', 'data-id');
+  const w = await page.evaluate(async id => (await (await import('./js/gallery/index.js')).loadGallery('py')).find(x => x.id === id), id);
+  assert((await page.textContent('#galleryDetail h3')).includes(w.t), '자세히 제목');
+  assert(await page.locator('#galleryDetail .gl-try li').count() === 3, '도전 3개');
+  await page.click('#galleryTake');
+  await page.waitForFunction(() => !document.getElementById('galleryPanel').open && document.body.classList.contains('mode-free'));
+  assert(await page.inputValue('#editor') === w.code, '가져온 코드가 다름');
+  assert((await page.textContent('#filename')).startsWith(w.t.replace(/[\\/:*?"<>|]/g, '').slice(0, 10)), '파일 이름: ' + await page.textContent('#filename'));
+  await ready(page); await page.click('#runBtn');
+  await page.waitForFunction(() => /실행 완료|오류/.test(document.getElementById('runState').textContent), null, { timeout: 60000 });
+  const out = (await page.textContent('#out')).replace(/\s+$/gm, '').trimEnd();
+  assert(out === w.out.replace(/\s+$/gm, '').trimEnd(), '자유 실습장 실행 결과가 다름: ' + JSON.stringify(out.slice(0, 80)));
+  await page.click('#freeGallery'); await page.waitForSelector('#galleryPanel[open] .gl-item');
+  await page.click('#galleryPanel [data-close]');
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+check('갤러리: 3D 갤러리 방에서 작품을 옮기고, 닫으면 창으로 돌아감', async () => {
+  const page = await open3d(); await on3d(page);
+  await page.waitForSelector('#galleryHome:not([hidden])'); await page.click('#galleryHome');
+  await page.waitForFunction(() => document.body.classList.contains('room-gallery'), null, { timeout: 20000 });
+  await page.locator('.sheet3d #galleryList .gl-item').nth(5).click();
+  assert(await page.locator('.sheet3d #galleryList .gl-item.on').count() === 1, '3D 방에서 작품이 안 골라짐');
+  await page.click('.sheet3d [data-close]');
+  await page.waitForFunction(() => !document.body.classList.contains('room-gallery') && !!document.querySelector('#galleryPanel #galleryBody'));
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.done();
+});
+
 // ---------- 실행 ----------
 let failed = 0;
 for (const c of checks) {

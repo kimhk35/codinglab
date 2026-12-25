@@ -19,7 +19,7 @@
 <h1>코드가 한 줄씩<br>움직이는 걸 보며 배워요</h1>
 <p class="lead" id="heroLead">설치 없이 진짜 Python을 실행하며 배우는 실습실이에요. 6단원과 프로젝트를 차례로 풀어요.</p>
 <button class="hero-btn" id="startBtn">▶ 1단원부터 시작하기</button>
-<div class="hero-links"><a href="/book/" id="bookHome">책 읽기 · 처음 만나는 파이썬 <b class="new">NEW</b></a><button id="reviewHome" type="button" hidden>오늘의 복습</button><button id="freeHome" type="button">자유 실습장 <b class="new">NEW</b></button><button id="tourLink" type="button">1분 사용법 보기</button><button id="restartLink" type="button" hidden>처음부터 하기</button></div>
+<div class="hero-links"><a href="/book/" id="bookHome">책 읽기 · 처음 만나는 파이썬 <b class="new">NEW</b></a><button id="reviewHome" type="button" hidden>오늘의 복습</button><button id="freeHome" type="button">자유 실습장 <b class="new">NEW</b></button><button id="galleryHome" type="button" hidden>🖼 예제 갤러리 <b class="new">NEW</b></button><button id="tourLink" type="button">1분 사용법 보기</button><button id="restartLink" type="button" hidden>처음부터 하기</button></div>
 <div class="home-prog" id="homeProg"><div class="row"><span>내 진도</span><span id="homeCount"></span></div><div class="segs" id="homeSegs"></div></div>
 </div>
 <figure class="demo" id="demo" aria-label="한 줄씩 보기 미리보기: 1부터 4까지 더하는 코드">
@@ -67,6 +67,7 @@
 <h4>실행 결과</h4><pre id="frOut" class="fr-out"></pre>
 <p class="fr-tip">공은 지금 줄의 판 위에 있어요. 지나간 판은 눌리고, 많이 지나간 길일수록 진한 주황색이에요.</p></dialog>
 <dialog id="conceptPanel" aria-labelledby="conceptTitle"><div class="dialog-head"><h2 id="conceptTitle">개념 카드</h2><button class="close" data-close>닫기</button></div><div id="conceptBody" class="cc-body"></div></dialog>
+<dialog id="galleryPanel" aria-labelledby="galleryTitle"><div class="dialog-head"><h2 id="galleryTitle">예제 갤러리</h2><button class="close" data-close>닫기</button></div><div id="galleryBody" class="gl-body"></div></dialog>
 <dialog id="dictPanel" aria-labelledby="dictTitle"><div class="dialog-head"><h2 id="dictTitle">오류·용어 사전</h2><button class="close" data-close>닫기</button></div><div id="dictBody" class="dc-body"></div></dialog>
 <dialog id="quizPanel" aria-labelledby="quizTitle"><div class="dialog-head"><h2 id="quizTitle">개념 퀴즈</h2><button class="close" data-close>닫기</button></div><div id="quizBody" class="qz-body"></div></dialog>
 <dialog id="reviewPanel" aria-labelledby="reviewTitle"><div class="dialog-head"><h2 id="reviewTitle">오늘의 복습</h2><button class="close" data-close>닫기</button></div><div id="reviewList"></div></dialog>
