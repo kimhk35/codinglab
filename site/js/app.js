@@ -1,6 +1,7 @@
 import { mountHero } from './hero.js';
 import { createPythonRunner } from './runtime/python.js';
 import { explainError } from './errors-ko.js';
+import { pinpoint, applyFix } from './pinpoint.js';
 import { errorLocation } from './viz.js';
 import { createProgress } from './progress.js';
 import { renderGuide, gradeLesson, renderDiff, renderMap, renderCheck, renderRoute, renderPass, mismatchMessage } from './lesson.js';
@@ -186,12 +187,16 @@ let running = false, slowTimer = 0, reviewing = false; // reviewing: 복습 목�
 const stdinLines = () => { const v = $('stdin').value.replace(/\r/g, ''); return v === '' ? [] : v.split('\n'); };
 
 let lastRaw = ''; // AI 선생님에게 보낼 마지막 오류 원문
-function showError(raw) {
+function showError(raw, code) {
   lastRaw = raw && raw !== 'KeyboardInterrupt' ? String(raw) : '';
   const box = $('errBox'); box.replaceChildren();
   if (!raw || raw === 'KeyboardInterrupt') { placeErrMark(null); return; }
-  const ex = explainError(lang, raw);
+  // Q-3 ① 오류 콕 짚기: 실행한 코드가 편집기 글과 같을 때만(줄 번호가 맞아야 함)
+  const pp = (code == null || code === editor.value) ? pinpoint(lang, editor.value, raw) : null;
+  let ex = explainError(lang, raw);
+  if (pp) ex = { title: `${pp.line}번째 줄 · ${pp.title}`, body: pp.body, raw: String(raw), pp };
   if (ex) box.append(node('strong', 'err-title', ex.title), node('p', 'err-body', ex.body));
+  if (pp) box.append(pinpointView(pp));
   const d = node('details', 'err-raw'); d.append(node('summary', '', '오류 원문 보기'), node('pre', '', raw));
   if (!ex) d.open = true;
   box.append(d);
@@ -201,8 +206,28 @@ function showError(raw) {
 
 // G. 오류 위치 짚어 주기: 편집기의 그 줄에 물결, 문법 오류면 ▲, 옆에 짧은 말풍선.
 let lastErr = null;
+// 짚은 줄 + ^ 표시, 「이렇게 고치면 돼요」(보여만 줌 — 학생이 직접 고친다)
+function pinpointView(pp) {
+  const wrap = node('div', 'pp'), src = editor.value.split('\n')[pp.line - 1] ?? '';
+  const snip = node('pre', 'pp-snip');
+  snip.append(node('span', 'pp-no', String(pp.line).padStart(2) + ' │ '), document.createTextNode(src.replace(/\t/g, '    ') + '\n'),
+    node('span', 'pp-no', '   │ '), node('span', 'pp-caret', ' '.repeat(Math.max(0, pp.col)) + '^'.repeat(Math.max(1, pp.len || 1))));
+  wrap.append(snip);
+  if (pp.fix) {
+    const box = node('div', 'pp-fix');
+    const lines = applyFix(editor.value, pp.fix).split('\n'), from = pp.fix.from, cnt = pp.fix.text == null ? 0 : String(pp.fix.text).split('\n').length;
+    box.append(node('b', '', '이렇게 고치면 돼요'));
+    const pre = node('pre', '');
+    if (!cnt) pre.textContent = `${pp.fix.from}번째 줄을 지워요`;
+    else for (let i = 0; i < cnt; i++) { pre.append(node('span', 'pp-no', String(from + i).padStart(2) + ' │ '), document.createTextNode(lines[from - 1 + i] + (i < cnt - 1 ? '\n' : ''))); }
+    box.append(pre, node('small', '', '직접 고쳐서 다시 실행해 보세요.'));
+    wrap.append(box);
+  }
+  return wrap;
+}
 function placeErrMark(raw, ex) {
-  const loc = raw && raw !== 'KeyboardInterrupt' ? errorLocation(raw) : null;
+  let loc = raw && raw !== 'KeyboardInterrupt' ? errorLocation(raw) : null;
+  if (ex?.pp) { const t = editor.value.split('\n')[ex.pp.line - 1] || '', ind = t.length - t.trimStart().length; loc = { line: ex.pp.line, col: ex.pp.col >= ind ? ex.pp.col - ind : null }; }
   lastErr = loc && loc.line <= editor.value.split('\n').length ? { loc, ex } : null;
   positionErr();
 }
@@ -237,7 +262,7 @@ async function execute(code, stdin) {
   const r = await runner().run(code, stdin);
   const stopped = r.error === 'KeyboardInterrupt';
   $('out').textContent = r.stdout || (r.ok ? '출력된 값이 없습니다.' : '');
-  showError(r.error);
+  showError(r.error, code);
   if (stopped) { $('runState').textContent = '멈춤'; $('feedback').textContent = '실행을 멈췄어요.'; }
   return r;
 }

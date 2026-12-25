@@ -1,0 +1,574 @@
+[
+ {
+  "id": "dict/e-quote",
+  "bad": "cat(\"안녕하세요)",
+  "good": "cat(\"안녕하세요\")",
+  "out": "안녕하세요",
+  "stdin": [],
+  "code": "cat(\"안녕하세요)",
+  "goodCode": "cat(\"안녕하세요\")",
+  "shift": 0,
+  "raw": "line 1 col 4: Error: unexpected INCOMPLETE_STRING"
+ },
+ {
+  "id": "dict/e-eoi",
+  "bad": "a <- 3\nb <- 4\ncat(\"합:\", (a + b)",
+  "good": "a <- 3\nb <- 4\ncat(\"합:\", (a + b))",
+  "out": "합: 7",
+  "stdin": [],
+  "code": "a <- 3\nb <- 4\ncat(\"합:\", (a + b)",
+  "goodCode": "a <- 3\nb <- 4\ncat(\"합:\", (a + b))",
+  "shift": 0,
+  "raw": "line 4 col 0: Error: unexpected end of input"
+ },
+ {
+  "id": "dict/e-symbol",
+  "bad": "age <- 15\ncat(\"나이:\" age, \"\\n\")",
+  "good": "age <- 15\ncat(\"나이:\", age, \"\\n\")",
+  "out": "나이: 15",
+  "stdin": [],
+  "code": "age <- 15\ncat(\"나이:\" age, \"\\n\")",
+  "goodCode": "age <- 15\ncat(\"나이:\", age, \"\\n\")",
+  "shift": 0,
+  "raw": "line 2 col 10: Error: unexpected symbol"
+ },
+ {
+  "id": "dict/e-for-paren",
+  "bad": "for i in 1:3 {\n  cat(i, \"\\n\")\n}",
+  "good": "for (i in 1:3) {\n  cat(i, \"\\n\")\n}",
+  "out": "1\n2\n3",
+  "stdin": [],
+  "code": "for i in 1:3 {\n  cat(i, \"\\n\")\n}",
+  "goodCode": "for (i in 1:3) {\n  cat(i, \"\\n\")\n}",
+  "shift": 0,
+  "raw": "line 1 col 4: Error: unexpected symbol"
+ },
+ {
+  "id": "dict/e-strconst",
+  "bad": "age <- 15\ncat(age \"살\\n\")",
+  "good": "age <- 15\ncat(age, \"살\\n\")",
+  "out": "15 살",
+  "stdin": [],
+  "code": "age <- 15\ncat(age \"살\\n\")",
+  "goodCode": "age <- 15\ncat(age, \"살\\n\")",
+  "shift": 0,
+  "raw": "line 2 col 8: Error: unexpected string constant"
+ },
+ {
+  "id": "dict/e-numconst",
+  "bad": "scores <- c(80 90 75)\ncat(sum(scores), \"\\n\")",
+  "good": "scores <- c(80, 90, 75)\ncat(sum(scores), \"\\n\")",
+  "out": "245",
+  "stdin": [],
+  "code": "scores <- c(80 90 75)\ncat(sum(scores), \"\\n\")",
+  "goodCode": "scores <- c(80, 90, 75)\ncat(sum(scores), \"\\n\")",
+  "shift": 0,
+  "raw": "line 1 col 15: Error: unexpected numeric constant"
+ },
+ {
+  "id": "dict/e-else",
+  "bad": "x <- 3\nif (x > 5) {\n  cat(\"크다\\n\")\n}\nelse {\n  cat(\"작다\\n\")\n}",
+  "good": "x <- 3\nif (x > 5) {\n  cat(\"크다\\n\")\n} else {\n  cat(\"작다\\n\")\n}",
+  "out": "작다",
+  "stdin": [],
+  "code": "x <- 3\nif (x > 5) {\n  cat(\"크다\\n\")\n}\nelse {\n  cat(\"작다\\n\")\n}",
+  "goodCode": "x <- 3\nif (x > 5) {\n  cat(\"크다\\n\")\n} else {\n  cat(\"작다\\n\")\n}",
+  "shift": 0,
+  "raw": "line 5 col 0: Error: unexpected 'else'"
+ },
+ {
+  "id": "dict/e-brace",
+  "bad": "for (i in 1:2) {\n  cat(i, \"\\n\")\n}\n}",
+  "good": "for (i in 1:2) {\n  cat(i, \"\\n\")\n}",
+  "out": "1\n2",
+  "stdin": [],
+  "code": "for (i in 1:2) {\n  cat(i, \"\\n\")\n}\n}",
+  "goodCode": "for (i in 1:2) {\n  cat(i, \"\\n\")\n}",
+  "shift": 0,
+  "raw": "line 4 col 0: Error: unexpected '}'"
+ },
+ {
+  "id": "dict/e-eq",
+  "bad": "answer <- 7\nif (answer = 7) {\n  cat(\"정답!\\n\")\n}",
+  "good": "answer <- 7\nif (answer == 7) {\n  cat(\"정답!\\n\")\n}",
+  "out": "정답!",
+  "stdin": [],
+  "code": "answer <- 7\nif (answer = 7) {\n  cat(\"정답!\\n\")\n}",
+  "goodCode": "answer <- 7\nif (answer == 7) {\n  cat(\"정답!\\n\")\n}",
+  "shift": 0,
+  "raw": "line 2 col 11: Error: unexpected '='"
+ },
+ {
+  "id": "dict/e-kquote",
+  "bad": "cat(“안녕”)",
+  "good": "cat(\"안녕\")",
+  "out": "안녕",
+  "stdin": [],
+  "code": "cat(“안녕”)",
+  "goodCode": "cat(\"안녕\")",
+  "shift": 0,
+  "raw": "line 1 col 4: Error: unexpected input"
+ },
+ {
+  "id": "dict/e-object",
+  "bad": "total <- 10\ncat(totl, \"\\n\")",
+  "good": "total <- 10\ncat(total, \"\\n\")",
+  "out": "10",
+  "stdin": [],
+  "code": "total <- 10\ncat(totl, \"\\n\")",
+  "goodCode": "total <- 10\ncat(total, \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error: object 'totl' not found"
+ },
+ {
+  "id": "dict/e-object-quote",
+  "bad": "cat(hello, \"\\n\")",
+  "good": "cat(\"hello\", \"\\n\")",
+  "out": "hello",
+  "stdin": [],
+  "code": "cat(hello, \"\\n\")",
+  "goodCode": "cat(\"hello\", \"\\n\")",
+  "shift": 0,
+  "raw": "line 1: Error: object 'hello' not found"
+ },
+ {
+  "id": "dict/e-object-before",
+  "bad": "cat(price * 2, \"\\n\")\nprice <- 500",
+  "good": "price <- 500\ncat(price * 2, \"\\n\")",
+  "out": "1000",
+  "stdin": [],
+  "code": "cat(price * 2, \"\\n\")\nprice <- 500",
+  "goodCode": "price <- 500\ncat(price * 2, \"\\n\")",
+  "shift": 0,
+  "raw": "line 1: Error: object 'price' not found"
+ },
+ {
+  "id": "dict/e-nofunc",
+  "bad": "nums <- c(3, 5, 8)\ncat(len(nums), \"\\n\")",
+  "good": "nums <- c(3, 5, 8)\ncat(length(nums), \"\\n\")",
+  "out": "3",
+  "stdin": [],
+  "code": "nums <- c(3, 5, 8)\ncat(len(nums), \"\\n\")",
+  "goodCode": "nums <- c(3, 5, 8)\ncat(length(nums), \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error in len(nums) : could not find function \"len\""
+ },
+ {
+  "id": "dict/e-nonnum",
+  "bad": "age <- readline()\ncat(age - 1, \"\\n\")",
+  "good": "age <- as.numeric(readline())\ncat(age - 1, \"\\n\")",
+  "out": "14",
+  "stdin": [
+   "15"
+  ],
+  "code": "age <- readline()\ncat(age - 1, \"\\n\")",
+  "goodCode": "age <- as.numeric(readline())\ncat(age - 1, \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error in age - 1 : non-numeric argument to binary operator"
+ },
+ {
+  "id": "dict/e-paste-plus",
+  "bad": "name <- \"지민\"\nmsg <- \"안녕, \" + name\ncat(msg, \"\\n\")",
+  "good": "name <- \"지민\"\nmsg <- paste0(\"안녕, \", name)\ncat(msg, \"\\n\")",
+  "out": "안녕, 지민",
+  "stdin": [],
+  "code": "name <- \"지민\"\nmsg <- \"안녕, \" + name\ncat(msg, \"\\n\")",
+  "goodCode": "name <- \"지민\"\nmsg <- paste0(\"안녕, \", name)\ncat(msg, \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error in \"안녕, \" + name : non-numeric argument to binary operator"
+ },
+ {
+  "id": "dict/e-mathfn",
+  "bad": "n <- readline()\ncat(sqrt(n), \"\\n\")",
+  "good": "n <- as.numeric(readline())\ncat(sqrt(n), \"\\n\")",
+  "out": "4",
+  "stdin": [
+   "16"
+  ],
+  "code": "n <- readline()\ncat(sqrt(n), \"\\n\")",
+  "goodCode": "n <- as.numeric(readline())\ncat(sqrt(n), \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error in sqrt(n) : non-numeric argument to mathematical function"
+ },
+ {
+  "id": "dict/e-sumchar",
+  "bad": "scores <- c(\"80\", \"90\", \"75\")\ncat(sum(scores), \"\\n\")",
+  "good": "scores <- c(\"80\", \"90\", \"75\")\ncat(sum(as.numeric(scores)), \"\\n\")",
+  "out": "245",
+  "stdin": [],
+  "code": "scores <- c(\"80\", \"90\", \"75\")\ncat(sum(scores), \"\\n\")",
+  "goodCode": "scores <- c(\"80\", \"90\", \"75\")\ncat(sum(as.numeric(scores)), \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error in sum(scores) : invalid 'type' (character) of argument"
+ },
+ {
+  "id": "dict/e-sumlist",
+  "bad": "scores <- list(kor = 80, math = 90)\ncat(sum(scores), \"\\n\")",
+  "good": "scores <- list(kor = 80, math = 90)\ncat(sum(unlist(scores)), \"\\n\")",
+  "out": "170",
+  "stdin": [],
+  "code": "scores <- list(kor = 80, math = 90)\ncat(sum(scores), \"\\n\")",
+  "goodCode": "scores <- list(kor = 80, math = 90)\ncat(sum(unlist(scores)), \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error in sum(scores) : invalid 'type' (list) of argument"
+ },
+ {
+  "id": "dict/e-strsplit",
+  "bad": "n <- 1234\nd <- strsplit(n, \"\")[[1]]\ncat(d, \"\\n\")",
+  "good": "n <- 1234\nd <- strsplit(as.character(n), \"\")[[1]]\ncat(d, \"\\n\")",
+  "out": "1 2 3 4",
+  "stdin": [],
+  "code": "n <- 1234\nd <- strsplit(n, \"\")[[1]]\ncat(d, \"\\n\")",
+  "goodCode": "n <- 1234\nd <- strsplit(as.character(n), \"\")[[1]]\ncat(d, \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error in strsplit(n, \"\") : non-character argument"
+ },
+ {
+  "id": "dict/e-na-if",
+  "bad": "scores <- c(70, 85, 90)\nfor (i in 1:4) {\n  if (scores[i] >= 80) cat(scores[i], \"\\n\")\n}",
+  "good": "scores <- c(70, 85, 90)\nfor (i in 1:3) {\n  if (scores[i] >= 80) cat(scores[i], \"\\n\")\n}",
+  "out": "85\n90",
+  "stdin": [],
+  "code": "scores <- c(70, 85, 90)\nfor (i in 1:4) {\n  if (scores[i] >= 80) cat(scores[i], \"\\n\")\n}",
+  "goodCode": "scores <- c(70, 85, 90)\nfor (i in 1:3) {\n  if (scores[i] >= 80) cat(scores[i], \"\\n\")\n}",
+  "shift": 0,
+  "raw": "line 3: Error: missing value where TRUE/FALSE needed"
+ },
+ {
+  "id": "dict/e-len0",
+  "bad": "info <- list(name = \"민수\", age = 15)\nif (info$Age >= 14) cat(\"중학생\\n\")",
+  "good": "info <- list(name = \"민수\", age = 15)\nif (info$age >= 14) cat(\"중학생\\n\")",
+  "out": "중학생",
+  "stdin": [],
+  "code": "info <- list(name = \"민수\", age = 15)\nif (info$Age >= 14) cat(\"중학생\\n\")",
+  "goodCode": "info <- list(name = \"민수\", age = 15)\nif (info$age >= 14) cat(\"중학생\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error: argument is of length zero"
+ },
+ {
+  "id": "dict/e-cond-len",
+  "bad": "scores <- c(55, 80, 92)\nif (scores >= 60) {\n  cat(\"통과\\n\")\n}",
+  "good": "scores <- c(55, 80, 92)\ncat(ifelse(scores >= 60, \"통과\", \"재도전\"), \"\\n\")",
+  "out": "재도전 통과 통과",
+  "stdin": [],
+  "code": "scores <- c(55, 80, 92)\nif (scores >= 60) {\n  cat(\"통과\\n\")\n}",
+  "goodCode": "scores <- c(55, 80, 92)\ncat(ifelse(scores >= 60, \"통과\", \"재도전\"), \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error: the condition has length > 1"
+ },
+ {
+  "id": "dict/e-not-logical",
+  "bad": "answer <- readline()\nif (answer) cat(\"좋아요\\n\")",
+  "good": "answer <- readline()\nif (answer == \"네\") cat(\"좋아요\\n\")",
+  "out": "좋아요",
+  "stdin": [
+   "네"
+  ],
+  "code": "answer <- readline()\nif (answer) cat(\"좋아요\\n\")",
+  "goodCode": "answer <- readline()\nif (answer == \"네\") cat(\"좋아요\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error: argument is not interpretable as logical"
+ },
+ {
+  "id": "dict/e-oob",
+  "bad": "todo <- list(\"숙제\", \"청소\", \"운동\")\ncat(todo[[4]], \"\\n\")",
+  "good": "todo <- list(\"숙제\", \"청소\", \"운동\")\ncat(todo[[3]], \"\\n\")",
+  "out": "운동",
+  "stdin": [],
+  "code": "todo <- list(\"숙제\", \"청소\", \"운동\")\ncat(todo[[4]], \"\\n\")",
+  "goodCode": "todo <- list(\"숙제\", \"청소\", \"운동\")\ncat(todo[[3]], \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error in todo[[4]] : subscript out of bounds"
+ },
+ {
+  "id": "dict/e-dims",
+  "bad": "v <- c(10, 20, 30)\ncat(v[1, 2], \"\\n\")",
+  "good": "v <- c(10, 20, 30)\ncat(v[2], \"\\n\")",
+  "out": "20",
+  "stdin": [],
+  "code": "v <- c(10, 20, 30)\ncat(v[1, 2], \"\\n\")",
+  "goodCode": "v <- c(10, 20, 30)\ncat(v[2], \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error in v[1, 2] : incorrect number of dimensions"
+ },
+ {
+  "id": "dict/e-mixsign",
+  "bad": "v <- c(10, 20, 30)\ncat(v[c(-1, 3)], \"\\n\")",
+  "good": "v <- c(10, 20, 30)\ncat(v[-1], \"\\n\")",
+  "out": "20 30",
+  "stdin": [],
+  "code": "v <- c(10, 20, 30)\ncat(v[c(-1, 3)], \"\\n\")",
+  "goodCode": "v <- c(10, 20, 30)\ncat(v[-1], \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error in v[c(-1, 3)] : only 0's may be mixed with negative subscripts"
+ },
+ {
+  "id": "dict/e-dollar",
+  "bad": "scores <- c(kor = 80, math = 90)\ncat(scores$math, \"\\n\")",
+  "good": "scores <- c(kor = 80, math = 90)\ncat(scores[\"math\"], \"\\n\")",
+  "out": "90",
+  "stdin": [],
+  "code": "scores <- c(kor = 80, math = 90)\ncat(scores$math, \"\\n\")",
+  "goodCode": "scores <- c(kor = 80, math = 90)\ncat(scores[\"math\"], \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error in scores$math : $ operator is invalid for atomic vectors"
+ },
+ {
+  "id": "dict/e-undef-col",
+  "bad": "df <- data.frame(name = c(\"민수\", \"지은\"), score = c(90, 85))\ncat(df[, \"Score\"], \"\\n\")",
+  "good": "df <- data.frame(name = c(\"민수\", \"지은\"), score = c(90, 85))\ncat(df[, \"score\"], \"\\n\")",
+  "out": "90 85",
+  "stdin": [],
+  "code": "df <- data.frame(name = c(\"민수\", \"지은\"), score = c(90, 85))\ncat(df[, \"Score\"], \"\\n\")",
+  "goodCode": "df <- data.frame(name = c(\"민수\", \"지은\"), score = c(90, 85))\ncat(df[, \"score\"], \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error in `[.data.frame`(df, , \"Score\") : undefined columns selected"
+ },
+ {
+  "id": "dict/e-nonconf",
+  "bad": "a <- matrix(1:4, nrow = 2)\nb <- matrix(1:6, nrow = 2)\nprint(a + b)",
+  "good": "a <- matrix(1:4, nrow = 2)\nb <- matrix(5:8, nrow = 2)\nprint(a + b)",
+  "out": "     [,1] [,2]\n[1,]    6   10\n[2,]    8   12",
+  "stdin": [],
+  "code": "a <- matrix(1:4, nrow = 2)\nb <- matrix(1:6, nrow = 2)\nprint(a + b)",
+  "goodCode": "a <- matrix(1:4, nrow = 2)\nb <- matrix(5:8, nrow = 2)\nprint(a + b)",
+  "shift": 0,
+  "raw": "line 3: Error in a + b : non-conformable arrays"
+ },
+ {
+  "id": "dict/e-nonconf-mul",
+  "bad": "a <- matrix(1:6, nrow = 2)\nb <- matrix(1:6, nrow = 2)\nprint(a %*% b)",
+  "good": "a <- matrix(1:6, nrow = 2)\nb <- matrix(1:6, nrow = 3)\nprint(a %*% b)",
+  "out": "     [,1] [,2]\n[1,]   22   49\n[2,]   28   64",
+  "stdin": [],
+  "code": "a <- matrix(1:6, nrow = 2)\nb <- matrix(1:6, nrow = 2)\nprint(a %*% b)",
+  "goodCode": "a <- matrix(1:6, nrow = 2)\nb <- matrix(1:6, nrow = 3)\nprint(a %*% b)",
+  "shift": 0,
+  "raw": "line 3: Error in a %*% b : non-conformable arguments"
+ },
+ {
+  "id": "dict/e-rep",
+  "bad": "n <- 3\nfor (i in 1:5) {\n  cat(rep(\"*\", n - i + 1), \"\\n\")\n}",
+  "good": "n <- 3\nfor (i in 1:3) {\n  cat(rep(\"*\", n - i + 1), \"\\n\")\n}",
+  "out": "* * *\n* *\n*",
+  "stdin": [],
+  "code": "n <- 3\nfor (i in 1:5) {\n  cat(rep(\"*\", n - i + 1), \"\\n\")\n}",
+  "goodCode": "n <- 3\nfor (i in 1:3) {\n  cat(rep(\"*\", n - i + 1), \"\\n\")\n}",
+  "shift": 0,
+  "raw": "line 3: Error in rep(\"*\", n - i + 1) : invalid 'times' argument"
+ },
+ {
+  "id": "dict/e-seq-by",
+  "bad": "for (i in seq(10, 1, by = 3)) {\n  cat(i, \"\\n\")\n}",
+  "good": "for (i in seq(10, 1, by = -3)) {\n  cat(i, \"\\n\")\n}",
+  "out": "10\n7\n4\n1",
+  "stdin": [],
+  "code": "for (i in seq(10, 1, by = 3)) {\n  cat(i, \"\\n\")\n}",
+  "goodCode": "for (i in seq(10, 1, by = -3)) {\n  cat(i, \"\\n\")\n}",
+  "shift": 0,
+  "raw": "line 0: Error in seq.default(10, 1, by = 3) : wrong sign in 'by' argument"
+ },
+ {
+  "id": "dict/e-missing-arg",
+  "bad": "area <- function(w, h) {\n  w * h\n}\ncat(area(3), \"\\n\")",
+  "good": "area <- function(w, h) {\n  w * h\n}\ncat(area(3, 4), \"\\n\")",
+  "out": "12",
+  "stdin": [],
+  "code": "area <- function(w, h) {\n  w * h\n}\ncat(area(3), \"\\n\")",
+  "goodCode": "area <- function(w, h) {\n  w * h\n}\ncat(area(3, 4), \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error in area(3) : argument \"h\" is missing, with no default"
+ },
+ {
+  "id": "dict/e-unused-arg",
+  "bad": "area <- function(w, h) {\n  w * h\n}\ncat(area(3, 4, 5), \"\\n\")",
+  "good": "area <- function(w, h) {\n  w * h\n}\ncat(area(3, 4), \"\\n\")",
+  "out": "12",
+  "stdin": [],
+  "code": "area <- function(w, h) {\n  w * h\n}\ncat(area(3, 4, 5), \"\\n\")",
+  "goodCode": "area <- function(w, h) {\n  w * h\n}\ncat(area(3, 4), \"\\n\")",
+  "shift": 0,
+  "raw": "line 4: Error in area(3, 4, 5) : unused argument (5)"
+ },
+ {
+  "id": "dict/e-recursion",
+  "bad": "fact <- function(n) {\n  n * fact(n - 1)\n}\ncat(fact(5), \"\\n\")",
+  "good": "fact <- function(n) {\n  if (n <= 1) return(1)\n  n * fact(n - 1)\n}\ncat(fact(5), \"\\n\")",
+  "out": "120",
+  "stdin": [],
+  "code": "fact <- function(n) {\n  n * fact(n - 1)\n}\ncat(fact(5), \"\\n\")",
+  "goodCode": "fact <- function(n) {\n  if (n <= 1) return(1)\n  n * fact(n - 1)\n}\ncat(fact(5), \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error: evaluation nested too deeply: infinite recursion / options(expressions=)?"
+ },
+ {
+  "id": "dict/e-break",
+  "bad": "for (i in 1:5) {\n  cat(i, \"\\n\")\n}\nif (i == 5) break",
+  "good": "for (i in 1:5) {\n  cat(i, \"\\n\")\n  if (i == 3) break\n}",
+  "out": "1\n2\n3",
+  "stdin": [],
+  "code": "for (i in 1:5) {\n  cat(i, \"\\n\")\n}\nif (i == 5) break",
+  "goodCode": "for (i in 1:5) {\n  cat(i, \"\\n\")\n  if (i == 3) break\n}",
+  "shift": 0,
+  "raw": "line 4: Error: no loop for break/next, jumping to top level"
+ },
+ {
+  "id": "dict/e-noinput",
+  "bad": "a <- as.numeric(readline())\nb <- as.numeric(readline())\ncat(a + b, \"\\n\")",
+  "good": "nums <- as.numeric(strsplit(readline(), \" \")[[1]])\ncat(nums[1] + nums[2], \"\\n\")",
+  "out": "8",
+  "stdin": [
+   "3 5"
+  ],
+  "code": "a <- as.numeric(readline())\nb <- as.numeric(readline())\ncat(a + b, \"\\n\")",
+  "goodCode": "nums <- as.numeric(strsplit(readline(), \" \")[[1]])\ncat(nums[1] + nums[2], \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error: no more input for readline()"
+ },
+ {
+  "id": "dict/e-stop",
+  "bad": "avg <- function(v) {\n  if (length(v) == 0) stop(\"점수가 하나도 없어요\")\n  sum(v) / length(v)\n}\ncat(avg(c()), \"\\n\")",
+  "good": "avg <- function(v) {\n  if (length(v) == 0) stop(\"점수가 하나도 없어요\")\n  sum(v) / length(v)\n}\ncat(avg(c(80, 90)), \"\\n\")",
+  "out": "85",
+  "stdin": [],
+  "code": "avg <- function(v) {\n  if (length(v) == 0) stop(\"점수가 하나도 없어요\")\n  sum(v) / length(v)\n}\ncat(avg(c()), \"\\n\")",
+  "goodCode": "avg <- function(v) {\n  if (length(v) == 0) stop(\"점수가 하나도 없어요\")\n  sum(v) / length(v)\n}\ncat(avg(c(80, 90)), \"\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error in avg(c()) : 점수가 하나도 없어요"
+ },
+ {
+  "id": "quiz/u1-10",
+  "bad": "cat(\"시작\\n\")\ncat(\"3 + 4 =\", 3 + 4, \"\\n\")\ncat(\"끝\\n)",
+  "good": "cat(\"시작\\n\")\ncat(\"3 + 4 =\", 3 + 4, \"\\n\")\ncat(\"끝\\n\")",
+  "stdin": [],
+  "badLine": 3,
+  "code": "cat(\"시작\\n\")\ncat(\"3 + 4 =\", 3 + 4, \"\\n\")\ncat(\"끝\\n)",
+  "goodCode": "cat(\"시작\\n\")\ncat(\"3 + 4 =\", 3 + 4, \"\\n\")\ncat(\"끝\\n\")",
+  "shift": 0,
+  "raw": "line 3 col 4: Error: unexpected INCOMPLETE_STRING"
+ },
+ {
+  "id": "quiz/u2-9",
+  "bad": "name <- readline()\nage <- readline()\ncat(name, \"님은 내년에\", age + 1, \"살\\n\")",
+  "good": "name <- readline()\nage <- as.numeric(readline())\ncat(name, \"님은 내년에\", age + 1, \"살\\n\")",
+  "stdin": [
+   "민지",
+   "14"
+  ],
+  "badLine": 2,
+  "code": "name <- readline()\nage <- readline()\ncat(name, \"님은 내년에\", age + 1, \"살\\n\")",
+  "goodCode": "name <- readline()\nage <- as.numeric(readline())\ncat(name, \"님은 내년에\", age + 1, \"살\\n\")",
+  "shift": 0,
+  "raw": "line 3: Error in age + 1 : non-numeric argument to binary operator"
+ },
+ {
+  "id": "quiz/u3-9",
+  "bad": "temp <- 30\nif (temp = 30) {\n  cat(\"딱 30도\\n\")\n}",
+  "good": "temp <- 30\nif (temp == 30) {\n  cat(\"딱 30도\\n\")\n}",
+  "stdin": [],
+  "badLine": 2,
+  "code": "temp <- 30\nif (temp = 30) {\n  cat(\"딱 30도\\n\")\n}",
+  "goodCode": "temp <- 30\nif (temp == 30) {\n  cat(\"딱 30도\\n\")\n}",
+  "shift": 0,
+  "raw": "line 2 col 9: Error: unexpected '='"
+ },
+ {
+  "id": "quiz/u4-10",
+  "bad": "total <- 0\nfor (i in 1:5) {\n  total <- totl + i\n}\ncat(total, \"\\n\")",
+  "good": "total <- 0\nfor (i in 1:5) {\n  total <- total + i\n}\ncat(total, \"\\n\")",
+  "stdin": [],
+  "badLine": 3,
+  "code": "total <- 0\nfor (i in 1:5) {\n  total <- totl + i\n}\ncat(total, \"\\n\")",
+  "goodCode": "total <- 0\nfor (i in 1:5) {\n  total <- total + i\n}\ncat(total, \"\\n\")",
+  "shift": 0,
+  "raw": "line 3: Error: object 'totl' not found"
+ },
+ {
+  "id": "quiz/u5-10",
+  "bad": "fruits <- c(\"사과\", \"배\", \"귤\")\ncat(length(fruits), \"\\n\")\ncat(fruit[2], \"\\n\")",
+  "good": "fruits <- c(\"사과\", \"배\", \"귤\")\ncat(length(fruits), \"\\n\")\ncat(fruits[2], \"\\n\")",
+  "stdin": [],
+  "badLine": 3,
+  "code": "fruits <- c(\"사과\", \"배\", \"귤\")\ncat(length(fruits), \"\\n\")\ncat(fruit[2], \"\\n\")",
+  "goodCode": "fruits <- c(\"사과\", \"배\", \"귤\")\ncat(length(fruits), \"\\n\")\ncat(fruits[2], \"\\n\")",
+  "shift": 0,
+  "raw": "line 3: Error: object 'fruit' not found"
+ },
+ {
+  "id": "quiz/u6-10",
+  "bad": "square <- function(n) {\n  return(n * n)\n}\ncat(squre(4), \"\\n\")",
+  "good": "square <- function(n) {\n  return(n * n)\n}\ncat(square(4), \"\\n\")",
+  "stdin": [],
+  "badLine": 4,
+  "code": "square <- function(n) {\n  return(n * n)\n}\ncat(squre(4), \"\\n\")",
+  "goodCode": "square <- function(n) {\n  return(n * n)\n}\ncat(square(4), \"\\n\")",
+  "shift": 0,
+  "raw": "line 4: Error in squre(4) : could not find function \"squre\""
+ },
+ {
+  "id": "quiz/u7-11",
+  "bad": "w <- \"hello\"\nn <- nchar(w)\ncat(\"글자 수: \" + n, \"\\n\")",
+  "good": "w <- \"hello\"\nn <- nchar(w)\ncat(\"글자 수:\", n, \"\\n\")",
+  "stdin": [],
+  "badLine": 3,
+  "code": "w <- \"hello\"\nn <- nchar(w)\ncat(\"글자 수: \" + n, \"\\n\")",
+  "goodCode": "w <- \"hello\"\nn <- nchar(w)\ncat(\"글자 수:\", n, \"\\n\")",
+  "shift": 0,
+  "raw": "line 3: Error in \"글자 수: \" + n : non-numeric argument to binary operator"
+ },
+ {
+  "id": "quiz/u8-11",
+  "bad": "for (i in 1:3) {\n  if (i == 2) continue\n  cat(i, \"\\n\")\n}",
+  "good": "for (i in 1:3) {\n  if (i == 2) next\n  cat(i, \"\\n\")\n}",
+  "stdin": [],
+  "badLine": 2,
+  "code": "for (i in 1:3) {\n  if (i == 2) continue\n  cat(i, \"\\n\")\n}",
+  "goodCode": "for (i in 1:3) {\n  if (i == 2) next\n  cat(i, \"\\n\")\n}",
+  "shift": 0,
+  "raw": "line 2: Error: object 'continue' not found"
+ },
+ {
+  "id": "quiz/u9-11",
+  "bad": "m <- matrix(1:6, nrow = 2, byrow = TRUE)\ncat(m[2, 3], \"\\n\")\ncat(m[3, 1], \"\\n\")",
+  "good": "m <- matrix(1:6, nrow = 2, byrow = TRUE)\ncat(m[2, 3], \"\\n\")\ncat(m[2, 1], \"\\n\")",
+  "stdin": [],
+  "badLine": 3,
+  "code": "m <- matrix(1:6, nrow = 2, byrow = TRUE)\ncat(m[2, 3], \"\\n\")\ncat(m[3, 1], \"\\n\")",
+  "goodCode": "m <- matrix(1:6, nrow = 2, byrow = TRUE)\ncat(m[2, 3], \"\\n\")\ncat(m[2, 1], \"\\n\")",
+  "shift": 0,
+  "raw": "line 3: Error in m[3, 1] : subscript out of bounds"
+ },
+ {
+  "id": "quiz/u10-11",
+  "bad": "x <- c(30, 10, 20)\ny <- sort(x, decreasing = TRUE\ncat(y[1], \"\\n\")",
+  "good": "x <- c(30, 10, 20)\ny <- sort(x, decreasing = TRUE)\ncat(y[1], \"\\n\")",
+  "stdin": [],
+  "badLine": 2,
+  "code": "x <- c(30, 10, 20)\ny <- sort(x, decreasing = TRUE\ncat(y[1], \"\\n\")",
+  "goodCode": "x <- c(30, 10, 20)\ny <- sort(x, decreasing = TRUE)\ncat(y[1], \"\\n\")",
+  "shift": 0,
+  "raw": "line 3 col 0: Error: unexpected symbol"
+ },
+ {
+  "id": "quiz/u11-11",
+  "bad": "stock <- list(pen = 3, note = 5)\nstock$pen <- 4\ncat(stock$pen, stok$note, \"\\n\")",
+  "good": "stock <- list(pen = 3, note = 5)\nstock$pen <- 4\ncat(stock$pen, stock$note, \"\\n\")",
+  "stdin": [],
+  "badLine": 3,
+  "code": "stock <- list(pen = 3, note = 5)\nstock$pen <- 4\ncat(stock$pen, stok$note, \"\\n\")",
+  "goodCode": "stock <- list(pen = 3, note = 5)\nstock$pen <- 4\ncat(stock$pen, stock$note, \"\\n\")",
+  "shift": 0,
+  "raw": "line 3: Error: object 'stok' not found"
+ },
+ {
+  "id": "quiz/p-11",
+  "bad": "scores <- c(80, 95, 70)\navg <- mean(score)\nif (avg >= 80) cat(\"통과\\n\")\ncat(\"끝\\n\")",
+  "good": "scores <- c(80, 95, 70)\navg <- mean(scores)\nif (avg >= 80) cat(\"통과\\n\")\ncat(\"끝\\n\")",
+  "stdin": [],
+  "badLine": 2,
+  "code": "scores <- c(80, 95, 70)\navg <- mean(score)\nif (avg >= 80) cat(\"통과\\n\")\ncat(\"끝\\n\")",
+  "goodCode": "scores <- c(80, 95, 70)\navg <- mean(scores)\nif (avg >= 80) cat(\"통과\\n\")\ncat(\"끝\\n\")",
+  "shift": 0,
+  "raw": "line 2: Error: object 'score' not found"
+ }
+]

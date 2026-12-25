@@ -177,7 +177,7 @@ h2{font-size:21px}
 .view-set-box label.vs-chk{justify-content:flex-start}
 .view-set-box small{color:var(--fg-5a6f86);line-height:1.45}
 .read-btn{border:0;background:transparent;cursor:pointer;font-size:.7em;margin-left:8px;padding:2px 6px;border-radius:8px;vertical-align:middle;box-shadow:none}
-.read-btn:hover{background:#ffe9b8}.read-btn.speaking{background:#ffd36e;animation:rdpulse 1s infinite}
+.read-btn:hover{background:var(--bg-ffe9b8)}.read-btn.speaking{background:#ffd36e;animation:rdpulse 1s infinite}
 @keyframes rdpulse{50%{transform:scale(1.15)}}
 html.no-read .read-btn{display:none}
 .dc-title{display:flex;align-items:center;gap:4px}.dc-title h3{margin-bottom:0}

@@ -659,7 +659,7 @@ check('오류 위치: 그 줄에 물결과 말풍선, 고치면 사라짐', asyn
   await runCode(page, 'score = 1\nif score >= 60\n    print(1)');
   assert(await page.isVisible('#errMark') && await page.getAttribute('#errMark', 'data-line') === '2', '문법 줄: ' + await page.getAttribute('#errMark', 'data-line'));
   const tip = await page.textContent('#errTip');
-  assert(tip.includes('2번째 줄 · 문법') && !tip.includes('2번째 줄 · 2번째') && tip.length < 120 && await page.isVisible('#errCaret'), '말풍선: ' + tip);
+  assert(tip.includes('2번째 줄 · 줄 끝에 콜론') && !tip.includes('2번째 줄 · 2번째') && tip.length < 120 && await page.isVisible('#errCaret'), '말풍선: ' + tip);
   await runCode(page, 'x = 2\nprint(x / 0)');
   assert(await page.getAttribute('#errMark', 'data-line') === '2' && await page.isHidden('#errCaret'), '실행 오류 줄');
   await page.click('#editor'); await page.keyboard.press('End'); await page.keyboard.type(' ');
@@ -1136,7 +1136,7 @@ check('C: 언어를 바꾸면 C 과정·scanf 입력·줄바꿈 없는 출력·�
   let r = await runCode(page, '#include <stdio.h>\n\nint main() {\n  int a, b;\n  scanf("%d", &a);\n  scanf("%d", &b);\n  printf("합 %d\\n", a + b);\n  printf("끝");\n  return 0;\n}', '3\n4');
   assert(r.out.trim() === '합 7\n끝', '출력: ' + JSON.stringify(r.out));
   r = await runCode(page, '#include <stdio.h>\n\nint main() {\n  int x = 1;\n  printf("%d\\n", totl);\n  return 0;\n}');
-  assert(r.state === '실행 오류' && r.fb.includes('모르는 이름') && r.fb.includes('totl'), '오류 풀이: ' + r.fb);
+  assert(r.state === '실행 오류' && r.fb.includes('totl') && (r.fb.includes('모르는 이름') || r.fb.includes('만들지 않았어요')), '오류 풀이: ' + r.fb);
   assert(await page.getAttribute('#errMark', 'data-line') === '5', '오류 줄: ' + await page.getAttribute('#errMark', 'data-line'));
   r = await runCode(page, '#include <stdio.h>\n\nint main() {\n  int x = 3\n  printf("%d\\n", x);\n  return 0;\n}');
   assert(r.fb.includes('세미콜론'), '세미콜론 풀이: ' + r.fb);
@@ -1868,6 +1868,22 @@ check('편집기 도움: 한 줄씩 보기 중에도 색칠이 글과 맞고, R�
     await page.waitForFunction(w => document.getElementById('codeColor').textContent === document.getElementById('editor').value + '\n', word, { timeout: 60000 });
     assert(await page.locator('#codeColor .k-kw, #codeColor .k-fn').count() > 0, lg + ' 색칠 없음');
   }
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
+// ---------- 오류 콕 짚기(Q-3 ①) ----------
+check('오류 콕 짚기: 따옴표를 빠뜨리면 그 줄과 ^ 자리, 고친 줄을 보여 줌', async () => {
+  const page = await open(); await ready(page);
+  await openLesson(page, 'py-u1-06');
+  await page.fill('#editor', 'name = "지민"\nprint("안녕, + name)');
+  await page.click('#runBtn'); await page.waitForSelector('#errBox .pp-fix', { timeout: 60000 });
+  const t = await page.textContent('#errBox');
+  assert(t.includes('2번째 줄') && t.includes('따옴표'), '제목: ' + t.slice(0, 80));
+  assert((await page.textContent('#errBox .pp-caret')).trim() === '^', '^ 표시 없음');
+  assert((await page.textContent('#errBox .pp-fix pre')).includes('print("안녕," + name)'), '고친 줄 없음');
+  assert(!(await page.locator('#errMark').isHidden()), '편집기 표시 없음');
+  assert((await page.inputValue('#editor')).includes('print("안녕, + name)'), '편집기 글을 바꾸면 안 됨');
   assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
   await page.context().close();
 });

@@ -100,4 +100,8 @@
   Octave·MATLAB 차이는 내용 오류 아님: 한 줄 표시·소수 자리·오류 문장·너그러운 문법·한글 바이트·strlength/round(x,n) 없음)·`tools/walk-personas.mjs`(학생 네 명 사진).
   답 숫자 직접 쓰기 막기 = grade.js `typedAnswers`(기대 출력의 두 자리 이상 수 가운데 모범 답안·처음 코드·입력에 없는 수를 학생이 코드에 적으면 gradeLesson 이 'typed'). 실습을 고치면 tests/typed.test.mjs 가 모범 답안이 안 걸리는지 본다.
   줄 찾기 퀴즈 물음은 「어느 줄을 고쳐야 할까요?」(오류가 드러나는 줄과 고칠 줄이 다를 수 있음).
+- 오류 콕 짚기(Q-3 ①): `js/pinpoint.js`(pinpoint(lang, code, raw) → 줄·칸·제목·풀이·fix{from,to,text}, applyFix — 순수 함수, Python·R·C, MATLAB 은 null).
+  app.js showError 가 실행한 코드 = 편집기 글일 때만 부르고, 결과 칸에 짚은 줄 + ^ 와 「이렇게 고치면 돼요」(보여만 줌)를 그린다. 못 알아보면 errors-ko.js 풀이 그대로.
+  시험 자료 = 사전 오류 칸·줄 찾기 퀴즈를 진짜 실행기로 돌린 오류 `tests/fixtures/errors-<언어>.json`(다시 모으기 `node tools/collect-errors.mjs`), 적중 보고 `node tools/pinpoint-report.mjs --all`,
+  고친 코드가 진짜로 도는지 `node tools/check-pinpoint.mjs`. 규칙을 더하면 tests/pinpoint.test.mjs 의 FLOOR 를 올린다. 한 글자 이름은 대소문자만 다를 때만 철자 권유. 사진 `tools/shot-pinpoint.mjs 폴더`.
 - 글꼴 함정: 맑은 고딕은 역슬래시를 ₩ 로 그린다 → style.css 맨 위 @font-face 'BackslashFix'(U+005C 한 글자만 Segoe UI)를 본문 글꼴 맨 앞에 둠. 지우지 말 것.

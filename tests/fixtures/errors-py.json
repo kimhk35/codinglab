@@ -1,0 +1,577 @@
+[
+ {
+  "id": "dict/e-colon",
+  "bad": "score = 85\nif score >= 80\n    print(\"잘했어요\")",
+  "good": "score = 85\nif score >= 80:\n    print(\"잘했어요\")",
+  "out": "잘했어요",
+  "stdin": [],
+  "code": "score = 85\nif score >= 80\n    print(\"잘했어요\")",
+  "goodCode": "score = 85\nif score >= 80:\n    print(\"잘했어요\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2\n    if score >= 80\n                  ^\nSyntaxError: expected ':'"
+ },
+ {
+  "id": "dict/e-quote",
+  "bad": "print(\"안녕하세요)",
+  "good": "print(\"안녕하세요\")",
+  "out": "안녕하세요",
+  "stdin": [],
+  "code": "print(\"안녕하세요)",
+  "goodCode": "print(\"안녕하세요\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 1\n    print(\"안녕하세요)\n          ^\nSyntaxError: unterminated string literal (detected at line 1)"
+ },
+ {
+  "id": "dict/e-paren",
+  "bad": "a = 3\nb = 4\nprint(\"합:\", (a + b)",
+  "good": "a = 3\nb = 4\nprint(\"합:\", (a + b))",
+  "out": "합: 7",
+  "stdin": [],
+  "code": "a = 3\nb = 4\nprint(\"합:\", (a + b)",
+  "goodCode": "a = 3\nb = 4\nprint(\"합:\", (a + b))",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 3\n    print(\"합:\", (a + b)\n         ^\nSyntaxError: '(' was never closed"
+ },
+ {
+  "id": "dict/e-kquote",
+  "bad": "print(“안녕”)",
+  "good": "print(\"안녕\")",
+  "out": "안녕",
+  "stdin": [],
+  "code": "print(“안녕”)",
+  "goodCode": "print(\"안녕\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 1\n    print(“안녕”)\n          ^\nSyntaxError: invalid character '“' (U+201C)"
+ },
+ {
+  "id": "dict/e-eq",
+  "bad": "answer = 7\nif answer = 7:\n    print(\"정답!\")",
+  "good": "answer = 7\nif answer == 7:\n    print(\"정답!\")",
+  "out": "정답!",
+  "stdin": [],
+  "code": "answer = 7\nif answer = 7:\n    print(\"정답!\")",
+  "goodCode": "answer = 7\nif answer == 7:\n    print(\"정답!\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2\n    if answer = 7:\n       ^^^^^^^^^^\nSyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?"
+ },
+ {
+  "id": "dict/e-keyword",
+  "bad": "class = 3\nprint(class)",
+  "good": "ban = 3\nprint(ban)",
+  "out": "3",
+  "stdin": [],
+  "code": "class = 3\nprint(class)",
+  "goodCode": "ban = 3\nprint(ban)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 1\n    class = 3\n          ^\nSyntaxError: invalid syntax"
+ },
+ {
+  "id": "dict/e-return-outside",
+  "bad": "score = 80\nif score >= 60:\n    return \"통과\"",
+  "good": "def check(score):\n    if score >= 60:\n        return \"통과\"\n    return \"재도전\"\n\nprint(check(80))",
+  "out": "통과",
+  "stdin": [],
+  "code": "score = 80\nif score >= 60:\n    return \"통과\"",
+  "goodCode": "def check(score):\n    if score >= 60:\n        return \"통과\"\n    return \"재도전\"\n\nprint(check(80))",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 3\nSyntaxError: 'return' outside function"
+ },
+ {
+  "id": "dict/e-noindent",
+  "bad": "for i in range(3):\nprint(i)",
+  "good": "for i in range(3):\n    print(i)",
+  "out": "0\n1\n2",
+  "stdin": [],
+  "code": "for i in range(3):\nprint(i)",
+  "goodCode": "for i in range(3):\n    print(i)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2\n    print(i)\n    ^^^^^\nIndentationError: expected an indented block after 'for' statement on line 1"
+ },
+ {
+  "id": "dict/e-unexpected",
+  "bad": "name = \"민수\"\n    print(name)",
+  "good": "name = \"민수\"\nprint(name)",
+  "out": "민수",
+  "stdin": [],
+  "code": "name = \"민수\"\n    print(name)",
+  "goodCode": "name = \"민수\"\nprint(name)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2\n    print(name)\nIndentationError: unexpected indent"
+ },
+ {
+  "id": "dict/e-unindent",
+  "bad": "n = 5\nif n > 3:\n    print(\"크다\")\n  print(\"끝\")",
+  "good": "n = 5\nif n > 3:\n    print(\"크다\")\nprint(\"끝\")",
+  "out": "크다\n끝",
+  "stdin": [],
+  "code": "n = 5\nif n > 3:\n    print(\"크다\")\n  print(\"끝\")",
+  "goodCode": "n = 5\nif n > 3:\n    print(\"크다\")\nprint(\"끝\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 4\n    print(\"끝\")\n              ^\nIndentationError: unindent does not match any outer indentation level"
+ },
+ {
+  "id": "dict/e-tab",
+  "bad": "if True:\n        print(\"하나\")\n\tprint(\"둘\")",
+  "good": "if True:\n    print(\"하나\")\n    print(\"둘\")",
+  "out": "하나\n둘",
+  "stdin": [],
+  "code": "if True:\n        print(\"하나\")\n\tprint(\"둘\")",
+  "goodCode": "if True:\n    print(\"하나\")\n    print(\"둘\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 3\n    \tprint(\"둘\")\n    ^\nTabError: inconsistent use of tabs and spaces in indentation"
+ },
+ {
+  "id": "dict/e-name-typo",
+  "bad": "total = 10\nprint(totl)",
+  "good": "total = 10\nprint(total)",
+  "out": "10",
+  "stdin": [],
+  "code": "total = 10\nprint(totl)",
+  "goodCode": "total = 10\nprint(total)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2, in <module>\nNameError: name 'totl' is not defined. Did you mean: 'total'?"
+ },
+ {
+  "id": "dict/e-name-quote",
+  "bad": "print(hello)",
+  "good": "print(\"hello\")",
+  "out": "hello",
+  "stdin": [],
+  "code": "print(hello)",
+  "goodCode": "print(\"hello\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 1, in <module>\nNameError: name 'hello' is not defined. Did you mean: 'help'?"
+ },
+ {
+  "id": "dict/e-name-before",
+  "bad": "print(price * 2)\nprice = 500",
+  "good": "price = 500\nprint(price * 2)",
+  "out": "1000",
+  "stdin": [],
+  "code": "print(price * 2)\nprice = 500",
+  "goodCode": "price = 500\nprint(price * 2)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 1, in <module>\nNameError: name 'price' is not defined. Did you mean: 'print'?"
+ },
+ {
+  "id": "dict/e-unbound",
+  "bad": "count = 0\ndef add():\n    count = count + 1\nadd()\nprint(count)",
+  "good": "count = 0\ndef add():\n    global count\n    count = count + 1\nadd()\nprint(count)",
+  "out": "1",
+  "stdin": [],
+  "code": "count = 0\ndef add():\n    count = count + 1\nadd()\nprint(count)",
+  "goodCode": "count = 0\ndef add():\n    global count\n    count = count + 1\nadd()\nprint(count)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 4, in <module>\n  File \"<exec>\", line 3, in add\nUnboundLocalError: cannot access local variable 'count' where it is not associated with a value"
+ },
+ {
+  "id": "dict/e-module",
+  "bad": "import maths\nprint(maths.sqrt(16))",
+  "good": "import math\nprint(math.sqrt(16))",
+  "out": "4.0",
+  "stdin": [],
+  "code": "import maths\nprint(maths.sqrt(16))",
+  "goodCode": "import math\nprint(math.sqrt(16))",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 1, in <module>\nModuleNotFoundError: No module named 'maths'"
+ },
+ {
+  "id": "dict/e-concat",
+  "bad": "age = 15\nprint(\"내 나이는 \" + age + \"살\")",
+  "good": "age = 15\nprint(\"내 나이는 \" + str(age) + \"살\")",
+  "out": "내 나이는 15살",
+  "stdin": [],
+  "code": "age = 15\nprint(\"내 나이는 \" + age + \"살\")",
+  "goodCode": "age = 15\nprint(\"내 나이는 \" + str(age) + \"살\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2, in <module>\nTypeError: can only concatenate str (not \"int\") to str"
+ },
+ {
+  "id": "dict/e-input-calc",
+  "bad": "age = input()\nprint(age - 1)",
+  "good": "age = int(input())\nprint(age - 1)",
+  "out": "14",
+  "stdin": [
+   "15"
+  ],
+  "code": "age = input()\nprint(age - 1)",
+  "goodCode": "age = int(input())\nprint(age - 1)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2, in <module>\nTypeError: unsupported operand type(s) for -: 'str' and 'int'"
+ },
+ {
+  "id": "dict/e-callable",
+  "bad": "x = 3\nprint(2(x + 4))",
+  "good": "x = 3\nprint(2 * (x + 4))",
+  "out": "14",
+  "stdin": [],
+  "code": "x = 3\nprint(2(x + 4))",
+  "goodCode": "x = 3\nprint(2 * (x + 4))",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2, in <module>\nTypeError: 'int' object is not callable"
+ },
+ {
+  "id": "dict/e-subscript",
+  "bad": "n = 1234\nprint(n[0])",
+  "good": "n = 1234\nprint(str(n)[0])",
+  "out": "1",
+  "stdin": [],
+  "code": "n = 1234\nprint(n[0])",
+  "goodCode": "n = 1234\nprint(str(n)[0])",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2, in <module>\nTypeError: 'int' object is not subscriptable"
+ },
+ {
+  "id": "dict/e-none",
+  "bad": "def add(a, b):\n    total = a + b\n\nresult = add(2, 3)\nprint(result + 1)",
+  "good": "def add(a, b):\n    total = a + b\n    return total\n\nresult = add(2, 3)\nprint(result + 1)",
+  "out": "6",
+  "stdin": [],
+  "code": "def add(a, b):\n    total = a + b\n\nresult = add(2, 3)\nprint(result + 1)",
+  "goodCode": "def add(a, b):\n    total = a + b\n    return total\n\nresult = add(2, 3)\nprint(result + 1)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 5, in <module>\nTypeError: unsupported operand type(s) for +: 'NoneType' and 'int'"
+ },
+ {
+  "id": "dict/e-cmp-str",
+  "bad": "age = input()\nif age >= 13:\n    print(\"청소년\")",
+  "good": "age = int(input())\nif age >= 13:\n    print(\"청소년\")",
+  "out": "청소년",
+  "stdin": [
+   "15"
+  ],
+  "code": "age = input()\nif age >= 13:\n    print(\"청소년\")",
+  "goodCode": "age = int(input())\nif age >= 13:\n    print(\"청소년\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2, in <module>\nTypeError: '>=' not supported between instances of 'str' and 'int'"
+ },
+ {
+  "id": "dict/e-range-float",
+  "bad": "n = 10\nfor i in range(n / 2):\n    print(i)",
+  "good": "n = 10\nfor i in range(n // 2):\n    print(i)",
+  "out": "0\n1\n2\n3\n4",
+  "stdin": [],
+  "code": "n = 10\nfor i in range(n / 2):\n    print(i)",
+  "goodCode": "n = 10\nfor i in range(n // 2):\n    print(i)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2, in <module>\nTypeError: 'float' object cannot be interpreted as an integer"
+ },
+ {
+  "id": "dict/e-intfloat",
+  "bad": "h = int(input())\nprint(h * 2)",
+  "good": "h = float(input())\nprint(h * 2)",
+  "out": "7.0",
+  "stdin": [
+   "3.5"
+  ],
+  "code": "h = int(input())\nprint(h * 2)",
+  "goodCode": "h = float(input())\nprint(h * 2)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 1, in <module>\nValueError: invalid literal for int() with base 10: '3.5'"
+ },
+ {
+  "id": "dict/e-int-empty",
+  "bad": "n = int(input())\nprint(n * 2)",
+  "good": "s = input()\nif s == \"\":\n    print(\"아무것도 안 넣었어요\")\nelse:\n    print(int(s) * 2)",
+  "out": "아무것도 안 넣었어요",
+  "stdin": [
+   ""
+  ],
+  "code": "n = int(input())\nprint(n * 2)",
+  "goodCode": "s = input()\nif s == \"\":\n    print(\"아무것도 안 넣었어요\")\nelse:\n    print(int(s) * 2)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 1, in <module>\nValueError: invalid literal for int() with base 10: ''"
+ },
+ {
+  "id": "dict/e-unpack",
+  "bad": "a, b = input().split()\nprint(int(a) + int(b))",
+  "good": "a, b, c = input().split()\nprint(int(a) + int(b) + int(c))",
+  "out": "15",
+  "stdin": [
+   "3 5 7"
+  ],
+  "code": "a, b = input().split()\nprint(int(a) + int(b))",
+  "goodCode": "a, b, c = input().split()\nprint(int(a) + int(b) + int(c))",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 1, in <module>\nValueError: too many values to unpack (expected 2)"
+ },
+ {
+  "id": "dict/e-index",
+  "bad": "nums = [3, 5, 8]\nfor i in range(4):\n    print(nums[i])",
+  "good": "nums = [3, 5, 8]\nfor i in range(len(nums)):\n    print(nums[i])",
+  "out": "3\n5\n8",
+  "stdin": [],
+  "code": "nums = [3, 5, 8]\nfor i in range(4):\n    print(nums[i])",
+  "goodCode": "nums = [3, 5, 8]\nfor i in range(len(nums)):\n    print(nums[i])",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 3, in <module>\nIndexError: list index out of range"
+ },
+ {
+  "id": "dict/e-strindex",
+  "bad": "word = \"cat\"\nprint(word[3])",
+  "good": "word = \"cat\"\nprint(word[-1])",
+  "out": "t",
+  "stdin": [],
+  "code": "word = \"cat\"\nprint(word[3])",
+  "goodCode": "word = \"cat\"\nprint(word[-1])",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2, in <module>\nIndexError: string index out of range"
+ },
+ {
+  "id": "dict/e-key",
+  "bad": "scores = {\"민수\": 90, \"지은\": 85}\nprint(scores[\"하준\"])",
+  "good": "scores = {\"민수\": 90, \"지은\": 85}\nprint(scores.get(\"하준\", 0))",
+  "out": "0",
+  "stdin": [],
+  "code": "scores = {\"민수\": 90, \"지은\": 85}\nprint(scores[\"하준\"])",
+  "goodCode": "scores = {\"민수\": 90, \"지은\": 85}\nprint(scores.get(\"하준\", 0))",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2, in <module>\nKeyError: '하준'"
+ },
+ {
+  "id": "dict/e-stritem",
+  "bad": "word = \"cat\"\nword[0] = \"b\"\nprint(word)",
+  "good": "word = \"cat\"\nword = \"b\" + word[1:]\nprint(word)",
+  "out": "bat",
+  "stdin": [],
+  "code": "word = \"cat\"\nword[0] = \"b\"\nprint(word)",
+  "goodCode": "word = \"cat\"\nword = \"b\" + word[1:]\nprint(word)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2, in <module>\nTypeError: 'str' object does not support item assignment"
+ },
+ {
+  "id": "dict/e-zero",
+  "bad": "scores = []\naverage = sum(scores) / len(scores)\nprint(average)",
+  "good": "scores = []\nif len(scores) > 0:\n    print(sum(scores) / len(scores))\nelse:\n    print(\"아직 점수가 없어요\")",
+  "out": "아직 점수가 없어요",
+  "stdin": [],
+  "code": "scores = []\naverage = sum(scores) / len(scores)\nprint(average)",
+  "goodCode": "scores = []\nif len(scores) > 0:\n    print(sum(scores) / len(scores))\nelse:\n    print(\"아직 점수가 없어요\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2, in <module>\nZeroDivisionError: division by zero"
+ },
+ {
+  "id": "dict/e-overflow",
+  "bad": "print(2.0 ** 2000)",
+  "good": "big = 2 ** 2000\nprint(len(str(big)), \"자리 수\")",
+  "out": "603 자리 수",
+  "stdin": [],
+  "code": "print(2.0 ** 2000)",
+  "goodCode": "big = 2 ** 2000\nprint(len(str(big)), \"자리 수\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 1, in <module>\nOverflowError: (68, 'Result not representable')"
+ },
+ {
+  "id": "dict/e-missing-arg",
+  "bad": "def area(w, h):\n    return w * h\n\nprint(area(3))",
+  "good": "def area(w, h):\n    return w * h\n\nprint(area(3, 4))",
+  "out": "12",
+  "stdin": [],
+  "code": "def area(w, h):\n    return w * h\n\nprint(area(3))",
+  "goodCode": "def area(w, h):\n    return w * h\n\nprint(area(3, 4))",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 4, in <module>\nTypeError: area() missing 1 required positional argument: 'h'"
+ },
+ {
+  "id": "dict/e-too-many-arg",
+  "bad": "def area(w, h):\n    return w * h\n\nprint(area(3, 4, 5))",
+  "good": "def area(w, h):\n    return w * h\n\nprint(area(3, 4))",
+  "out": "12",
+  "stdin": [],
+  "code": "def area(w, h):\n    return w * h\n\nprint(area(3, 4, 5))",
+  "goodCode": "def area(w, h):\n    return w * h\n\nprint(area(3, 4))",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 4, in <module>\nTypeError: area() takes 2 positional arguments but 3 were given"
+ },
+ {
+  "id": "dict/e-attr",
+  "bad": "nums = [1, 2]\nnums.push(3)\nprint(nums)",
+  "good": "nums = [1, 2]\nnums.append(3)\nprint(nums)",
+  "out": "[1, 2, 3]",
+  "stdin": [],
+  "code": "nums = [1, 2]\nnums.push(3)\nprint(nums)",
+  "goodCode": "nums = [1, 2]\nnums.append(3)\nprint(nums)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2, in <module>\nAttributeError: 'list' object has no attribute 'push'"
+ },
+ {
+  "id": "dict/e-append-none",
+  "bad": "nums = [1, 2]\nnums = nums.append(3)\nnums.append(4)\nprint(nums)",
+  "good": "nums = [1, 2]\nnums.append(3)\nnums.append(4)\nprint(nums)",
+  "out": "[1, 2, 3, 4]",
+  "stdin": [],
+  "code": "nums = [1, 2]\nnums = nums.append(3)\nnums.append(4)\nprint(nums)",
+  "goodCode": "nums = [1, 2]\nnums.append(3)\nnums.append(4)\nprint(nums)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 3, in <module>\nAttributeError: 'NoneType' object has no attribute 'append'"
+ },
+ {
+  "id": "dict/e-recursion",
+  "bad": "def fact(n):\n    return n * fact(n - 1)\n\nprint(fact(5))",
+  "good": "def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)\n\nprint(fact(5))",
+  "out": "120",
+  "stdin": [],
+  "code": "def fact(n):\n    return n * fact(n - 1)\n\nprint(fact(5))",
+  "goodCode": "def fact(n):\n    if n <= 1:\n        return 1\n    return n * fact(n - 1)\n\nprint(fact(5))",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 4, in <module>\n  File \"<exec>\", line 2, in fact\n  File \"<exec>\", line 2, in fact\n  File \"<exec>\", line 2, in fact\n  [Previous line repeated 992 more times]\nRecursionError: maximum recursion depth exceeded"
+ },
+ {
+  "id": "dict/e-eof",
+  "bad": "a = input()\nb = input()\nprint(int(a) + int(b))",
+  "good": "a, b = input().split()\nprint(int(a) + int(b))",
+  "out": "8",
+  "stdin": [
+   "3 5"
+  ],
+  "code": "a = input()\nb = input()\nprint(int(a) + int(b))",
+  "goodCode": "a, b = input().split()\nprint(int(a) + int(b))",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2, in <module>\nEOFError: EOF when reading a line"
+ },
+ {
+  "id": "dict/e-dict-size",
+  "bad": "stock = {\"연필\": 0, \"공책\": 3}\nfor k in stock:\n    if stock[k] == 0:\n        del stock[k]\nprint(stock)",
+  "good": "stock = {\"연필\": 0, \"공책\": 3}\nfor k in list(stock):\n    if stock[k] == 0:\n        del stock[k]\nprint(stock)",
+  "out": "{'공책': 3}",
+  "stdin": [],
+  "code": "stock = {\"연필\": 0, \"공책\": 3}\nfor k in stock:\n    if stock[k] == 0:\n        del stock[k]\nprint(stock)",
+  "goodCode": "stock = {\"연필\": 0, \"공책\": 3}\nfor k in list(stock):\n    if stock[k] == 0:\n        del stock[k]\nprint(stock)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2, in <module>\nRuntimeError: dictionary changed size during iteration"
+ },
+ {
+  "id": "quiz/u1-7",
+  "bad": "print(\"시작\")\nprint(\"2 + 3 =\", 2 + 3)\nprint(\"끝)",
+  "good": "print(\"시작\")\nprint(\"2 + 3 =\", 2 + 3)\nprint(\"끝\")",
+  "stdin": [],
+  "badLine": 3,
+  "code": "print(\"시작\")\nprint(\"2 + 3 =\", 2 + 3)\nprint(\"끝)",
+  "goodCode": "print(\"시작\")\nprint(\"2 + 3 =\", 2 + 3)\nprint(\"끝\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 3\n    print(\"끝)\n          ^\nSyntaxError: unterminated string literal (detected at line 3)"
+ },
+ {
+  "id": "quiz/u2-7",
+  "bad": "price = 1200\ncount = 3\ntotal = price * cout\nprint(total)",
+  "good": "price = 1200\ncount = 3\ntotal = price * count\nprint(total)",
+  "stdin": [],
+  "badLine": 3,
+  "code": "price = 1200\ncount = 3\ntotal = price * cout\nprint(total)",
+  "goodCode": "price = 1200\ncount = 3\ntotal = price * count\nprint(total)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 3, in <module>\nNameError: name 'cout' is not defined. Did you mean: 'count'?"
+ },
+ {
+  "id": "quiz/u3-7",
+  "bad": "x = 5\nif x == 5\n    print(\"오!\")\nprint(\"끝\")",
+  "good": "x = 5\nif x == 5:\n    print(\"오!\")\nprint(\"끝\")",
+  "stdin": [],
+  "badLine": 2,
+  "code": "x = 5\nif x == 5\n    print(\"오!\")\nprint(\"끝\")",
+  "goodCode": "x = 5\nif x == 5:\n    print(\"오!\")\nprint(\"끝\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2\n    if x == 5\n             ^\nSyntaxError: expected ':'"
+ },
+ {
+  "id": "quiz/u4-7",
+  "bad": "for i in range(3):\nprint(\"반복\", i)\nprint(\"끝\")",
+  "good": "for i in range(3):\n    print(\"반복\", i)\nprint(\"끝\")",
+  "stdin": [],
+  "badLine": 2,
+  "code": "for i in range(3):\nprint(\"반복\", i)\nprint(\"끝\")",
+  "goodCode": "for i in range(3):\n    print(\"반복\", i)\nprint(\"끝\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2\n    print(\"반복\", i)\n    ^^^^^\nIndentationError: expected an indented block after 'for' statement on line 1"
+ },
+ {
+  "id": "quiz/u5-7",
+  "bad": "scores = [80, 90, 70]\nprint(scores[0])\nprint(scores[3])",
+  "good": "scores = [80, 90, 70]\nprint(scores[0])\nprint(scores[2])",
+  "stdin": [],
+  "badLine": 3,
+  "code": "scores = [80, 90, 70]\nprint(scores[0])\nprint(scores[3])",
+  "goodCode": "scores = [80, 90, 70]\nprint(scores[0])\nprint(scores[2])",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 3, in <module>\nIndexError: list index out of range"
+ },
+ {
+  "id": "quiz/u6-8",
+  "bad": "def square(n):\n    return n * n\n\nprint(square())",
+  "good": "def square(n):\n    return n * n\n\nprint(square(3))",
+  "stdin": [],
+  "badLine": 4,
+  "code": "def square(n):\n    return n * n\n\nprint(square())",
+  "goodCode": "def square(n):\n    return n * n\n\nprint(square(3))",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 4, in <module>\nTypeError: square() missing 1 required positional argument: 'n'"
+ },
+ {
+  "id": "quiz/u7-8",
+  "bad": "name = \"민지\"\nage = 14\nprint(name + \"는 \" + age + \"살\")",
+  "good": "name = \"민지\"\nage = 14\nprint(name + \"는\", age, \"살\")",
+  "stdin": [],
+  "badLine": 3,
+  "code": "name = \"민지\"\nage = 14\nprint(name + \"는 \" + age + \"살\")",
+  "goodCode": "name = \"민지\"\nage = 14\nprint(name + \"는\", age, \"살\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 3, in <module>\nTypeError: can only concatenate str (not \"int\") to str"
+ },
+ {
+  "id": "quiz/u8-7",
+  "bad": "for i in range(1, 4):\n    for j in range(1, 4):\n    print(i * j)",
+  "good": "for i in range(1, 4):\n    for j in range(1, 4):\n        print(i * j)",
+  "stdin": [],
+  "badLine": 3,
+  "code": "for i in range(1, 4):\n    for j in range(1, 4):\n    print(i * j)",
+  "goodCode": "for i in range(1, 4):\n    for j in range(1, 4):\n        print(i * j)",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 3\n    print(i * j)\n    ^^^^^\nIndentationError: expected an indented block after 'for' statement on line 2"
+ },
+ {
+  "id": "quiz/u9-7",
+  "bad": "grid = [[1, 2], [3, 4]]\nprint(grid[0][1])\nprint(grid[1][2])",
+  "good": "grid = [[1, 2], [3, 4]]\nprint(grid[0][1])\nprint(grid[1][1])",
+  "stdin": [],
+  "badLine": 3,
+  "code": "grid = [[1, 2], [3, 4]]\nprint(grid[0][1])\nprint(grid[1][2])",
+  "goodCode": "grid = [[1, 2], [3, 4]]\nprint(grid[0][1])\nprint(grid[1][1])",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 3, in <module>\nIndexError: list index out of range"
+ },
+ {
+  "id": "quiz/u10-8",
+  "bad": "names = [\"민지\", \"준호\"]\nprint(names.index(\"준호\"))\nprint(names.index(\"서연\"))",
+  "good": "names = [\"민지\", \"준호\"]\nprint(names.index(\"준호\"))\nprint(names.index(\"민지\"))",
+  "stdin": [],
+  "badLine": 3,
+  "code": "names = [\"민지\", \"준호\"]\nprint(names.index(\"준호\"))\nprint(names.index(\"서연\"))",
+  "goodCode": "names = [\"민지\", \"준호\"]\nprint(names.index(\"준호\"))\nprint(names.index(\"민지\"))",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 3, in <module>\nValueError: '서연' is not in list"
+ },
+ {
+  "id": "quiz/u11-7",
+  "bad": "price = {\"김밥\": 3000, \"라면\": 4000}\nprint(price[\"김밥\"])\nprint(price[\"떡볶이\"])",
+  "good": "price = {\"김밥\": 3000, \"라면\": 4000}\nprint(price[\"김밥\"])\nprint(price[\"라면\"])",
+  "stdin": [],
+  "badLine": 3,
+  "code": "price = {\"김밥\": 3000, \"라면\": 4000}\nprint(price[\"김밥\"])\nprint(price[\"떡볶이\"])",
+  "goodCode": "price = {\"김밥\": 3000, \"라면\": 4000}\nprint(price[\"김밥\"])\nprint(price[\"라면\"])",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 3, in <module>\nKeyError: '떡볶이'"
+ },
+ {
+  "id": "quiz/p-7",
+  "bad": "age = input()\nnext_age = age + 1\nprint(f\"내년에 {next_age}살\")",
+  "good": "age = input()\nnext_age = int(age) + 1\nprint(f\"내년에 {next_age}살\")",
+  "stdin": [
+   "14"
+  ],
+  "badLine": 2,
+  "code": "age = input()\nnext_age = age + 1\nprint(f\"내년에 {next_age}살\")",
+  "goodCode": "age = input()\nnext_age = int(age) + 1\nprint(f\"내년에 {next_age}살\")",
+  "shift": 0,
+  "raw": "Traceback (most recent call last):\n  File \"<exec>\", line 2, in <module>\nTypeError: can only concatenate str (not \"int\") to str"
+ }
+]

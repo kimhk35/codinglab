@@ -26,7 +26,7 @@ const SHELL = [
   'js/courses/py-more.js',
   'js/courses/r.js',
   'js/courses/r-more.js',
-  'js/errors-ko.js',
+  'js/errors-ko.js', 'js/pinpoint.js',
   'js/free.js',
   'js/flow.js',
   'js/flow-view.js',
