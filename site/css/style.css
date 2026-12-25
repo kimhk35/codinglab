@@ -639,7 +639,7 @@ nav #bookLink:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh-8fa5b
 .free-msg{min-height:1.4em;margin:8px 0 0;font-size:14px;color:var(--fg-1d5c3a)}.free-msg.bad{color:var(--fg-9b2327)}
 #stage3d .route p.route-tut{display:block;font-size:16px}
 .meta .kind-free{background:#2f6db5!important}
-.mode-free .lang-pick{display:none}
+.mode-free.view-work .lang-pick{display:none}
 .brand,nav .home-link{white-space:nowrap}
 @media(max-width:1440px){.review-btn .new,.free-btn .new{display:none}}
 

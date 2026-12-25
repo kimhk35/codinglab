@@ -25,7 +25,7 @@ try {
   await shot('flat-game', { cat: 'game', nth: 0 });
   await shot('flat-sci', { cat: 'sci', nth: 1 });
   await shot('dark-sci', { theme: 'dark', cat: 'sci', nth: 1 });
-  await shot('take', { play: 'take', cat: 'game', nth: 0 });
+  if (lang !== 'm') await shot('take', { play: 'take', cat: 'game', nth: 0 }); // MATLAB 은 자유 실습장이 없음
   await shot('room-3d', { mode: 'full', nth: 3 });
   await shot('phone', { w: 390, h: 844, cat: 'art', nth: 1 });
 } finally { await b.close(); s.close(); }

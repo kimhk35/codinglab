@@ -1952,6 +1952,25 @@ check('갤러리: 첫 화면에서 열고 분야·작품 고르기 → 자유 �
   assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
   await page.context().close();
 });
+check('갤러리: R·C 는 자유 실습장으로 가져가고, MATLAB 은 「MATLAB에서 돌리면」과 코드 복사', async () => {
+  const page = await open({ home: true });
+  for (const l of ['r', 'c', 'm']) {
+    await page.selectOption('#langSel', l);
+    await page.waitForSelector('#galleryHome:not([hidden])'); await page.click('#galleryHome');
+    await page.waitForSelector('#galleryPanel[open] .gl-item');
+    assert(await page.locator('#galleryList .gl-item').count() === 40, l + ' 작품 수');
+    const take = await page.textContent('#galleryTake'), lbl = await page.locator('#galleryDetail .gl-lbl').nth(1).textContent();
+    if (l === 'm') { assert(take.includes('코드 복사'), 'MATLAB 단추: ' + take); assert(lbl.includes('MATLAB에서 돌리면'), 'MATLAB 결과 이름: ' + lbl); await page.click('#galleryPanel [data-close]'); }
+    else {
+      assert(take.includes('자유 실습장'), l + ' 단추: ' + take);
+      await page.click('#galleryTake'); await page.waitForFunction(() => document.body.classList.contains('mode-free'));
+      assert((await page.textContent('#filename')).endsWith(l === 'r' ? '.R' : '.c'), l + ' 파일 이름: ' + await page.textContent('#filename'));
+      await page.click('#homeLink');
+    }
+  }
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
 check('갤러리: 3D 갤러리 방에서 작품을 옮기고, 닫으면 창으로 돌아감', async () => {
   const page = await open3d(); await on3d(page);
   await page.waitForSelector('#galleryHome:not([hidden])'); await page.click('#galleryHome');

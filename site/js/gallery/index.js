@@ -2,7 +2,7 @@
 // 한 작품의 모양
 //   { id:'g-…', cat:'art'|'life'|'game'|'sci', t:제목, lv:1~3(난이도), d:한두 줄 설명, code:완성 코드, stdin?:[입력 줄],
 //     out:실행 결과(그대로), tr:[「여기를 고쳐 봐요」 도전 3개], unit:'u4'(관련 단원) }
-export const GALLERY_LANGS = ['py'];
+export const GALLERY_LANGS = ['py', 'r', 'c', 'm'];
 export const GALLERY_CATS = [
   { id: 'art', icon: '🎨', name: '글자 그림' },
   { id: 'life', icon: '🧰', name: '생활 도구' },
