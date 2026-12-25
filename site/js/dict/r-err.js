@@ -252,10 +252,10 @@ export const errors = [
 
   // ── 자리 번호 ──
   {
-    id: 'e-oob', cat: '자리 번호', k: 'subscript out of bounds: 리스트의 없는 칸', s: 'subscript out of bounds',
+    id: 'e-oob', cat: '자리 번호', k: 'subscript out of bounds: 없는 칸(리스트·행렬)을 꺼냈어요', s: 'subscript out of bounds',
     match: 'subscript out of bounds',
     easy: '리스트나 표(행렬)에 없는 번호의 칸을 [[ ]] 나 [ , ] 로 꺼내려 했어요.',
-    why: 'R 의 자리 번호는 1부터 시작해요. 칸이 3개면 번호는 1, 2, 3 뿐이라 [[4]] 는 없어요. length() 로 칸 수를, 행렬은 nrow()·ncol() 로 줄·칸 수를 먼저 확인하세요.',
+    why: 'R 의 자리 번호는 1부터 시작해요. 칸이 3개면 번호는 1, 2, 3 뿐이라 [[4]] 는 없어요. 행렬도 같아요. 2줄짜리 행렬 m 에서 m[3, 1] 을 꺼내면 같은 오류가 나요. length() 로 칸 수를, 행렬은 nrow()·ncol() 로 줄·칸 수를 먼저 확인하세요.',
     bad: 'todo <- list("숙제", "청소", "운동")\ncat(todo[[4]], "\\n")',
     err: 'subscript out of bounds',
     good: 'todo <- list("숙제", "청소", "운동")\ncat(todo[[3]], "\\n")',

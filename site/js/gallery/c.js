@@ -249,7 +249,7 @@ int main() {
     int i;
     printf("name   kor eng math   avg\n");
     for (i = 0; i < 3; i++) {
-        double avg = (s[i][0] + s[i][1] + s[i][2]) / 3.0;  // 3.0 으로 나눠야 소수가 나와요
+        double avg = (s[i][0] + s[i][1] + s[i][2]) / 3.0;  // 3.0 으로 나눠야 소수점 아래까지 나와요
         printf("%-5s %4d%4d%5d %6.1f\n", name[i], s[i][0], s[i][1], s[i][2], avg);
     }
     return 0;
@@ -348,21 +348,17 @@ int main() {
   },
   {
     id: 'g-receipt', cat: 'life', t: '분식집 영수증', lv: 3, unit: 'u11',
-    d: '메뉴 이름·값·개수를 구조체 하나에 묶고, 칸을 채우는 함수로 세 메뉴를 넣어 영수증을 찍어요. %-12s 와 %8d 로 줄을 맞춰요.',
+    d: '메뉴 이름·값·개수를 구조체 하나에 묶고, order[0].price = 4500; 처럼 칸마다 값을 넣어 영수증을 찍어요. 이름 칸의 char * 는 글자 여러 개(문자열)를 담는 표시로 보면 돼요. %-12s·%3d·%10d 로 줄을 맞춰요.',
     code: String.raw`#include <stdio.h>
 
 struct Item { char *name; int price; int qty; };
 
-void set(struct Item *it, char *name, int price, int qty) {
-    it->name = name; it->price = price; it->qty = qty;
-}
-
 int main() {
     struct Item order[3];
     int i, total = 0;
-    set(&order[0], "tteokbokki", 4500, 2);
-    set(&order[1], "gimbap", 3000, 1);
-    set(&order[2], "soda", 1500, 3);
+    order[0].name = "tteokbokki"; order[0].price = 4500; order[0].qty = 2;
+    order[1].name = "gimbap";     order[1].price = 3000; order[1].qty = 1;
+    order[2].name = "soda";       order[2].price = 1500; order[2].qty = 3;
     printf("==========================\n");
     for (i = 0; i < 3; i++) {
         int cost = order[i].price * order[i].qty;  // 값 x 개수
@@ -375,7 +371,7 @@ int main() {
     return 0;
 }`,
     out: "==========================\ntteokbokki    2       9000\ngimbap        1       3000\nsoda          3       4500\n--------------------------\nTOTAL                16500\n==========================\n",
-    tr: ['set 줄에서 soda 개수를 5로 바꿔 봐요.', 'order 를 4칸으로 늘리고 set(&order[3], "ramen", 4000, 1) 을 더해 봐요(i < 3 도 고쳐요).', '합계가 15000원 이상이면 1000원을 깎아 주는 줄을 TOTAL 앞에 넣어 봐요.']
+    tr: ['soda 줄의 order[2].qty 를 5로 바꿔 봐요.', 'order 를 4칸으로 늘리고 order[3] 에 ramen, 4000원, 1개를 넣는 줄을 더해 봐요(i < 3 도 고쳐요).', '합계가 15000원 이상이면 1000원을 깎아 주는 줄을 TOTAL 앞에 넣어 봐요.']
   },
   {
     id: 'g-timetable', cat: 'life', t: '우리 반 시간표', lv: 3, unit: 'u9',
@@ -533,7 +529,7 @@ int main() {
   },
   {
     id: 'g-dice', cat: 'game', t: '주사위 60번 통계', lv: 3, unit: 'u5',
-    d: 'rand() % 6 + 1 로 주사위를 60번 던지고, 나온 눈을 배열 칸 번호로 써서 세어요. srand(7) 로 씨앗을 고정해 늘 같은 결과가 나와요.',
+    d: 'rand() % 6 + 1 로 주사위를 60번 던지고, 나온 눈을 배열 칸 번호로 써서 세어요. srand(7) 로 씨앗을 고정해 이 사이트의 C 에서는 늘 같은 결과가 나와요(rand 순서는 C 컴파일러마다 달라요).',
     code: String.raw`#include <stdio.h>
 #include <stdlib.h>
 
@@ -723,7 +719,7 @@ int main() {
   },
   {
     id: 'g-sieve', cat: 'sci', t: '에라토스테네스의 체', lv: 3, unit: 'u8',
-    d: '2부터 시작해 소수의 배수를 차례로 지워 나가면 남는 수가 모두 소수예요. 지움 표시는 0 과 1 만 담는 배열로 해요.',
+    d: '소수는 1과 자기 자신으로만 나누어떨어지는 수예요. 2부터 시작해 소수의 배수를 차례로 지워 나가면 남는 수가 모두 소수예요. 지움 표시는 0 과 1 만 담는 배열로 해요.',
     code: String.raw`#include <stdio.h>
 
 int main() {
@@ -838,7 +834,7 @@ int main() {
   },
   {
     id: 'g-binclock', cat: 'sci', t: '2진수 시계', lv: 2, unit: 'u6',
-    d: '시·분·초를 2진수로 바꿔 불빛(O)으로 보여 줘요. (v >> b) & 1 은 수 v 의 b 번째 비트가 켜졌는지(1) 알려 줘요.',
+    d: '시·분·초를 2진수로 바꿔 불빛(O)으로 보여 줘요. (v >> b) & 1 은 수 v 의 b 번째 비트(2진수 자리)가 켜졌는지(1) 알려 줘요. >> b 는 2로 나누기(몫)를 b 번 하는 것, & 1 은 맨 끝 자리(홀짝)만 보는 거예요.',
     code: String.raw`#include <stdio.h>
 
 // v 를 6자리 2진수 불빛으로 찍기

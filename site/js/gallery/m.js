@@ -98,8 +98,8 @@ end`,
     code: String.raw`days = ['Mon'; 'Tue'; 'Wed'; 'Thu'; 'Fri'];   % 줄마다 요일 하나
 books = [3 5 2 7 4];
 for i = 1:numel(books)
-    bar = repmat('=', 1, books(i) * 2);   % 책 1권 = 막대 2칸
-    fprintf('%s |%s %d\n', days(i, :), bar, books(i))
+    stick = repmat('=', 1, books(i) * 2);   % 책 1권 = 막대 2칸
+    fprintf('%s |%s %d\n', days(i, :), stick, books(i))
 end
 fprintf('total: %d books\n', sum(books))`,
     out: "Mon |====== 3\nTue |========== 5\nWed |==== 2\nThu |============== 7\nFri |======== 4\ntotal: 21 books\n",
@@ -252,7 +252,7 @@ end
 disp(repmat('-', 1, 26))
 fprintf('%-15s %10d\n', 'TOTAL', total)
 disp(repmat('=', 1, 26))`,
-    out: "==========================\ntteokbokki    2       9000\ngimbap        1       3000\nsoda          3       4500\n--------------------------\nTOTAL               16500\n==========================\n",
+    out: "==========================\ntteokbokki    2       9000\ngimbap        1       3000\nsoda          3       4500\n--------------------------\nTOTAL                16500\n==========================\n",
     tr: ["{2, 1, 3} 의 soda 개수를 5로 바꿔 봐요.", "세 목록 끝에 'ramen', 4000, 1 을 하나씩 더해 메뉴를 늘려 봐요.", '합계가 15000원 이상이면 1000원을 깎아 주는 줄을 TOTAL 앞에 넣어 봐요.']
   },
   {
@@ -282,8 +282,8 @@ goal = 8000;
 mark = repmat('.', 1, 7);
 mark(steps >= goal) = 'O';             % 목표를 넘은 날만 O
 for k = 1:7
-    bar = repmat('#', 1, floor(steps(k) / 1000));   % 1000걸음 = 1칸
-    fprintf('%s %6d %-12s %s\n', days(k, :), steps(k), bar, mark(k))
+    stick = repmat('#', 1, floor(steps(k) / 1000));   % 1000걸음 = 1칸
+    fprintf('%s %6d %-12s %s\n', days(k, :), steps(k), stick, mark(k))
 end
 [best, where] = max(steps);            % 가장 큰 값과 그 자리
 fprintf('average : %d\n', floor(mean(steps)))
@@ -473,8 +473,8 @@ end`,
 
   // ───────── 🔭 수학·과학 ─────────
   {
-    id: 'g-gugudan', cat: 'sci', t: '구구단 표', lv: 1, unit: 'u9',
-    d: '세로 1~9 와 가로 1~9 를 행렬 곱셈 한 번으로 곱하면 9×9 곱셈표가 통째로 만들어져요. 그다음 줄마다 찍기만 하면 돼요.',
+    id: 'g-gugudan', cat: 'sci', t: '구구단 표', lv: 2, unit: 'u9',
+    d: "(1:9)' 의 작은따옴표(')는 가로 1~9 를 세로로 세워요(뒤집기, 전치). 점 없는 * 는 행렬 곱셈이라서, 세로 묶음 × 가로 묶음을 하면 세로 i 번째와 가로 j 번째를 곱한 값이 i 줄 j 칸에 들어간 9×9 곱셈표가 통째로 만들어져요. 그다음 줄마다 찍기만 하면 돼요.",
     code: String.raw`T = (1:9)' * (1:9);   % 세로 x 가로 = 곱셈표 한 번에
 fprintf('  x|');  fprintf('%3d', 1:9);  fprintf('\n')
 disp(['---+', repmat('-', 1, 27)])
@@ -605,11 +605,11 @@ temps = [-2 1 6 13 18 23 26 26 22 15 8 1];
 for k = 1:12
     t = temps(k);
     if t >= 0
-        bar = ['   |', repmat('#', 1, t)];
+        stick = ['   |', repmat('#', 1, t)];
     else
-        bar = [blanks(3 + t), repmat('#', 1, -t), '|'];   % 영하는 왼쪽으로
+        stick = [blanks(3 + t), repmat('#', 1, -t), '|'];   % 영하는 왼쪽으로
     end
-    fprintf('%s %3dC %s\n', months(k, :), t, bar)
+    fprintf('%s %3dC %s\n', months(k, :), t, stick)
 end
 [hi, ih] = max(temps);  [lo, il] = min(temps);
 fprintf('hottest: %s %dC\n', months(ih, :), hi)

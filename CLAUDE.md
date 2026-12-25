@@ -96,4 +96,8 @@
 - 글자 크기·읽기 도움(F-3): `js/view-settings.js`(localStorage `coding-lab-view` {ui,code 0~3, wide, read}, 읽어 주기 = 브라우저 speechSynthesis 무료, readButton). theme.js 가 그리기 전에 html data-ui·data-code·data-wide 를 붙임.
   화면 글자 = #guide·#out·#feedback·창 내용에 CSS zoom(쪽 전체는 안 함 — 3D 판 위치가 틀어짐), 코드 글자 = .codewrap pre·textarea 글자 크기(색칠 판도 같은 규칙이라 겹침 유지). 단추 #viewSetBtn·창 #viewSetBox(보기 도구 줄, 위로 열림).
   🔊 = 안내 제목(app.js addGuideRead)·카드 앞면·사전 칸. 3D 실습 화면에서는 보기 도구 줄이 숨어 있어 첫 화면에서 바꾼다. 사진·폭 재기 `tools/shot-view.mjs 폴더`.
+- 제대로 다듬기(Q-1~Q-4, 2026-12-25): 점검 도구 `tools/audit-content.mjs`(글 자동 점검)·`tools/check-matlab-octave.mjs`(MATLAB 을 GNU Octave 로 진짜 실행 — Octave 는 `~/.claude/tools/octave/`,
+  Octave·MATLAB 차이는 내용 오류 아님: 한 줄 표시·소수 자리·오류 문장·너그러운 문법·한글 바이트·strlength/round(x,n) 없음)·`tools/walk-personas.mjs`(학생 네 명 사진).
+  답 숫자 직접 쓰기 막기 = grade.js `typedAnswers`(기대 출력의 두 자리 이상 수 가운데 모범 답안·처음 코드·입력에 없는 수를 학생이 코드에 적으면 gradeLesson 이 'typed'). 실습을 고치면 tests/typed.test.mjs 가 모범 답안이 안 걸리는지 본다.
+  줄 찾기 퀴즈 물음은 「어느 줄을 고쳐야 할까요?」(오류가 드러나는 줄과 고칠 줄이 다를 수 있음).
 - 글꼴 함정: 맑은 고딕은 역슬래시를 ₩ 로 그린다 → style.css 맨 위 @font-face 'BackslashFix'(U+005C 한 글자만 Segoe UI)를 본문 글꼴 맨 앞에 둠. 지우지 말 것.

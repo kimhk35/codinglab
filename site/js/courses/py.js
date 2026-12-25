@@ -95,7 +95,7 @@ const course = {
       id: 'py-u2-02', unit: 'u2', kind: 'follow', title: '장바구니 합계 구하기', time: 4,
       lead: '변수끼리 계산할 수도 있어요. 우유값과 빵값을 각각 상자에 넣고, 두 상자의 값을 더해 새 상자 total에 넣어요.',
       task: '예제를 실행해 합계가 나오는지 확인하세요. 그다음 「한 줄씩 보기」로 total 상자가 언제 생기는지 살펴보세요.',
-      hints: ['total = milk + bread 는 두 상자의 값을 더해 total에 넣어요.', '계산은 오른쪽부터 해요: 2500 + 3000 = 5500', '그대로 실행하면 완료돼요.'],
+      hints: ['total = milk + bread 는 두 상자의 값을 더해 total에 넣어요.', '= 오른쪽의 계산을 먼저 끝낸 뒤 그 값을 왼쪽 total 에 넣어요: 2500 + 3000 = 5500', '그대로 실행하면 완료돼요.'],
       starter: 'milk = 2500\nbread = 3000\ntotal = milk + bread\nprint("합계:", total)',
       solution: 'milk = 2500\nbread = 3000\ntotal = milk + bread\nprint("합계:", total)',
       cases: [{ stdin: [], expected: '합계: 5500' }],
@@ -322,7 +322,7 @@ const course = {
       lead: '점수를 리스트에 모아 두면 평균을 구한 뒤 다시 하나씩 비교할 수 있어요. 빈 리스트 [ ]에서 시작해 append로 하나씩 넣어 보세요.',
       task: '첫 줄에 학생 수, 그다음 줄부터 점수를 입력받아요. 평균보다 높은 점수가 몇 개인지 출력하세요. 입력이 4, 70, 80, 90, 60이면(평균 75) 이렇게 나와요.\n평균보다 높은 점수 2개',
       hints: ['scores = [] 로 시작해 반복하며 scores.append(int(input()))을 하세요.', '평균을 구한 뒤 for s in scores: 로 다시 돌며 s > avg 인 것을 세세요.', 'n = int(input())\nscores = []\nfor i in range(n):\n    scores.append(int(input()))\navg = sum(scores) / len(scores)\ncount = 0\nfor s in scores:\n    if s > avg:\n        count = count + 1\nprint(f"평균보다 높은 점수 {count}개")'],
-      starter: '# 점수를 리스트에 모은 뒤 평균보다 높은 점수를 세어 보세요\n',
+      starter: 'n = int(input())\nscores = []\n# ① n번 반복하며 점수를 하나씩 받아 scores에 append 하세요\n\n# ② 평균 avg = sum(scores) / len(scores) 를 구하세요\n\n# ③ count = 0 에서 시작해, scores를 다시 돌며 avg보다 큰 점수를 세세요\n\n# ④ "평균보다 높은 점수 2개" 모양으로 출력하세요\n',
       solution: 'n = int(input())\nscores = []\nfor i in range(n):\n    scores.append(int(input()))\navg = sum(scores) / len(scores)\ncount = 0\nfor s in scores:\n    if s > avg:\n        count = count + 1\nprint(f"평균보다 높은 점수 {count}개")',
       cases: [{ stdin: ['4', '70', '80', '90', '60'], expected: '평균보다 높은 점수 2개' }, { stdin: ['3', '50', '50', '80'], expected: '평균보다 높은 점수 1개' }, { stdin: ['2', '70', '70'], expected: '평균보다 높은 점수 0개' }],
       note: '빈 리스트 [ ] + append → 입력값 모으기'
@@ -351,8 +351,8 @@ const course = {
     },
     {
       id: 'py-u6-03', unit: 'u6', kind: 'change', title: '넓이 돌려주기', time: 6,
-      lead: 'print는 화면에 보여 줄 뿐이고, return은 계산한 값을 부른 곳으로 돌려줘요. return이 없는 함수를 변수에 담으면 "없음"이라는 뜻의 None이 들어가요.',
-      task: '지금은 "넓이는 None"이 나와요. 함수가 넓이를 돌려주도록 한 줄을 고쳐 "넓이는 20"만 나오게 하세요.',
+      lead: 'print는 화면에 보여 줄 뿐이고, return은 계산한 값을 부른 곳으로 돌려줘요. return이 없는 함수를 불러서 그 결과를 변수에 담으면, "없음"이라는 뜻의 None이 들어가요.',
+      task: '지금은 20과 "넓이는 None" 두 줄이 나와요. 함수가 넓이를 돌려주도록 한 줄을 고쳐 "넓이는 20" 한 줄만 나오게 하세요.',
       hints: ['함수 안의 print 줄이 문제예요.', 'print(w * h) 대신 return w * h 를 쓰세요.', 'def area(w, h):\n    return w * h'],
       starter: 'def area(w, h):\n    print(w * h)\n\nresult = area(4, 5)\nprint("넓이는", result)',
       solution: 'def area(w, h):\n    return w * h\n\nresult = area(4, 5)\nprint("넓이는", result)',

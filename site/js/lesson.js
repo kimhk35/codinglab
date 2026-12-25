@@ -1,5 +1,5 @@
 // 실습 화면: 안내 칸 그리기, 채점, 학습 지도, 확인 화면
-import { compareOutput, checkBlanks } from './grade.js';
+import { compareOutput, checkBlanks, typedAnswers } from './grade.js';
 import { unitArt } from './unit-art.js';
 import { starText } from './cheer.js';
 import { mathNodes, mathSpeech } from './math-text.js';
@@ -65,7 +65,7 @@ export function renderGuide(ctx) {
 }
 
 // 채점. execute(code, stdin) 는 화면에 결과를 보여 주는 실행, silent(code, stdin) 는 조용한 실행.
-// 돌려주는 값: { status: 'blank' | 'error' | 'stopped' | 'wrong' | 'pass', mismatch? }
+// 돌려주는 값: { status: 'blank' | 'error' | 'stopped' | 'wrong' | 'typed' | 'pass', mismatch?, nums? }  typed = 결과는 맞지만 답 숫자를 코드에 직접 씀
 export async function gradeLesson(lesson, code, userStdin, execute, silent) {
   if (!checkBlanks(code)) return { status: 'blank' };
   const shown = await execute(code, userStdin);
@@ -79,6 +79,8 @@ export async function gradeLesson(lesson, code, userStdin, execute, silent) {
     const cmp = compareOutput(c.expected, r.stdout);
     if (!cmp.pass) return { status: 'wrong', mismatch: { stdin: c.stdin, ...cmp } };
   }
+  const typed = typedAnswers(lesson, code);
+  if (typed.length) return { status: 'typed', nums: typed };
   return { status: 'pass' };
 }
 

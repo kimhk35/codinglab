@@ -1,7 +1,8 @@
 // MATLAB 과정 2부(확인-100개-설계.html, 2026-12-08 승인): 기존 6단원에 2개씩 + 새 단원 5개 + 프로젝트 3개 = 61개.
 // m.js 가 이 실습들을 가져와 단원 차례대로 합친다. 실행하지 않는 과정이라 cases[0].expected 는 진짜 MATLAB 출력 그대로 적는다.
 // 출력 모양이 흔들리지 않게: 수는 fprintf 로 찍고, 반올림 경계값(x.x5)·disp 로 수/행렬 찍기·세미콜론 빠진 자동 표시는 쓰지 않는다.
-// 구조체 이름표(필드)는 영어만 된다. 셀 배열 { } 없이 char·구조체·행렬만 쓴다(fieldnames 는 for k = fieldnames(s)' 와 char(k) 로 꺼냄).
+// 구조체 이름표(필드)는 영어만 된다. 셀 배열을 직접 만들거나 { } 로 꺼내지 않고 char·구조체·행렬만 쓴다.
+// 다만 fieldnames·strsplit 은 결과를 셀 배열(글자 조각을 담는 상자)로 돌려주므로, for k = 결과' 로 하나씩 돌며 char(k) 로 꺼낸다(u11-05·u11-06 에서 풀이).
 const L = (...lines) => lines.join('\n');
 
 export default [
@@ -210,7 +211,7 @@ export default [
   },
   {
     id: 'm-u7-08', unit: 'u7', kind: 'write', title: '거꾸로 읽어도 같은 말인가', time: 8,
-    lead: 'fliplr(글자)는 글자를 거꾸로 뒤집어 줘요. 글자끼리 같은지는 == 대신 strcmp(a, b)로 물어요(string compare). 같으면 참이에요.',
+    lead: 'fliplr(글자)는 글자를 거꾸로 뒤집어 줘요. 글자끼리 통째로 같은지는 == 대신 strcmp(a, b)로 물어요(string compare). 같으면 참이에요. ==는 글자를 한 칸씩 견줘요. 그래서 길이가 같으면 칸마다 1·0이 나오고, 길이가 다르면 오류가 나요.',
     task: '단어를 입력받아 뒤집은 단어를 보여 주고, 원래와 같으면 "같아요", 다르면 "달라요"를 보여 주세요. 입력 예는 level이에요.',
     hints: ["s = input('단어: ', 's'); r = fliplr(s);", 'if strcmp(s, r) 로 견줘요.', "s = input('단어: ', 's');\nr = fliplr(s);\ndisp(r)\nif strcmp(s, r)\n    disp('같아요')\nelse\n    disp('달라요')\nend"],
     starter: L('% 거꾸로 읽어도 같은지 알아보세요', ''),
@@ -377,7 +378,7 @@ export default [
     lead: '표 전체에서 가장 큰 값을 찾으려면 줄과 칸을 모두 돌며, 지금까지의 최고보다 크면 값과 자리를 함께 기억해 둬요.',
     task: '표 [3 8 1; 9 2 7; 4 6 5]에서 가장 큰 값과 자리를 "가장 큰 값 9: 2줄 1칸"처럼 보여 주세요.',
     hints: ['best = t(1, 1); br = 1; bc = 1; 로 시작해요.', 'for r = 1:3 안에 for c = 1:3 을 넣고, t(r, c) > best 이면 셋 다 바꿔요.', "t = [3 8 1; 9 2 7; 4 6 5];\nbest = t(1, 1);\nbr = 1;\nbc = 1;\nfor r = 1:size(t, 1)\n    for c = 1:size(t, 2)\n        if t(r, c) > best\n            best = t(r, c);\n            br = r;\n            bc = c;\n        end\n    end\nend\nfprintf('가장 큰 값 %d: %d줄 %d칸\\n', best, br, bc)"],
-    starter: L('% 표에서 가장 큰 값과 그 자리를 찾아보세요', ''),
+    starter: L('% 표에서 가장 큰 값과 그 자리를 찾아보세요', 't = [3 8 1; 9 2 7; 4 6 5];', 'best = t(1, 1);   % 지금까지 가장 큰 값', 'br = 1;           % 그 값의 줄 번호', 'bc = 1;           % 그 값의 칸 번호', '', '% 여기에 줄(r)과 칸(c)을 모두 도는 반복을 쓰세요(8단원의 반복 안의 반복)', '', "fprintf('가장 큰 값 %d: %d줄 %d칸\\n', best, br, bc)"),
     solution: L('t = [3 8 1; 9 2 7; 4 6 5];', 'best = t(1, 1);', 'br = 1;', 'bc = 1;', 'for r = 1:size(t, 1)', '    for c = 1:size(t, 2)', '        if t(r, c) > best', '            best = t(r, c);', '            br = r;', '            bc = c;', '        end', '    end', 'end', "fprintf('가장 큰 값 %d: %d줄 %d칸\\n', best, br, bc)"),
     cases: [{ stdin: [], expected: '가장 큰 값 9: 2줄 1칸' }],
     note: '값과 자리를 함께 기억해요.'
@@ -446,7 +447,7 @@ export default [
   },
   {
     id: 'm-u10-07', unit: 'u10', kind: 'write', title: '선택 정렬', time: 10,
-    lead: '선택 정렬은 남은 수 가운데 가장 작은 것을 골라 맨 앞과 맞바꾸는 일을 되풀이해요. 앞에서 배운 "가장 작은 값의 자리"와 "맞바꾸기"를 합친 거예요. sort()는 쓰지 말고 직접 짜 보세요.',
+    lead: '선택 정렬은 남은 수 가운데 가장 작은 것을 골라 맨 앞과 맞바꾸는 일을 되풀이해요. 앞에서 배운 "가장 작은 값의 자리"와 "맞바꾸기"를 합친 거예요. sort()는 쓰지 말고 직접 짜 보세요. 입력받을 자리는 zeros(1, n)으로 미리 만들어요. zeros(1, n)은 0이 n칸 든 한 줄짜리 묶음이에요.',
     task: '개수와 수들을 입력받아 작은 수부터 띄어 써서 보여 주세요. 입력 예는 5, 4, 1, 3, 9, 2예요.',
     hints: ["n = input('개수: '); nums = zeros(1, n); 를 만들고 for로 nums(k) = input('수: ');", 'for i = 1:n 마다 pos = i; 로 두고 j = i+1:n 을 돌며 더 작은 자리를 찾은 뒤 tmp로 맞바꿔요.', "n = input('개수: ');\nnums = zeros(1, n);\nfor k = 1:n\n    nums(k) = input('수: ');\nend\nfor i = 1:n\n    pos = i;\n    for j = i+1:n\n        if nums(j) < nums(pos)\n            pos = j;\n        end\n    end\n    tmp = nums(i);\n    nums(i) = nums(pos);\n    nums(pos) = tmp;\nend\nfprintf('%d ', nums)\nfprintf('\\n')"],
     starter: L('% 선택 정렬을 직접 짜 보세요', ''),
@@ -468,7 +469,7 @@ export default [
   // ---------- 11단원 이름표 자료(구조체) ----------
   {
     id: 'm-u11-01', unit: 'u11', kind: 'read', title: '이름표 붙여 담기', time: 4,
-    lead: '구조체는 값마다 이름표(필드)를 붙여 담아요. price.apple = 1200 은 "price 안의 apple이라는 이름표에 1200"이에요. 이름표는 영어로 시작하는 이름만 쓸 수 있어요. fieldnames(구조체)는 이름표 목록을 돌려줘요.',
+    lead: '구조체는 값마다 이름표(필드)를 붙여 담아요. price.apple = 1200 은 "price 안의 apple이라는 이름표에 1200"이에요. 이름표는 영어 글자로 시작하고, 영어 글자·숫자·밑줄(_)만 쓸 수 있어요. fieldnames(구조체)는 이름표 목록을 돌려주고, numel(목록)은 그 안의 칸 개수를 세요.',
     task: '코드를 읽고 이름표가 몇 개인지 맞춰 본 뒤 비교해 완료하세요.',
     hints: ['price에는 apple, pear 두 이름표가 있어요.', 'numel은 개수를 세는 함수예요.', '그대로 비교하면 돼요.'],
     starter: L('price.apple = 1200;', 'price.pear = 3000;', "fprintf('사과 %d원\\n', price.apple)", "fprintf('이름표 %d개\\n', numel(fieldnames(price)))"),
@@ -508,23 +509,23 @@ export default [
   },
   {
     id: 'm-u11-05', unit: 'u11', kind: 'change', title: '모든 이름표 훑기', time: 6,
-    lead: "for k = fieldnames(scores)' 는 이름표를 하나씩 꺼내 줘요. char(k)로 글자로 바꾼 뒤, scores.(name)처럼 괄호 속 이름으로 값을 꺼내요.",
+    lead: "for k = fieldnames(scores)' 는 이름표를 하나씩 꺼내 줘요. 끝의 작은따옴표(')는 잘못 친 것이 아니에요. fieldnames는 이름표 목록을 세로로 세워 돌려주는데, for는 가로 목록을 하나씩 돌아요. 그래서 '를 붙여 목록을 가로로 눕혀요(전치). k는 이름표 하나를 담은 작은 상자라서 char(k)로 글자로 바꿔요. 그 뒤 scores.(name)처럼 괄호 속 이름으로 값을 꺼내요.",
     task: '지금은 이름표만 나와요. 한 곳을 고쳐 "kor 90"처럼 이름표와 값이 함께 나오게 하세요.',
     hints: ['고칠 곳은 fprintf 줄이에요.', '값은 scores.(name) 으로 꺼내요. 자리 %d도 하나 더 필요해요.', "fprintf('%s %d\\n', name, scores.(name))"],
     starter: L('scores.kor = 90;', 'scores.math = 85;', "for k = fieldnames(scores)'", '    name = char(k);', "    fprintf('%s\\n', name)", 'end'),
     solution: L('scores.kor = 90;', 'scores.math = 85;', "for k = fieldnames(scores)'", '    name = char(k);', "    fprintf('%s %d\\n', name, scores.(name))", 'end'),
     cases: [{ stdin: [], expected: 'kor 90\nmath 85' }],
-    note: '구조체.(이름) — 이름표를 글자로 골라 꺼내기'
+    note: "구조체.(이름) — 이름표를 글자로 골라 꺼내기 · 목록' — 세로 목록을 가로로 눕히기(전치)"
   },
   {
     id: 'm-u11-06', unit: 'u11', kind: 'blank', title: '단어마다 몇 번 나왔나', time: 8,
-    lead: "strsplit(글자)는 빈칸을 기준으로 단어를 잘라 줘요. for w = 잘라 낸 것 으로 하나씩 꺼내 char(w)로 글자로 바꿔요. 처음 나온 단어는 isfield가 0이라 새 이름표를 만들고, 다시 나오면 1을 더해요. 단어가 이름표가 되므로 영어 단어로 연습해요.",
-    task: '빈칸을 채워 단어마다 몇 번 나왔는지 세어 보세요.',
+    lead: "코드가 길어 보여도 앞에서 배운 것을 세 단계로 이었을 뿐이에요. 새로 나오는 것은 strsplit와 struct() 두 가지예요. ① strsplit(글자)는 빈칸을 기준으로 단어를 잘라, 글자 조각을 담는 상자(셀 배열) 목록으로 돌려줘요. 이 목록은 이미 가로라서 '를 붙이지 않아요. ② for w = words 로 조각을 하나씩 꺼내 char(w)로 글자로 바꿔요(앞 실습의 char(k)와 같아요). ③ struct()로 이름표가 하나도 없는 빈 구조체 count를 만들어 두고, 단어를 이름표로 써서 세어요. 처음 나온 단어는 isfield가 0이라 새 이름표를 만들고, 다시 나오면 1을 더해요.",
+    task: '빈칸을 채워 단어마다 몇 번 나왔는지 세어 보세요. 단어가 이름표가 되므로 영어 단어로 연습해요. 빈칸은 하나뿐이니 나머지 줄은 주석(%)을 따라 읽어 보세요.',
     hints: ['처음 나온 단어는 몇 번에서 시작할까요?', '지금 막 한 번 나왔어요.', 'count.(word) = 1;'],
-    starter: L("words = strsplit('apple pear apple kiwi pear apple');", 'count = struct();', 'for w = words', '    word = char(w);', '    if isfield(count, word)', '        count.(word) = count.(word) + 1;', '    else', '        count.(word) = ___;', '    end', 'end', "for k = fieldnames(count)'", '    name = char(k);', "    fprintf('%s %d\\n', name, count.(name))", 'end'),
-    solution: L("words = strsplit('apple pear apple kiwi pear apple');", 'count = struct();', 'for w = words', '    word = char(w);', '    if isfield(count, word)', '        count.(word) = count.(word) + 1;', '    else', '        count.(word) = 1;', '    end', 'end', "for k = fieldnames(count)'", '    name = char(k);', "    fprintf('%s %d\\n', name, count.(name))", 'end'),
+    starter: L("% ① 문장을 단어 조각 목록으로 자르기", "words = strsplit('apple pear apple kiwi pear apple');", '% ② 빈 구조체를 만들고 단어마다 세기', 'count = struct();', 'for w = words', '    word = char(w);', '    if isfield(count, word)', '        count.(word) = count.(word) + 1;', '    else', '        count.(word) = ___;', '    end', 'end', '% ③ 이름표마다 센 값 보여 주기(u11-05와 같아요)', "for k = fieldnames(count)'", '    name = char(k);', "    fprintf('%s %d\\n', name, count.(name))", 'end'),
+    solution: L("% ① 문장을 단어 조각 목록으로 자르기", "words = strsplit('apple pear apple kiwi pear apple');", '% ② 빈 구조체를 만들고 단어마다 세기', 'count = struct();', 'for w = words', '    word = char(w);', '    if isfield(count, word)', '        count.(word) = count.(word) + 1;', '    else', '        count.(word) = 1;', '    end', 'end', '% ③ 이름표마다 센 값 보여 주기(u11-05와 같아요)', "for k = fieldnames(count)'", '    name = char(k);', "    fprintf('%s %d\\n', name, count.(name))", 'end'),
     cases: [{ stdin: [], expected: 'apple 3\npear 2\nkiwi 1' }],
-    note: 'struct() 빈 구조체 · 이름표는 처음 넣은 차례대로 나와요.'
+    note: 'strsplit — 빈칸에서 잘라 조각 목록으로 · struct() — 빈 구조체 · 이름표는 처음 넣은 차례대로 나와요.'
   },
   {
     id: 'm-u11-07', unit: 'u11', kind: 'write', title: '학생 기록 하나 묶기', time: 7,
@@ -534,7 +535,7 @@ export default [
     starter: L('% 학생 한 명의 기록을 구조체에 묶어 보세요', ''),
     solution: L("student.name = input('이름 입력: ', 's');", "student.age = input('나이 입력: ');", "student.score = input('점수 입력: ');", "fprintf('이름: %s\\n', student.name)", "fprintf('나이: %d\\n', student.age)", "fprintf('점수: %d\\n', student.score)"),
     cases: [{ stdin: ['지민', '15', '90'], expected: '이름 입력: 지민\n나이 입력: 15\n점수 입력: 90\n이름: 지민\n나이: 15\n점수: 90' }],
-    note: '구조체 = 한 사람의 정보 묶음'
+    note: '구조체 하나에 한 사람의 여러 정보를 묶어 둬요.'
   },
   {
     id: 'm-u11-08', unit: 'u11', kind: 'write', title: '기록 여러 개 다루기', time: 9,
@@ -556,7 +557,7 @@ export default [
     starter: L('% 용돈 기록장 1단계: 들어온 돈과 나간 돈을 나눠 더해 보세요', ''),
     solution: L("n = input('기록 수: ');", 'income = 0;', 'spend = 0;', 'for i = 1:n', "    money = input('금액: ');", '    if money > 0', '        income = income + money;', '    else', '        spend = spend - money;', '    end', 'end', "fprintf('들어온 돈 %d원\\n', income)", "fprintf('나간 돈 %d원\\n', spend)"),
     cases: [{ stdin: ['4', '10000', '-3000', '-1500', '2000'], expected: '기록 수: 4\n금액: 10000\n금액: -3000\n금액: -1500\n금액: 2000\n들어온 돈 12000원\n나간 돈 4500원' }],
-    note: '- 음수 = 양수(빼기 빼기는 더하기)'
+    note: '음수를 빼면 더한 것과 같아요. 0 - (-3000) = 3000이라서 나간 돈이 양수로 쌓여요.'
   },
   {
     id: 'm-p-05', unit: 'p', kind: 'write', title: '용돈 기록장 ② 남은 돈과 가장 큰 지출', time: 10,

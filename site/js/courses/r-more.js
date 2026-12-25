@@ -139,10 +139,10 @@ export default [
   {
     id: 'r-u7-01', unit: 'u7', kind: 'read', title: '글자 수 세기', time: 4,
     lead: 'R에서 length()는 벡터의 칸 수를 세요. 글자 수는 nchar()로 세요. 빈칸도 한 글자로 세요.',
-    task: '실행해 보고, "안녕 파이썬"이 왜 6글자인지 생각해 보세요.',
+    task: '실행해 보고, "안녕 코딩랩"이 왜 6글자인지 생각해 보세요.',
     hints: ['nchar("코딩랩")은 3이에요.', '빈칸도 한 글자예요.', '그대로 실행하면 완료돼요.'],
-    starter: 'word <- "코딩랩"\ncat(nchar(word), "\\n")\nsentence <- "안녕 파이썬"\ncat(nchar(sentence), "\\n")',
-    solution: 'word <- "코딩랩"\ncat(nchar(word), "\\n")\nsentence <- "안녕 파이썬"\ncat(nchar(sentence), "\\n")',
+    starter: 'word <- "코딩랩"\ncat(nchar(word), "\\n")\nsentence <- "안녕 코딩랩"\ncat(nchar(sentence), "\\n")',
+    solution: 'word <- "코딩랩"\ncat(nchar(word), "\\n")\nsentence <- "안녕 코딩랩"\ncat(nchar(sentence), "\\n")',
     cases: [{ stdin: [], expected: '3\n6' }],
     note: 'nchar(글자) — 글자 수(빈칸 포함). length("코딩랩")은 칸이 하나라서 1이에요.'
   },
@@ -189,11 +189,11 @@ export default [
   {
     id: 'r-u7-06', unit: 'u7', kind: 'blank', title: '한 글자씩 꺼내 보기', time: 6,
     lead: 'R의 글자는 통째로 한 칸이에요. strsplit(word, "")[[1]]로 한 글자씩 잘라 벡터로 만들면 for로 하나씩 꺼낼 수 있어요. [[1]]은 "결과의 첫 묶음"이라는 뜻이에요.',
-    task: '빈칸을 채워 "파이썬"을 한 글자씩 한 줄에 하나씩 보여 주세요.',
+    task: '빈칸을 채워 "코딩랩"을 한 글자씩 한 줄에 하나씩 보여 주세요.',
     hints: ['빈칸에는 잘라 둔 글자 벡터의 이름이 들어가요.', '둘째 줄에서 만든 변수예요.', 'for (ch in chars) {'],
-    starter: 'word <- "파이썬"\nchars <- strsplit(word, "")[[1]]\nfor (ch in ___) {\n  cat(ch, "\\n")\n}',
-    solution: 'word <- "파이썬"\nchars <- strsplit(word, "")[[1]]\nfor (ch in chars) {\n  cat(ch, "\\n")\n}',
-    cases: [{ stdin: [], expected: '파\n이\n썬' }],
+    starter: 'word <- "코딩랩"\nchars <- strsplit(word, "")[[1]]\nfor (ch in ___) {\n  cat(ch, "\\n")\n}',
+    solution: 'word <- "코딩랩"\nchars <- strsplit(word, "")[[1]]\nfor (ch in chars) {\n  cat(ch, "\\n")\n}',
+    cases: [{ stdin: [], expected: '코\n딩\n랩' }],
     note: 'strsplit(글자, "")[[1]] — 한 글자씩 자른 벡터'
   },
   {
@@ -250,7 +250,7 @@ export default [
   },
   {
     id: 'r-u8-04', unit: 'u8', kind: 'blank', title: '건너뛰기(next)', time: 5,
-    lead: 'R의 next는 이번 차례의 나머지를 건너뛰고 다음 차례로 넘어가요. 반복을 끝내는 break와 달라요. (Python의 continue와 같은 일이에요.)',
+    lead: 'R의 next는 이번 차례의 나머지를 건너뛰고 다음 차례로 넘어가요. 반복을 끝내는 break와 달라요. (다른 언어를 배운 적 있다면: Python의 continue와 같은 일이에요.)',
     task: '빈칸을 채워 1부터 10까지 중 3의 배수만 빼고 보여 주세요.',
     hints: ['3의 배수일 때 cat을 건너뛰어야 해요.', '"다음"이라는 뜻의 영어 단어예요.', 'next'],
     starter: 'for (i in 1:10) {\n  if (i %% 3 == 0) {\n    ___\n  }\n  cat(i, "\\n")\n}',
@@ -290,7 +290,7 @@ export default [
   },
   {
     id: 'r-u8-08', unit: 'u8', kind: 'write', title: '1부터 n까지 곱하기', time: 7,
-    lead: '1부터 n까지 모두 곱한 값을 n의 계승이라 하고 n!로 써요. 5! = 1 × 2 × 3 × 4 × 5 = 120이에요. 곱하기는 1에서 시작해요(0에서 시작하면 계속 0이에요). 큰 수는 paste0로 이어 붙여 보여 줘요.',
+    lead: '1부터 n까지 모두 곱한 값을 n의 계승이라 하고 n!로 써요. 5! = 1 × 2 × 3 × 4 × 5 = 120이에요. 곱하기는 1에서 시작해요(0에서 시작하면 계속 0이에요). 「5! = 120」처럼 수와 기호를 빈칸 없이 붙이려고 paste0를 써요.',
     task: 'n을 입력받아 "5! = 120"처럼 보여 주세요.',
     hints: ['result <- 1 로 시작해요.', 'for (i in 1:n) { result <- result * i }', 'n <- as.numeric(readline())\nresult <- 1\nfor (i in 1:n) {\n  result <- result * i\n}\ncat(paste0(n, "! = ", result), "\\n")'],
     starter: '# 1부터 n까지 곱해 보세요\n',
@@ -308,11 +308,11 @@ export default [
     starter: 'seats <- matrix(c("O", "X", "O",\n                  "X", "X", "O"), nrow = 2, byrow = TRUE)\ncat(seats[1, ], "\\n")\ncat(seats[2, ], "\\n")\ncat(nrow(seats), "줄", ncol(seats), "칸\\n")',
     solution: 'seats <- matrix(c("O", "X", "O",\n                  "X", "X", "O"), nrow = 2, byrow = TRUE)\ncat(seats[1, ], "\\n")\ncat(seats[2, ], "\\n")\ncat(nrow(seats), "줄", ncol(seats), "칸\\n")',
     cases: [{ stdin: [], expected: 'O X O\nX X O\n2 줄 3 칸' }],
-    note: '표[줄, ] — 한 줄 전체 · 표[, 칸] — 한 칸(세로) 전체'
+    note: '표[줄, ] — 가로줄 하나 전체 · 표[, 칸] — 세로 칸 하나 전체'
   },
   {
     id: 'r-u9-02', unit: 'u9', kind: 'follow', title: '칸 하나 꺼내기', time: 4,
-    lead: '표[줄, 칸]으로 칸 하나를 꺼내요. 줄 번호도 칸 번호도 1부터 세요.',
+    lead: '표[줄, 칸]으로 값 하나를 꺼내요. 앞의 줄은 가로줄 번호, 뒤의 칸은 세로 칸 번호예요. 줄 번호도 칸 번호도 1부터 세요.',
     task: '예제를 그대로 실행하고, 70과 95가 어느 줄 어느 칸에 있는지 짚어 보세요.',
     hints: ['scores[2, ]는 둘째 줄 70 60이에요.', 'scores[2, 1]은 그 줄의 첫 칸 70이에요.', '그대로 실행하면 완료돼요.'],
     starter: 'scores <- matrix(c(90, 80,\n                   70, 60,\n                   85, 95), nrow = 3, byrow = TRUE)\ncat(scores[2, 1], "\\n")\ncat(scores[3, 2], "\\n")',
@@ -386,9 +386,9 @@ export default [
     id: 'r-u10-01', unit: 'u10', kind: 'read', title: '목록에서 이름 찾기', time: 4,
     lead: '값 %in% 벡터 는 그 값이 벡터에 있으면 TRUE, 없으면 FALSE예요. if 와 함께 "있으면"을 쉽게 쓸 수 있어요.',
     task: '실행해 보고, 하늘이 왜 FALSE인지 확인해 보세요.',
-    hints: ['"민수" %in% names 는 TRUE예요.', 'names에 "하늘"은 없어요.', '그대로 실행하면 완료돼요.'],
-    starter: 'names <- c("지민", "민수", "서연")\ncat("민수" %in% names, "\\n")\ncat("하늘" %in% names, "\\n")',
-    solution: 'names <- c("지민", "민수", "서연")\ncat("민수" %in% names, "\\n")\ncat("하늘" %in% names, "\\n")',
+    hints: ['"민수" %in% friends 는 TRUE예요.', 'friends에 "하늘"은 없어요.', '그대로 실행하면 완료돼요.'],
+    starter: 'friends <- c("지민", "민수", "서연")\ncat("민수" %in% friends, "\\n")\ncat("하늘" %in% friends, "\\n")',
+    solution: 'friends <- c("지민", "민수", "서연")\ncat("민수" %in% friends, "\\n")\ncat("하늘" %in% friends, "\\n")',
     cases: [{ stdin: [], expected: 'TRUE\nFALSE' }],
     note: '값 %in% 벡터 → TRUE / FALSE'
   },
@@ -425,7 +425,7 @@ export default [
   {
     id: 'r-u10-05', unit: 'u10', kind: 'change', title: '두 값 맞바꾸기', time: 5,
     lead: 'a <- b 를 하면 a에 있던 값은 사라져요. 그래서 b <- a 를 해도 원래 a 값이 돌아오지 않아요. 맞바꾸려면 a 값을 임시 상자 tmp에 먼저 옮겨 두고, 마지막에 tmp에서 꺼내요.',
-    task: '지금은 7 7이 나와요. 맨 앞에 tmp <- a 를 넣고 b <- a 를 b <- tmp 로 고쳐 "7 3"이 나오게 하세요.',
+    task: '지금은 7 7이 나와요. a <- b 줄 바로 위에 tmp <- a 를 넣고, 마지막 b <- a 를 b <- tmp 로 고쳐 "7 3"이 나오게 하세요.',
     hints: ['a <- b 보다 먼저 tmp <- a 로 3을 보관해요.', '마지막 줄은 보관해 둔 tmp를 b에 넣어요.', 'a <- 3\nb <- 7\ntmp <- a\na <- b\nb <- tmp\ncat(a, b, "\\n")'],
     starter: 'a <- 3\nb <- 7\na <- b\nb <- a\ncat(a, b, "\\n")',
     solution: 'a <- 3\nb <- 7\ntmp <- a\na <- b\nb <- tmp\ncat(a, b, "\\n")',
@@ -434,7 +434,7 @@ export default [
   },
   {
     id: 'r-u10-06', unit: 'u10', kind: 'blank', title: '거품 정렬', time: 8,
-    lead: '거품 정렬은 이웃한 두 수를 견주어 앞이 더 크면 맞바꾸는 일을 되풀이해요. 한 바퀴 돌 때마다 가장 큰 수가 거품처럼 맨 뒤로 올라가요.',
+    lead: '거품 정렬(버블 정렬)은 이웃한 두 수를 견주어 앞이 더 크면 맞바꾸는 일을 되풀이해요. 한 바퀴 돌 때마다 가장 큰 수가 거품처럼 맨 뒤로 올라가요.',
     task: '빈칸을 채워 5 2 4 1 3이 1 2 3 4 5로 정렬되게 하세요.',
     hints: ['맞바꾸기의 마지막 단계예요.', '임시 상자에 보관해 둔 값을 넣어요.', 'nums[j + 1] <- tmp'],
     starter: 'nums <- c(5, 2, 4, 1, 3)\nn <- length(nums)\nfor (i in 1:(n - 1)) {\n  for (j in 1:(n - i)) {\n    if (nums[j] > nums[j + 1]) {\n      tmp <- nums[j]\n      nums[j] <- nums[j + 1]\n      nums[j + 1] <- ___\n    }\n  }\n}\ncat(nums, "\\n")',
@@ -444,7 +444,7 @@ export default [
   },
   {
     id: 'r-u10-07', unit: 'u10', kind: 'write', title: '선택 정렬', time: 10,
-    lead: '선택 정렬은 남은 수 가운데 가장 작은 것을 골라 맨 앞과 맞바꾸는 일을 되풀이해요. 앞에서 배운 "가장 작은 값의 자리"와 "맞바꾸기"를 합친 거예요. sort()는 쓰지 말고 직접 짜 보세요. 조심: i가 n일 때 (i + 1):n 은 거꾸로 세어 버리니, 바깥 반복은 seq_len(n - 1) 로 n - 1까지만 돌아요.',
+    lead: '선택 정렬은 남은 수 가운데 가장 작은 것을 골라 맨 앞과 맞바꾸는 일을 되풀이해요. 앞에서 배운 "가장 작은 값의 자리"와 "맞바꾸기"를 합친 거예요. sort()는 쓰지 말고 직접 짜 보세요. 조심할 점이 하나 있어요. n이 1이면 1:(n - 1)은 1:0이 되어, 1과 0으로 두 번이나 돌아 버려요. 그래서 바깥 반복은 seq_len(n - 1)로 써요. seq_len(0)은 한 번도 돌지 않아요.',
     task: '첫 줄에 개수, 그다음 줄부터 수를 입력받아 작은 수부터 한 줄에 띄어 써서 보여 주세요. 5, 4, 1, 3, 9, 2를 넣으면 "1 2 3 4 9"예요.',
     hints: ['for (i in seq_len(n - 1)) 마다 pos <- i 로 두고, j를 (i + 1):n 으로 돌며 더 작은 자리를 찾아요.', '찾은 뒤 tmp <- nums[i]; nums[i] <- nums[pos]; nums[pos] <- tmp', 'n <- as.numeric(readline())\nnums <- c()\nfor (k in 1:n) {\n  nums <- c(nums, as.numeric(readline()))\n}\nfor (i in seq_len(n - 1)) {\n  pos <- i\n  for (j in (i + 1):n) {\n    if (nums[j] < nums[pos]) {\n      pos <- j\n    }\n  }\n  tmp <- nums[i]\n  nums[i] <- nums[pos]\n  nums[pos] <- tmp\n}\ncat(nums, "\\n")'],
     starter: '# 선택 정렬을 직접 짜 보세요\n',
@@ -482,7 +482,7 @@ export default [
     starter: 'ages <- list("지민" = 15, "민수" = 17)\ncat(ages[["민수"]], "\\n")\ncat("서연" %in% names(ages), "\\n")',
     solution: 'ages <- list("지민" = 15, "민수" = 17)\ncat(ages[["민수"]], "\\n")\ncat("서연" %in% names(ages), "\\n")',
     cases: [{ stdin: [], expected: '17\nFALSE' }],
-    note: '리스트[["이름표"]] — 꺼내기'
+    note: '리스트[["이름표"]] — 꺼내기 · 이름표가 영어 낱말이면 리스트$이름표 로도 꺼낼 수 있어요(예: s$name).'
   },
   {
     id: 'r-u11-03', unit: 'u11', kind: 'change', title: '값 고치기', time: 5,
@@ -518,7 +518,7 @@ export default [
     id: 'r-u11-06', unit: 'u11', kind: 'blank', title: '단어마다 몇 번 나왔나', time: 7,
     lead: 'strsplit(글자, " ")[[1]]은 빈칸을 기준으로 잘라 벡터로 만들어 줘요. 리스트에 없는 이름표를 꺼내면 NULL(비어 있음)이 나와서, is.null()로 "처음 나온 단어인지" 알 수 있어요. 처음이면 0에서 시작해요.',
     task: '빈칸을 채워 단어마다 몇 번 나왔는지 세어 보세요.',
-    hints: ['처음 나온 단어는 몇 번에서 시작할까요?', '아직 한 번도 안 셌으니 0이에요.', 'count[[w]] <- 0'],
+    hints: ['코드는 ① 단어를 자르고 ② 처음 나온 단어면 0을 넣고 ③ 1을 더하는 순서예요. 처음 나온 단어는 몇 번에서 시작할까요?', '아직 한 번도 안 셌으니 0이에요.', 'count[[w]] <- 0'],
     starter: 'words <- strsplit("사과 배 사과 귤 배 사과", " ")[[1]]\ncount <- list()\nfor (w in words) {\n  if (is.null(count[[w]])) {\n    count[[w]] <- ___\n  }\n  count[[w]] <- count[[w]] + 1\n}\nfor (k in names(count)) {\n  cat(k, count[[k]], "\\n")\n}',
     solution: 'words <- strsplit("사과 배 사과 귤 배 사과", " ")[[1]]\ncount <- list()\nfor (w in words) {\n  if (is.null(count[[w]])) {\n    count[[w]] <- 0\n  }\n  count[[w]] <- count[[w]] + 1\n}\nfor (k in names(count)) {\n  cat(k, count[[k]], "\\n")\n}',
     cases: [{ stdin: [], expected: '사과 3\n배 2\n귤 1' }],
@@ -537,9 +537,9 @@ export default [
   {
     id: 'r-u11-08', unit: 'u11', kind: 'write', title: '기록 여러 개 다루기', time: 9,
     lead: '리스트 안에 리스트를 여러 개 담으면 학생 명단처럼 쓸 수 있어요. students[[i]]로 한 명을 꺼내고, 그 안에서 [["이름"]]으로 정보를 꺼내요.',
-    task: '첫 줄에 학생 수, 그다음 학생마다 이름과 점수를 입력받아요. 80점 이상인 학생 이름을 차례로 보여 주고, 마지막에 "합격 2명"처럼 보여 주세요.',
-    hints: ['students <- list() 에 students[[i]] <- list("이름" = name, "점수" = score) 로 모아요.', 'for (s in students) 안에서 s[["점수"]] >= 80 이면 이름을 출력하고 세요.', 'n <- as.numeric(readline())\nstudents <- list()\nfor (i in 1:n) {\n  name <- readline()\n  score <- as.numeric(readline())\n  students[[i]] <- list("이름" = name, "점수" = score)\n}\npassed <- 0\nfor (s in students) {\n  if (s[["점수"]] >= 80) {\n    cat(s[["이름"]], "\\n")\n    passed <- passed + 1\n  }\n}\ncat(paste0("합격 ", passed, "명"), "\\n")'],
-    starter: '# 학생 기록 여러 개를 다뤄 보세요\n',
+    task: '첫 줄에 학생 수, 그다음 학생마다 이름과 점수를 입력받아요. 입력을 받아 명단에 담는 부분은 처음 코드에 만들어 두었어요. 80점 이상인 학생 이름을 차례로 보여 주고, 마지막에 "합격 2명"처럼 보여 주세요.',
+    hints: ['처음 코드에서 students[[i]] <- list("이름" = name, "점수" = score) 로 한 명씩 모아 두었어요. 이제 명단을 훑으면 돼요.', 'for (s in students) 안에서 s[["점수"]] >= 80 이면 이름을 출력하고 세요.', 'n <- as.numeric(readline())\nstudents <- list()\nfor (i in 1:n) {\n  name <- readline()\n  score <- as.numeric(readline())\n  students[[i]] <- list("이름" = name, "점수" = score)\n}\npassed <- 0\nfor (s in students) {\n  if (s[["점수"]] >= 80) {\n    cat(s[["이름"]], "\\n")\n    passed <- passed + 1\n  }\n}\ncat(paste0("합격 ", passed, "명"), "\\n")'],
+    starter: 'n <- as.numeric(readline())\nstudents <- list()\nfor (i in 1:n) {\n  name <- readline()\n  score <- as.numeric(readline())\n  students[[i]] <- list("이름" = name, "점수" = score)\n}\n# ① 합격한 사람 수 passed 를 0으로 두세요\n# ② for (s in students) 로 한 명씩 보며, s[["점수"]] 가 80 이상이면 이름을 찍고 passed 를 1 늘려요\n# ③ 마지막에 "합격 2명"처럼 보여 주세요\n',
     solution: 'n <- as.numeric(readline())\nstudents <- list()\nfor (i in 1:n) {\n  name <- readline()\n  score <- as.numeric(readline())\n  students[[i]] <- list("이름" = name, "점수" = score)\n}\npassed <- 0\nfor (s in students) {\n  if (s[["점수"]] >= 80) {\n    cat(s[["이름"]], "\\n")\n    passed <- passed + 1\n  }\n}\ncat(paste0("합격 ", passed, "명"), "\\n")',
     cases: [{ stdin: ['3', '지민', '90', '민수', '75', '서연', '82'], expected: '지민\n서연\n합격 2명' }, { stdin: ['2', '하늘', '60', '바다', '70'], expected: '합격 0명' }],
     note: '리스트가 든 리스트 = 기록 명단'

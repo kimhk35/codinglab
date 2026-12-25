@@ -35,7 +35,7 @@ export const errors = [
     out: '합: 7', see: ['t-syntaxerr', 't-expr'], unit: 'u1'
   },
   {
-    id: 'e-kquote', cat: '문법', k: 'SyntaxError: 한글 따옴표(“ ”)를 썼어요', s: "invalid character '“' (U+201C)",
+    id: 'e-kquote', cat: '문법', k: 'SyntaxError: 둥근 따옴표(“ ”)를 썼어요', s: "invalid character '“' (U+201C)",
     match: "invalid character '[“”‘’]'",
     easy: '코드에는 곧은 따옴표 " 를 써야 하는데, 둥근 따옴표 “ ” 가 들어갔어요.',
     why: '한글 워드나 메신저, 인터넷 글에서 코드를 복사해 오면 따옴표가 둥근 모양(“ ”)으로 바뀌어 있을 때가 많아요. 눈으로는 비슷해 보여도 컴퓨터에게는 전혀 다른 글자예요.',
@@ -267,7 +267,7 @@ export const errors = [
     bad: 'a, b = input().split()\nprint(int(a) + int(b))',
     err: 'too many values to unpack',
     good: 'a, b, c = input().split()\nprint(int(a) + int(b) + int(c))',
-    out: '15', stdin: ['3 5 7'], see: ['t-unpack', 't-splitjoin', 't-input'], unit: 'u2'
+    out: '15', stdin: ['3 5 7'], see: ['t-unpack', 't-splitjoin', 't-input'], unit: 'u11'
   },
 
   // ── 자리 번호 ──
@@ -395,7 +395,7 @@ export const errors = [
     bad: 'a = input()\nb = input()\nprint(int(a) + int(b))',
     err: 'EOFError',
     good: 'a, b = input().split()\nprint(int(a) + int(b))',
-    out: '8', stdin: ['3 5'], see: ['t-input', 't-splitjoin', 't-newline'], unit: 'u2'
+    out: '8', stdin: ['3 5'], see: ['t-input', 't-splitjoin', 't-newline'], unit: 'u11'
   },
   {
     id: 'e-dict-size', cat: '실행', k: 'RuntimeError: 사전을 돌면서 지웠어요', s: 'dictionary changed size during iteration',

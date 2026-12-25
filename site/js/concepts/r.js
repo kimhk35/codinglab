@@ -22,7 +22,7 @@ export default {
     { t: '상자에 다시 담기 (R)', tag: '다시 담기', say: '같은 이름에 다시 넣으면 옛 값은 사라지고 새 값만 남아요. 오른쪽을 먼저 계산한 뒤 왼쪽에 넣어요.',
       code: 'score <- 70\nscore <- score + 10\ncat(score, "\\n")', out: '80',
       memo: 'score <- score + 10 은 "지금 값에 10을 더해 다시 넣어라".', q: 'n <- 3 다음에 n <- n * 2 를 하면 n은?', a: '6이에요.' },
-    { t: '몫 %/% 와 나머지 %%', tag: '몫과 나머지', say: 'R의 몫은 %/%, 나머지는 %% 예요. Python과 기호가 달라요. 시간 바꾸기·똑같이 나누기에 자주 써요.',
+    { t: '몫 %/% 와 나머지 %%', tag: '몫과 나머지', say: 'R의 몫은 %/%, 나머지는 %% 예요. 시간 바꾸기·똑같이 나누기에 자주 써요.',
       code: 'cat(17 %/% 5, "\\n")\ncat(17 %% 5, "\\n")\nmins <- 135\ncat(mins %/% 60, "시간", mins %% 60, "분\\n")', out: '3\n2\n2 시간 15 분',
       memo: '%/% 몫, %% 나머지.', q: '사탕 23개를 4명이 나누면 한 명에 몇 개, 남는 건?', a: '23 %/% 4 = 5개씩, 23 %% 4 = 3개가 남아요.' },
     { t: 'readline()으로 물어보기', tag: '입력', say: 'readline()은 입력한 것을 늘 글자로 받아 와요. 계산하려면 as.numeric()으로 수로 바꿔요. 코딩랩에서는 입력칸에 적은 값이 들어가요.',
@@ -61,7 +61,7 @@ export default {
     { t: 'c()로 묶은 벡터', tag: '벡터', say: '여러 값을 c( ) 안에 쉼표로 나열하면 한 이름의 묶음(벡터)이 돼요. length()는 몇 개인지 알려 줘요.',
       code: 'todo <- c("숙제", "청소", "운동")\nprint(todo)\ncat(length(todo), "\\n")', out: '[1] "숙제" "청소" "운동"\n3',
       memo: 'c() = combine(묶기).', q: 'length(c(4, 8, 15, 16))은?', a: '4예요.' },
-    { t: '번호는 1부터 (R)', tag: '자리 번호', say: '대괄호 [ ]에 자리 번호를 써서 꺼내요. R은 1부터 세요(Python은 0부터). 마지막은 [length(벡터)]예요.',
+    { t: '번호는 1부터 (R)', tag: '자리 번호', say: '대괄호 [ ]에 자리 번호를 써서 꺼내요. R은 1부터 세요(0부터 세는 언어도 있어요). 마지막은 [length(벡터)]예요.',
       code: 'todo <- c("숙제", "청소", "운동")\ncat(todo[1], "\\n")\ncat(todo[length(todo)], "\\n")', out: '숙제\n운동',
       memo: 'R의 첫째 칸은 [1].', q: 'todo[2]는?', a: '"청소"예요.' },
     { t: '붙이고 고치기 (R)', tag: '바꾸기', say: '끝에 붙일 때는 c(원래, 새 값)을 같은 이름에 다시 넣어요. 칸 하나를 고칠 땐 x[번호] <- 새 값.',
@@ -82,8 +82,8 @@ export default {
       code: 'area <- function(w, h) {\n  return(w * h)\n}\na <- area(3, 4)\ncat(a, area(5, 2), "\\n")', out: '12 10',
       memo: 'cat은 보여 주기, return은 돌려주기.', q: 'area(2, 2) + 1 은?', a: '5예요. 돌려받은 4에 1을 더했어요.' },
     { t: '벡터를 넣으면 칸마다', tag: '함수 + 벡터', say: 'R 함수에 벡터를 넣으면 칸마다 한꺼번에 계산해 줘요. 화씨 = 섭씨 × 9 / 5 + 32.',
-      code: 'toF <- function(c) {\n  return(c * 9 / 5 + 32)\n}\nprint(toF(c(0, 100, 37)))', out: '[1]  32.0 212.0  98.6',
-      memo: '반복 없이도 여러 값을 한 번에.', q: 'toF(c(10, 20))은 몇 개의 값을 돌려줄까요?', a: '2개예요. 50과 68.' }
+      code: 'to_f <- function(cel) {\n  return(cel * 9 / 5 + 32)\n}\nprint(to_f(c(0, 100, 37)))', out: '[1]  32.0 212.0  98.6',
+      memo: '반복 없이도 여러 값을 한 번에. (cel 은 섭씨라는 뜻으로 지은 이름이에요.)', q: 'to_f(c(10, 20))은 몇 개의 값을 돌려줄까요?', a: '2개예요. 50과 68.' }
   ],
   u7: [
     { t: 'nchar()로 글자 수', tag: '문자열', say: '벡터의 칸 수는 length(), 글자 수는 nchar()로 세요. 빈칸도 한 글자예요.',
@@ -95,7 +95,7 @@ export default {
     { t: 'paste()와 toupper()', tag: '글자 도구', say: 'paste()는 빈칸 하나로, paste0()은 빈칸 없이 이어 붙여요. toupper()는 영어를 대문자로 바꿔요.',
       code: 'cat(toupper("hello"), "\\n")\ncat(paste("코딩", "랩"), "\\n")\ncat(paste0("코딩", "랩"), "\\n")', out: 'HELLO\n코딩 랩\n코딩랩',
       memo: 'paste = 띄워 붙이기, paste0 = 딱 붙이기.', q: 'tolower("ABC")는?', a: 'abc예요.' },
-    { t: '한 글자씩 쪼개기', tag: 'strsplit', say: 'strsplit(글자, "")[[1]]은 글자를 한 글자씩 쪼갠 벡터를 줘요. 그다음 for로 하나씩 꺼내요.',
+    { t: '한 글자씩 쪼개기', tag: 'strsplit', say: 'strsplit(글자, "")[[1]]은 글자를 한 글자씩 쪼갠 벡터를 줘요. [[1]]은 「쪼갠 결과 묶음의 첫째 것」을 꺼내는 표시예요(11단원에서 자세히 배워요). 그다음 for로 하나씩 꺼내요.',
       code: 'chars <- strsplit("cat", "")[[1]]\nprint(chars)\nfor (ch in chars) {\n  cat(ch, "-", sep = "")\n}\ncat("\\n")', out: '[1] "c" "a" "t"\nc-a-t-',
       memo: '쪼개면 벡터, 벡터는 for로 훑기.', q: 'length(strsplit("hello", "")[[1]])은?', a: '5예요.' }
   ],
@@ -111,21 +111,21 @@ export default {
       memo: 'next = 다음 차례로, break = 그만.', q: 'next 줄을 지우면 무엇이 나올까요?', a: '1 2 3 4 5 6 7 이에요.' },
     { t: '약수 한 줄로 찾기', tag: '약수', say: 'n %% d == 0 이면 d는 n의 약수예요. 벡터째로 조건을 걸면 반복 없이 약수를 모두 골라내요.',
       code: 'n <- 12\nd <- 1:n\nprint(d[n %% d == 0])', out: '[1]  1  2  3  4  6 12',
-      memo: '약수가 1과 자기 자신뿐이면 소수.', q: '7의 약수는?', a: '1과 7뿐이라 7은 소수예요.' }
+      memo: '약수가 1과 자기 자신, 딱 두 개뿐이면 소수(1은 소수가 아니에요).', q: '7의 약수는?', a: '1과 7뿐이라 7은 소수예요.' }
   ],
   u9: [
-    { t: 'matrix()로 표 만들기', tag: '행렬', say: 'matrix(값, nrow = 줄 수, byrow = TRUE)는 값을 줄부터 채워 표로 만들어요. [,1]은 1번 칸, [1,]은 1번 줄이에요.',
+    { t: 'matrix()로 표 만들기', tag: '행렬', say: 'matrix(값, nrow = 줄 수, byrow = TRUE)는 값을 줄부터 채워 표로 만들어요. [,1]은 1번 세로 칸 전체, [1,]은 1번 가로줄 전체예요.',
       code: 'm <- matrix(1:6, nrow = 2, byrow = TRUE)\nprint(m)', out: '     [,1] [,2] [,3]\n[1,]    1    2    3\n[2,]    4    5    6',
       memo: 'byrow = TRUE 는 "줄부터 채워라".', q: 'nrow = 3 으로 바꾸면 몇 칸짜리 줄이 될까요?', a: '한 줄에 2칸, 3줄이에요.' },
-    { t: 'm[줄, 칸]', tag: '꺼내기', say: '대괄호에 줄과 칸 번호를 쉼표로 써요. 칸 자리를 비우면 그 줄 전체가 나와요.',
+    { t: 'm[줄, 칸]', tag: '꺼내기', say: '대괄호에 가로줄 번호와 세로 칸 번호를 쉼표로 써요. 칸 자리를 비우면 그 줄 전체가 나와요.',
       code: 'm <- matrix(1:6, nrow = 2, byrow = TRUE)\ncat(m[2, 3], "\\n")\nprint(m[1, ])', out: '6\n[1] 1 2 3',
-      memo: '앞이 줄, 뒤가 칸.', q: 'm[, 2]는?', a: '2번 칸 전체, 2와 5예요.' },
+      memo: '앞이 줄, 뒤가 칸.', q: 'm[, 2]는?', a: '2번 세로 칸 전체, 2와 5예요.' },
     { t: 'rowSums와 colSums', tag: '합계', say: 'rowSums()는 줄마다, colSums()는 칸마다 합을 구해요. 반복 없이 한 번에 돼요.',
       code: 'm <- matrix(c(80, 90, 70, 60), nrow = 2, byrow = TRUE)\nprint(rowSums(m))\nprint(colSums(m))', out: '[1] 170 130\n[1] 150 150',
       memo: 'row = 가로 줄, col = 세로 칸.', q: '줄마다 평균은 무엇으로 구할까요?', a: 'rowMeans(m)이에요.' },
     { t: '줄과 칸 두 겹 돌기', tag: '표 훑기', say: '바깥 반복은 줄 번호, 안쪽 반복은 칸 번호를 돌면 표의 모든 칸을 차례로 만나요.',
       code: 'm <- matrix(1:6, nrow = 2, byrow = TRUE)\nfor (i in 1:nrow(m)) {\n  for (j in 1:ncol(m)) {\n    cat(m[i, j], "")\n  }\n  cat("\\n")\n}', out: '1 2 3\n4 5 6',
-      memo: 'nrow = 줄 수, ncol = 칸 수.', q: '안쪽 cat("\\n")을 바깥 반복 밖으로 옮기면?', a: '1 2 3 4 5 6 이 한 줄에 나와요.' }
+      memo: 'nrow = 줄 수, ncol = 칸 수.', q: '줄을 바꾸는 cat("\\n")을 바깥 반복이 끝난 뒤로 옮기면?', a: '1 2 3 4 5 6 이 한 줄에 나와요.' }
   ],
   u10: [
     { t: '%in%로 있는지 묻기', tag: '찾기', say: '값 %in% 벡터 는 그 값이 들어 있으면 TRUE, 없으면 FALSE예요.',
@@ -166,7 +166,7 @@ export default {
       code: 'who <- c("민지", "준호")\nscores <- c(90, 85)\nfor (i in 1:length(who)) {\n  cat(who[i], scores[i], "\\n")\n}', out: '민지 90\n준호 85',
       memo: '같은 번호 = 같은 사람.', q: '세 번째 학생을 더하려면?', a: '두 벡터 모두에 c( )로 하나씩 붙여요.' },
     { t: '짜는 순서 ④ 보기 좋게 (R)', tag: '꾸미기', say: 'round(값, 1)은 소수 첫째 자리까지 반올림해요. sprintf()는 %d·%s 자리에 값을 넣어 글자를 만들어요.',
-      code: 'avg <- 81.6666\ncat("평균:", round(avg, 1), "점\\n")\ncat(sprintf("%d번 %s: %d점", 1L, "민지", 90L), "\\n")', out: '평균: 81.7 점\n1번 민지: 90점',
+      code: 'avg <- 81.6666\ncat("평균:", round(avg, 1), "점\\n")\ncat(sprintf("%d번 %s: %d점", 1, "민지", 90), "\\n")', out: '평균: 81.7 점\n1번 민지: 90점',
       memo: '계산은 그대로, 보여 줄 때만 다듬어요.', q: 'round(3.14159, 2)는?', a: '3.14예요.' }
   ]
 };

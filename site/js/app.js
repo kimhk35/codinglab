@@ -279,6 +279,7 @@ async function onRun() {
     else fb.textContent = '표시된 줄을 살펴본 뒤 다시 실행하세요.';
   }
   else if (g.status === 'wrong') { $('runState').textContent = '실행 완료'; renderDiff(g.mismatch); fb.textContent = mismatchMessage(g.mismatch); }
+  else if (g.status === 'typed') { $('runState').textContent = '거의 다 왔어요'; fb.textContent = `결과는 맞게 나왔어요. 그런데 답 숫자 ${g.nums.join(', ')}을(를) 코드에 직접 적었어요. 이 수는 코드가 계산해서 만들도록 바꿔 보세요.`; }
   else if (g.status === 'pass') {
     $('runState').textContent = '실행 완료'; fb.textContent = '✓ 도전 과제 완료!';
     const was = progress.isDone(lang, l.id), full = unitFull(l);

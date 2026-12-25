@@ -84,12 +84,12 @@ export const errors = [
     out: '9', see: ['t-index', 't-arith', 'e-index-zero'], unit: 'u5'
   },
   {
-    id: 'e-index-2d', cat: '칸 번호', k: '표에 없는 줄을 꺼냈어요', s: 'Index in position 1 exceeds array bounds.',
+    id: 'e-index-2d', cat: '칸 번호', k: '표에 없는 줄을 꺼냈어요', s: 'Index in position 1 exceeds array bounds. Index must not exceed 2.',
     match: 'Index in position \\d+ exceeds array bounds',
     easy: '표(2차원 행렬)에 없는 줄 번호나 칸 번호를 썼어요.',
-    why: 'A(줄, 칸) 에서 앞 번호는 줄, 뒤 번호는 칸이에요. 「position 1」은 앞 번호(줄)가, 「position 2」는 뒤 번호(칸)가 너무 크다는 뜻이에요. size(A) 로 표의 크기를 먼저 확인하세요.',
+    why: 'A(줄, 칸) 에서 앞 번호는 줄, 뒤 번호는 칸이에요. 「position 1」은 앞 번호(줄)가, 「position 2」는 뒤 번호(칸)가 너무 크다는 뜻이에요. 뒷문장 「Index must not exceed 2」는 「번호는 2를 넘을 수 없어요」라는 뜻이에요. size(A) 로 표의 크기를 먼저 확인하세요.',
     bad: "A = [1 2; 3 4];\nfprintf('%d\\n', A(3, 1))",
-    err: 'Index in position 1 exceeds array bounds',
+    err: 'Index in position 1 exceeds array bounds. Index must not exceed 2.',
     good: "A = [1 2; 3 4];\nfprintf('%d\\n', A(2, 1))",
     out: '3', see: ['t-index', 't-boundary', 'e-index-over'], unit: 'u9'
   },
@@ -104,8 +104,9 @@ export const errors = [
   },
   {
     id: 'e-shadow', cat: '칸 번호', k: '함수 이름을 변수 이름으로 썼어요', s: 'Index exceeds the number of array elements. Index must not exceed 1.',
+    match: 'appears to be both a function and a variable',
     easy: 'sum 이라는 변수를 만든 뒤 sum() 함수를 부르니, MATLAB이 함수 대신 변수의 칸을 꺼내려 했어요.',
-    why: 'sum = 0 처럼 함수 이름(sum·max·length·disp 등)을 변수 이름으로 쓰면, 그 뒤로 sum(…) 은 「sum 변수의 칸 꺼내기」가 돼요. 변수 이름을 total 처럼 바꾸고, 이미 만들었다면 clear sum 으로 지우세요.',
+    why: "sum = 0 처럼 함수 이름(sum·max·length·disp 등)을 변수 이름으로 쓰면, 그 뒤로 sum(…) 은 「sum 변수의 칸 꺼내기」가 돼요. MATLAB은 오류 아래에 「'sum' appears to be both a function and a variable」(sum 이 함수이기도 하고 변수이기도 해요)라는 안내를 함께 보여 주기도 해요. 변수 이름을 total 처럼 바꾸고, 이미 만들었다면 clear sum 으로 지우세요.",
     bad: "sum = 0;\nt = [1 2 3];\nfprintf('%d\\n', sum(t))",
     err: 'Index exceeds the number of array elements. Index must not exceed 1.',
     good: "total = 0;\nt = [1 2 3];\nfprintf('%d\\n', sum(t))",
@@ -305,12 +306,12 @@ export const errors = [
     out: '5', see: ['t-index', 't-type', 'e-cell-plus'], unit: 'u5'
   },
   {
-    id: 'e-cell-assign', cat: '구조체·셀', k: '셀 상자째 수 묶음에 넣었어요', s: 'Conversion to double from cell is not possible.',
-    match: 'Conversion to double from cell is not possible',
+    id: 'e-cell-assign', cat: '구조체·셀', k: '셀 상자째 수 묶음에 넣었어요', s: "Unable to perform assignment because value of type 'cell' is not convertible to 'double'.",
+    match: "Conversion to double from cell is not possible|value of type 'cell' is not convertible to 'double'",
     easy: '수 묶음의 칸에 셀에서 ( ) 로 꺼낸 「상자째」를 넣으려 했어요.',
-    why: 'zeros 로 만든 묶음에는 수만 들어가요. data(1) 은 셀 상자라서 수 칸에 넣을 수 없어요. data{1} 처럼 중괄호로 안의 수를 꺼내 넣으세요.',
+    why: 'zeros 로 만든 묶음에는 수만 들어가요. data(1) 은 셀 상자라서 수 칸에 넣을 수 없어요. data{1} 처럼 중괄호로 안의 수를 꺼내 넣으세요. 옛 MATLAB 판에서는 같은 잘못을 「Conversion to double from cell is not possible.」로 보여 줘요.',
     bad: "data = {80, 90, 70};\nscores = zeros(1, 3);\nscores(1) = data(1);\nfprintf('%d\\n', scores(1))",
-    err: 'Conversion to double from cell is not possible.',
+    err: "Unable to perform assignment because value of type 'cell' is not convertible to 'double'.",
     good: "data = {80, 90, 70};\nscores = zeros(1, 3);\nscores(1) = data{1};\nfprintf('%d\\n', scores(1))",
     out: '80', see: ['t-type', 't-assign', 'e-cell-plus'], unit: 'u7'
   },
@@ -415,7 +416,7 @@ export const errors = [
 
 export const odd = [
   {
-    id: 'o-semicolon', cat: '출력', k: '안 보여 주려던 값이 튀어나와요', s: '줄 끝 ; 빠짐 → a = 3 이 보임',
+    id: 'o-semicolon', cat: '출력', k: '안 보여 주려던 값이 튀어나와요', s: '줄 끝에 ; 가 빠지면 a = 3 이 보여요',
     easy: '마지막 결과만 보여 주려 했는데, 중간에 만든 변수 a 의 값까지 「a =」 와 함께 보여요.',
     why: 'MATLAB은 줄 끝에 세미콜론(;)이 없으면 그 줄의 결과를 화면에 보여 줘요. 계산만 하고 보이지 않게 하려면 줄 끝에 ; 를 붙이세요. 거꾸로 중간값을 확인할 때는 일부러 빼도 좋아요.',
     bad: "a = 3\nb = a * 2;\nfprintf('%d\\n', b)",
@@ -433,7 +434,7 @@ export const odd = [
     out: '20', see: ['t-index', 't-boundary', 'e-index-zero'], unit: 'u5'
   },
   {
-    id: 'o-column', cat: '묶음', k: '가로로 보여 주려 했는데 세로로 나와요', s: '[1; 2; 3] 은 세로 묶음',
+    id: 'o-column', cat: '묶음', k: '가로로 보여 주려 했는데 세로로 나와요', s: '[1; 2; 3] 은 세로 묶음이에요',
     easy: '1 2 3 을 한 줄에 보여 주려 했는데 한 줄에 하나씩 세로로 나와요.',
     why: '대괄호 안에서 띄어쓰기(또는 쉼표)는 「옆 칸」, 세미콜론은 「다음 줄」이에요. [1; 2; 3] 은 세로 묶음이에요. 가로로 만들려면 [1 2 3] 으로 쓰거나, 작은따옴표 \' 를 붙여 v\' 처럼 가로세로를 뒤집으세요(전치).',
     bad: 'v = [1; 2; 3];\ndisp(v)',
@@ -550,7 +551,7 @@ export const odd = [
     out: '1\n2', see: ['t-for', 't-break', 't-loop'], unit: 'u8'
   },
   {
-    id: 'o-range-down', cat: '반복', k: '거꾸로 세는 반복이 한 번도 안 돌아요', s: '3:1 은 빈 묶음',
+    id: 'o-range-down', cat: '반복', k: '거꾸로 세는 반복이 한 번도 안 돌아요', s: '3:1 은 빈 묶음이에요',
     easy: '3, 2, 1 을 세고 발사하려 했는데 「발사!」 만 나와요.',
     why: '3:1 은 「3부터 1씩 커지며 1까지」라서 하나도 없는 빈 묶음이에요. 거꾸로 세려면 가운데에 간격 -1 을 넣어 3:-1:1 로 쓰세요.',
     bad: "for i = 3:1\n    fprintf('%d\\n', i)\nend\nfprintf('발사!\\n')",

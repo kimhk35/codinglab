@@ -14,7 +14,7 @@ export default [
   },
   {
     id: 'py-u1-08', unit: 'u1', kind: 'write', title: '소수점 자리 맞춰 가격표 만들기', time: 7,
-    lead: '나눗셈 결과는 10000 / 3 = 3333.3333…처럼 길어질 수 있어요. round(값, 1)은 소수 첫째 자리까지 반올림해 줘요. round(값)처럼 자리를 안 쓰면 정수로 반올림해요.',
+    lead: '나눗셈 결과는 10000 / 3 = 3333.3333…처럼 길어질 수 있어요. round(값, 1)은 소수 첫째 자리까지 반올림해 줘요. round(값)처럼 자리를 안 쓰면 정수로 반올림해요. 단, 딱 절반(2.5)일 때는 짝수 쪽(2)으로 가요. 사전 「round(2.5) 가 3 이 아니라 2 예요」를 보세요.',
     task: '3개 묶음이 10000원, 7개 묶음이 25000원이에요. 한 개당 가격을 소수 첫째 자리까지 보여 주세요.\n3개 묶음 1개당 3333.3\n7개 묶음 1개당 3571.4',
     hints: ['한 개당 가격은 묶음 값 / 개수예요.', 'round(10000 / 3, 1) 은 3333.3이에요.', 'print("3개 묶음 1개당", round(10000 / 3, 1))\nprint("7개 묶음 1개당", round(25000 / 7, 1))'],
     starter: '# 한 개당 가격을 소수 첫째 자리까지 보여 주세요\n',
@@ -26,19 +26,19 @@ export default [
   // ---------- 2단원 변수와 계산 (+2) ----------
   {
     id: 'py-u2-07', unit: 'u2', kind: 'blank', title: '거스름돈을 동전으로 나누기', time: 6,
-    lead: '// 는 나눗셈의 몫, % 는 나머지예요. 780원을 500원짜리로 바꾸면 780 // 500 = 1개, 남는 돈은 780 % 500 = 280원이에요. 이렇게 큰 동전부터 차례로 바꿔 나가요.',
+    lead: '// 는 나눗셈의 몫, % 는 나머지예요. 780원을 500원짜리로 바꾸면 780 // 500 = 1개, 남는 돈은 780 % 500 = 280원이에요. 이렇게 큰 동전부터 차례로 바꿔 나가요. 마지막 세 줄의 str(수)는 수를 글자로 바꿔 줘요. 글자끼리는 + 로 빈칸 없이 이어 붙일 수 있어서, str(1) + "개" 는 1개가 돼요.',
     task: '빈칸을 채워 780원이 500원 1개, 100원 2개, 10원 8개로 나뉘게 하세요.',
     hints: ['100원짜리 개수는 남은 돈을 100으로 나눈 몫이에요.', '몫을 구하는 기호는 // 예요.', 'c100 = money // 100'],
     starter: 'money = 780\nc500 = money // 500\nmoney = money % 500\nc100 = money ___ 100\nmoney = money % 100\nc10 = money // 10\nprint("500원", str(c500) + "개")\nprint("100원", str(c100) + "개")\nprint("10원", str(c10) + "개")',
     solution: 'money = 780\nc500 = money // 500\nmoney = money % 500\nc100 = money // 100\nmoney = money % 100\nc10 = money // 10\nprint("500원", str(c500) + "개")\nprint("100원", str(c100) + "개")\nprint("10원", str(c10) + "개")',
     cases: [{ stdin: [], expected: '500원 1개\n100원 2개\n10원 8개' }],
-    note: 'a // b 몫 · a % b 나머지'
+    note: 'a // b 몫 · a % b 나머지 · str(1) + "개" → 1개 (수를 글자로 바꿔 빈칸 없이 붙이기)'
   },
   {
     id: 'py-u2-08', unit: 'u2', kind: 'write', title: '분을 시간과 분으로 바꾸기', time: 7,
-    lead: '1시간은 60분이에요. 분을 60으로 나눈 몫이 시간, 나머지가 남는 분이에요.',
-    task: '분을 입력받아 "2시간 5분"처럼 보여 주세요. 125를 넣으면 2시간 5분, 59를 넣으면 0시간 59분이에요.',
-    hints: ['m = int(input()) 으로 분을 받아요.', '시간은 m // 60, 남는 분은 m % 60 이에요.', 'm = int(input())\nprint(str(m // 60) + "시간", str(m % 60) + "분")'],
+    lead: '1시간은 60분이에요. 분을 60으로 나눈 몫이 시간, 나머지가 남는 분이에요. 앞 실습에서 본 str()을 다시 써요. print(2, "시간")은 "2 시간"처럼 띄어 쓰지만, str(2) + "시간"은 수를 글자로 바꿔 빈칸 없이 붙여서 "2시간"이 돼요.',
+    task: '분을 입력받아 "2시간 5분"처럼 보여 주세요(수와 "시간" 사이에 빈칸이 없어요). 125를 넣으면 2시간 5분, 59를 넣으면 0시간 59분이에요.',
+    hints: ['m = int(input()) 으로 분을 받아요. 시간은 m // 60, 남는 분은 m % 60 이에요.', 'str(m // 60) + "시간" 처럼 수를 글자로 바꿔 붙이고, 시간과 분 사이는 print의 쉼표로 띄어요.', 'm = int(input())\nprint(str(m // 60) + "시간", str(m % 60) + "분")'],
     starter: '# 분을 입력받아 시간과 분으로 바꿔 보여 주세요\n',
     solution: 'm = int(input())\nprint(str(m // 60) + "시간", str(m % 60) + "분")',
     cases: [{ stdin: ['125'], expected: '2시간 5분' }, { stdin: ['59'], expected: '0시간 59분' }, { stdin: ['60'], expected: '1시간 0분' }],
@@ -303,9 +303,9 @@ export default [
     lead: '리스트 안에 리스트를 넣으면 표처럼 줄과 칸이 생겨요. 바깥 리스트의 한 칸이 표의 한 줄이에요. 여기서 "O"는 빈 좌석, "X"는 찬 좌석이에요.',
     task: '실행해 보고 줄 수와 칸 수가 어떻게 나왔는지 확인해 보세요.',
     hints: ['seats[0]은 첫째 줄 전체예요.', 'len(seats)는 줄 수, len(seats[0])은 첫 줄의 칸 수예요.', '그대로 실행하면 완료돼요.'],
-    starter: 'seats = [["O", "X", "O"],\n         ["X", "X", "O"]]\nprint(seats[0])\nprint(seats[1])\nprint(len(seats), "줄", len(seats[0]), "칸")',
-    solution: 'seats = [["O", "X", "O"],\n         ["X", "X", "O"]]\nprint(seats[0])\nprint(seats[1])\nprint(len(seats), "줄", len(seats[0]), "칸")',
-    cases: [{ stdin: [], expected: "['O', 'X', 'O']\n['X', 'X', 'O']\n2 줄 3 칸" }],
+    starter: 'seats = [["O", "X", "O"],\n         ["X", "X", "O"]]\nprint(seats[0])\nprint(seats[1])\nprint(f"{len(seats)}줄 {len(seats[0])}칸")',
+    solution: 'seats = [["O", "X", "O"],\n         ["X", "X", "O"]]\nprint(seats[0])\nprint(seats[1])\nprint(f"{len(seats)}줄 {len(seats[0])}칸")',
+    cases: [{ stdin: [], expected: "['O', 'X', 'O']\n['X', 'X', 'O']\n2줄 3칸" }],
     note: '표[줄] — 한 줄 전체'
   },
   {
@@ -373,7 +373,7 @@ export default [
     lead: '표 전체에서 가장 큰 값을 찾으려면 줄과 칸을 모두 돌며, 지금까지의 최고보다 크면 값과 자리를 함께 기억해 둬요. 사람에게 보여 줄 때는 0이 아니라 1부터 세요.',
     task: 'table = [[3, 8, 1], [9, 2, 7], [4, 6, 5]]에서 가장 큰 값과 자리를 "가장 큰 값 9: 2줄 1칸"처럼 보여 주세요.',
     hints: ['best = table[0][0], br = 0, bc = 0 으로 시작해요.', 'for r in range(3): for c in range(3): 안에서 table[r][c] > best 이면 셋 다 바꿔요.', 'table = [[3, 8, 1], [9, 2, 7], [4, 6, 5]]\nbest = table[0][0]\nbr = 0\nbc = 0\nfor r in range(len(table)):\n    for c in range(len(table[r])):\n        if table[r][c] > best:\n            best = table[r][c]\n            br = r\n            bc = c\nprint(f"가장 큰 값 {best}: {br + 1}줄 {bc + 1}칸")'],
-    starter: '# 표에서 가장 큰 값과 그 자리를 찾아보세요\n',
+    starter: 'table = [[3, 8, 1], [9, 2, 7], [4, 6, 5]]\nbest = table[0][0]\nbr = 0\nbc = 0\n# ① 줄 번호 r, 칸 번호 c 로 두 겹 for를 돌아요\n# ② table[r][c] 가 best보다 크면 best, br, bc 셋을 모두 바꿔요\n# ③ 사람에게는 1부터 세어 br + 1, bc + 1 로 보여 줘요\n',
     solution: 'table = [[3, 8, 1], [9, 2, 7], [4, 6, 5]]\nbest = table[0][0]\nbr = 0\nbc = 0\nfor r in range(len(table)):\n    for c in range(len(table[r])):\n        if table[r][c] > best:\n            best = table[r][c]\n            br = r\n            bc = c\nprint(f"가장 큰 값 {best}: {br + 1}줄 {bc + 1}칸")',
     cases: [{ stdin: [], expected: '가장 큰 값 9: 2줄 1칸' }],
     note: '값과 자리를 함께 기억해요.'
@@ -395,9 +395,9 @@ export default [
     lead: '리스트.index(값)은 그 값이 몇 번 자리에 있는지 알려 줘요. 자리는 0부터라서 사람에게 보여 줄 때는 1을 더해요.',
     task: '예제를 그대로 실행해 보세요.',
     hints: ['fruits.index("귤")은 2예요.', '사람 말로는 세 번째라서 + 1 해요.', '그대로 실행하면 완료돼요.'],
-    starter: 'fruits = ["사과", "배", "귤", "포도"]\nprint(fruits.index("귤"))\nprint(fruits.index("귤") + 1, "번째")',
-    solution: 'fruits = ["사과", "배", "귤", "포도"]\nprint(fruits.index("귤"))\nprint(fruits.index("귤") + 1, "번째")',
-    cases: [{ stdin: [], expected: '2\n3 번째' }],
+    starter: 'fruits = ["사과", "배", "귤", "포도"]\nprint(fruits.index("귤"))\nk = fruits.index("귤") + 1\nprint(f"{k}번째")',
+    solution: 'fruits = ["사과", "배", "귤", "포도"]\nprint(fruits.index("귤"))\nk = fruits.index("귤") + 1\nprint(f"{k}번째")',
+    cases: [{ stdin: [], expected: '2\n3번째' }],
     note: '리스트.index(값) — 자리 번호(0부터)'
   },
   {
@@ -412,12 +412,12 @@ export default [
   },
   {
     id: 'py-u10-04', unit: 'u10', kind: 'blank', title: '가장 작은 값의 자리', time: 6,
-    lead: '가장 작은 값의 자리를 찾을 때는 "지금까지 가장 작은 자리" pos를 0으로 두고, 더 작은 값을 만나면 pos를 바꿔요.',
-    task: '빈칸을 채워 "가장 작은 값 1, 자리 3"이 나오게 하세요.',
+    lead: '가장 작은 값의 자리를 찾을 때는 "지금까지 가장 작은 자리" pos를 0으로 두고, 더 작은 값을 만나면 pos를 바꿔요. 여기서는 코드 속 자리 번호(0부터 셈)를 그대로 보여 줘요.',
+    task: '빈칸을 채워 "가장 작은 값 1, 자리 번호 3"이 나오게 하세요. 1은 네 번째 칸이라 자리 번호가 3이에요.',
     hints: ['지금 칸이 지금까지의 최소보다 "작으면" 바꿔요.', '"작다"를 나타내는 기호예요.', 'if nums[i] < nums[pos]:'],
-    starter: 'nums = [7, 3, 9, 1, 5]\npos = 0\nfor i in range(len(nums)):\n    if nums[i] ___ nums[pos]:\n        pos = i\nprint(f"가장 작은 값 {nums[pos]}, 자리 {pos}")',
-    solution: 'nums = [7, 3, 9, 1, 5]\npos = 0\nfor i in range(len(nums)):\n    if nums[i] < nums[pos]:\n        pos = i\nprint(f"가장 작은 값 {nums[pos]}, 자리 {pos}")',
-    cases: [{ stdin: [], expected: '가장 작은 값 1, 자리 3' }],
+    starter: 'nums = [7, 3, 9, 1, 5]\npos = 0\nfor i in range(len(nums)):\n    if nums[i] ___ nums[pos]:\n        pos = i\nprint(f"가장 작은 값 {nums[pos]}, 자리 번호 {pos}")',
+    solution: 'nums = [7, 3, 9, 1, 5]\npos = 0\nfor i in range(len(nums)):\n    if nums[i] < nums[pos]:\n        pos = i\nprint(f"가장 작은 값 {nums[pos]}, 자리 번호 {pos}")',
+    cases: [{ stdin: [], expected: '가장 작은 값 1, 자리 번호 3' }],
     note: '값 대신 자리를 기억하면 값도 자리도 알 수 있어요.'
   },
   {
@@ -443,7 +443,7 @@ export default [
   {
     id: 'py-u10-07', unit: 'u10', kind: 'write', title: '선택 정렬', time: 10,
     lead: '선택 정렬은 남은 수 가운데 가장 작은 것을 골라 맨 앞과 맞바꾸는 일을 되풀이해요. 앞에서 배운 "가장 작은 값의 자리"와 "맞바꾸기"를 합친 거예요. sorted()는 쓰지 말고 직접 짜 보세요.',
-    task: '첫 줄에 개수, 그다음 줄부터 수를 입력받아 작은 수부터 한 줄에 띄어 써서 보여 주세요. 5, 4, 1, 3, 9, 2를 넣으면 "1 2 3 4 9"예요.',
+    task: '첫 줄에 개수, 그다음 줄부터 수를 입력받아 작은 수부터 한 줄에 띄어 써서 보여 주세요. 5(개수), 4, 1, 3, 9, 2를 넣으면 "1 2 3 4 9"예요.',
     hints: ['for i in range(n): 마다 pos = i 로 두고, j를 i + 1 부터 돌며 더 작은 자리를 찾아요.', '찾은 뒤 nums[i], nums[pos] = nums[pos], nums[i]', 'n = int(input())\nnums = []\nfor k in range(n):\n    nums.append(int(input()))\nfor i in range(n):\n    pos = i\n    for j in range(i + 1, n):\n        if nums[j] < nums[pos]:\n            pos = j\n    nums[i], nums[pos] = nums[pos], nums[i]\nprint(*nums)'],
     starter: '# 선택 정렬을 직접 짜 보세요\n',
     solution: 'n = int(input())\nnums = []\nfor k in range(n):\n    nums.append(int(input()))\nfor i in range(n):\n    pos = i\n    for j in range(i + 1, n):\n        if nums[j] < nums[pos]:\n            pos = j\n    nums[i], nums[pos] = nums[pos], nums[i]\nprint(*nums)',
@@ -452,7 +452,7 @@ export default [
   },
   {
     id: 'py-u10-08', unit: 'u10', kind: 'write', title: '점수 순위표 만들기', time: 10,
-    lead: '(점수, 이름)처럼 괄호로 값을 묶은 것을 튜플이라고 해요. 튜플이 든 리스트를 sort(reverse=True)로 정렬하면 첫 값(점수)이 큰 순서로 줄을 서요. 이번에는 Python에 들어 있는 정렬을 써요.',
+    lead: '(점수, 이름)처럼 괄호로 값을 묶은 것을 튜플이라고 해요. 튜플이 든 리스트를 sort(reverse=True)로 정렬하면 첫 값(점수)이 큰 순서로 줄을 서요. 점수가 같으면 이름도 거꾸로(하→가) 줄 서요. 이번에는 Python에 들어 있는 정렬을 써요.',
     task: '첫 줄에 학생 수, 그다음에는 학생마다 이름 한 줄, 점수 한 줄을 입력받아 점수가 높은 순서로 "1등 민수 95"처럼 보여 주세요.',
     hints: ['pairs = [] 에 pairs.append((score, name)) 으로 모아요.', 'pairs.sort(reverse=True) 로 큰 순서로 정렬해요.', 'n = int(input())\npairs = []\nfor i in range(n):\n    name = input()\n    score = int(input())\n    pairs.append((score, name))\npairs.sort(reverse=True)\nfor i in range(n):\n    score, name = pairs[i]\n    print(f"{i + 1}등 {name} {score}")'],
     starter: '# 점수 순위표를 만들어 보세요\n',
@@ -535,9 +535,9 @@ export default [
   {
     id: 'py-u11-08', unit: 'u11', kind: 'write', title: '기록 여러 개 다루기', time: 9,
     lead: '사전을 리스트에 여러 개 담으면 학생 명단처럼 쓸 수 있어요. 리스트로 한 명씩 꺼내고, 사전 이름표로 정보를 꺼내요.',
-    task: '첫 줄에 학생 수, 그다음 학생마다 이름과 점수를 입력받아요. 80점 이상인 학생 이름을 차례로 보여 주고, 마지막에 "합격 2명"처럼 보여 주세요.',
+    task: '첫 줄에 학생 수, 그다음 학생마다 이름과 점수를 입력받아요. 80점 이상인 학생 이름을 차례로 보여 주고, 마지막에 "합격 2명"처럼 보여 주세요. 입력이 3, 지민, 90, 민수, 75, 서연, 82이면 이렇게 나와요.\n지민\n서연\n합격 2명',
     hints: ['students = [] 에 students.append({"이름": name, "점수": score}) 로 모아요.', 'for s in students: 안에서 s["점수"] >= 80 이면 s["이름"]을 출력하고 세요.', 'n = int(input())\nstudents = []\nfor i in range(n):\n    name = input()\n    score = int(input())\n    students.append({"이름": name, "점수": score})\npassed = 0\nfor s in students:\n    if s["점수"] >= 80:\n        print(s["이름"])\n        passed = passed + 1\nprint(f"합격 {passed}명")'],
-    starter: '# 학생 기록 여러 개를 다뤄 보세요\n',
+    starter: 'n = int(input())\nstudents = []\nfor i in range(n):\n    name = input()\n    score = int(input())\n    # ① {"이름": name, "점수": score} 사전을 students에 append 하세요\n\n# ② passed = 0 에서 시작해, students를 돌며 80점 이상인 학생 이름을 출력하고 세요\n\n# ③ "합격 2명" 모양으로 출력하세요\n',
     solution: 'n = int(input())\nstudents = []\nfor i in range(n):\n    name = input()\n    score = int(input())\n    students.append({"이름": name, "점수": score})\npassed = 0\nfor s in students:\n    if s["점수"] >= 80:\n        print(s["이름"])\n        passed = passed + 1\nprint(f"합격 {passed}명")',
     cases: [{ stdin: ['3', '지민', '90', '민수', '75', '서연', '82'], expected: '지민\n서연\n합격 2명' }, { stdin: ['2', '하늘', '60', '바다', '70'], expected: '합격 0명' }],
     note: '사전이 든 리스트 = 기록 명단'
@@ -552,7 +552,7 @@ export default [
     starter: '# 용돈 기록장 1단계: 들어온 돈과 나간 돈을 나눠 더해 보세요\n',
     solution: 'n = int(input())\nincome = 0\nspend = 0\nfor i in range(n):\n    money = int(input())\n    if money > 0:\n        income = income + money\n    else:\n        spend = spend - money\nprint(f"들어온 돈 {income}원")\nprint(f"나간 돈 {spend}원")',
     cases: [{ stdin: ['4', '10000', '-3000', '-1500', '2000'], expected: '들어온 돈 12000원\n나간 돈 4500원' }, { stdin: ['2', '-500', '-700'], expected: '들어온 돈 0원\n나간 돈 1200원' }],
-    note: '- 음수 = 양수(빼기 빼기는 더하기)'
+    note: 'spend - (-3000) 은 spend + 3000 이에요. 음수를 빼면 더하는 것과 같아요.'
   },
   {
     id: 'py-p-05', unit: 'p', kind: 'write', title: '용돈 기록장 ② 남은 돈과 가장 큰 지출', time: 10,
@@ -567,7 +567,7 @@ export default [
   {
     id: 'py-p-06', unit: 'p', kind: 'write', title: '용돈 기록장 ③ 항목별 합계 보고서', time: 12,
     lead: '마지막 3단계예요. 이번에는 쓴 돈마다 항목(간식, 교통…)을 함께 적어요. 사전에 항목별로 더해 두면 보고서를 만들 수 있어요. 사전은 처음 넣은 차례대로 꺼내져요.',
-    task: '첫 줄에 기록 수, 그다음 기록마다 항목 한 줄, 금액 한 줄을 입력받아 아래 모양으로 보여 주세요.\n=== 지출 보고서 ===\n간식 3500원\n교통 1250원\n책 9000원\n합계 13750원',
+    task: '첫 줄에 기록 수, 그다음 기록마다 항목 한 줄, 금액 한 줄을 입력받아요. 입력이 4, 간식, 1500, 교통, 1250, 간식, 2000, 책, 9000이면(간식이 두 번 나와서 더해요) 아래 모양으로 보여 주세요.\n=== 지출 보고서 ===\n간식 3500원\n교통 1250원\n책 9000원\n합계 13750원',
     hints: ['total = {} 에 total[item] = total.get(item, 0) + money 로 모아요.', 'for item, money in total.items(): 로 줄마다 출력해요.', 'n = int(input())\ntotal = {}\nfor i in range(n):\n    item = input()\n    money = int(input())\n    total[item] = total.get(item, 0) + money\nprint("=== 지출 보고서 ===")\nfor item, money in total.items():\n    print(f"{item} {money}원")\nprint(f"합계 {sum(total.values())}원")'],
     starter: '# 용돈 기록장 3단계: 항목별 합계 보고서를 만들어 보세요\n',
     solution: 'n = int(input())\ntotal = {}\nfor i in range(n):\n    item = input()\n    money = int(input())\n    total[item] = total.get(item, 0) + money\nprint("=== 지출 보고서 ===")\nfor item, money in total.items():\n    print(f"{item} {money}원")\nprint(f"합계 {sum(total.values())}원")',
@@ -621,7 +621,7 @@ export default [
   {
     id: 'py-p-11', unit: 'p', kind: 'write', title: '가게 재고 관리 ② 팔고 채우기', time: 12,
     lead: '2단계에서는 "팔기 연필 3", "채우기 공책 5" 같은 명령을 한 줄씩 받아 재고를 바꿔요. 글자.split()으로 세 조각으로 나눠 쓰면 돼요. 가진 것보다 많이 팔 수는 없어요.',
-    task: '처음 재고는 연필 10, 지우개 5, 공책 3이에요. 첫 줄에 명령 수, 그다음 줄부터 명령을 받아 처리하고 마지막에 재고를 보여 주세요. 모자라면 "공책 재고가 모자라요"를 보여 주고 그 명령은 건너뛰어요.',
+    task: '처음 재고는 연필 10, 지우개 5, 공책 3이에요. 첫 줄에 명령 수, 그다음 줄부터 명령을 받아 처리하고 마지막에 재고를 "연필 7개"처럼 보여 주세요. 모자라면 "(물건 이름) 재고가 모자라요"를 보여 주고 그 명령은 건너뛰어요. 입력이 3, 팔기 연필 3, 팔기 공책 5, 채우기 공책 5이면 이렇게 나와요.\n공책 재고가 모자라요\n연필 7개\n지우개 5개\n공책 8개',
     hints: ['cmd, name, num = input().split() 후 num = int(num)', 'cmd == "팔기" 이면 stock[name] < num 인지 먼저 보고, 아니면 빼요. "채우기"면 더해요.', 'stock = {"연필": 10, "지우개": 5, "공책": 3}\nn = int(input())\nfor i in range(n):\n    cmd, name, num = input().split()\n    num = int(num)\n    if cmd == "팔기":\n        if stock[name] < num:\n            print(f"{name} 재고가 모자라요")\n        else:\n            stock[name] = stock[name] - num\n    elif cmd == "채우기":\n        stock[name] = stock[name] + num\nfor name, count in stock.items():\n    print(f"{name} {count}개")'],
     starter: 'stock = {"연필": 10, "지우개": 5, "공책": 3}\n\n# 가게 재고 관리 2단계: 팔기·채우기 명령을 처리해 보세요\n',
     solution: 'stock = {"연필": 10, "지우개": 5, "공책": 3}\nn = int(input())\nfor i in range(n):\n    cmd, name, num = input().split()\n    num = int(num)\n    if cmd == "팔기":\n        if stock[name] < num:\n            print(f"{name} 재고가 모자라요")\n        else:\n            stock[name] = stock[name] - num\n    elif cmd == "채우기":\n        stock[name] = stock[name] + num\nfor name, count in stock.items():\n    print(f"{name} {count}개")',
@@ -631,7 +631,7 @@ export default [
   {
     id: 'py-p-12', unit: 'p', kind: 'write', title: '가게 재고 관리 ③ 모자란 물건 알림 보고서', time: 12,
     lead: '마지막 단계예요. 2단계에 이어 보고서 머리줄을 붙이고, 3개보다 적게 남은 물건을 모아 "채워야 할 물건"으로 알려 줘요. 이것까지 끝내면 100개 실습을 모두 마친 거예요!',
-    task: '명령을 처리한 뒤 아래 모양으로 보여 주세요(남은 게 3개보다 적으면 채워야 할 물건). 없으면 "채워야 할 물건 없음"이에요.\n=== 재고 보고서 ===\n연필 7개\n지우개 1개\n공책 3개\n채워야 할 물건: 지우개',
+    task: '명령을 처리한 뒤 아래 모양으로 보여 주세요(남은 게 3개보다 적으면 채워야 할 물건). 없으면 "채워야 할 물건 없음"이에요. 입력이 2, 팔기 연필 3, 팔기 지우개 4이면 이렇게 나와요.\n=== 재고 보고서 ===\n연필 7개\n지우개 1개\n공책 3개\n채워야 할 물건: 지우개',
     hints: ['2단계 코드 뒤에 print("=== 재고 보고서 ===") 를 넣고 재고를 출력해요.', 'low = [] 에 count < 3 인 name을 모아요.', 'if low:\n    print("채워야 할 물건: " + ", ".join(low))\nelse:\n    print("채워야 할 물건 없음")'],
     starter: 'stock = {"연필": 10, "지우개": 5, "공책": 3}\nn = int(input())\nfor i in range(n):\n    cmd, name, num = input().split()\n    num = int(num)\n    if cmd == "팔기":\n        if stock[name] < num:\n            print(f"{name} 재고가 모자라요")\n        else:\n            stock[name] = stock[name] - num\n    elif cmd == "채우기":\n        stock[name] = stock[name] + num\n\n# 가게 재고 관리 3단계: 보고서와 모자란 물건 알림을 만들어 보세요\n',
     solution: 'stock = {"연필": 10, "지우개": 5, "공책": 3}\nn = int(input())\nfor i in range(n):\n    cmd, name, num = input().split()\n    num = int(num)\n    if cmd == "팔기":\n        if stock[name] < num:\n            print(f"{name} 재고가 모자라요")\n        else:\n            stock[name] = stock[name] - num\n    elif cmd == "채우기":\n        stock[name] = stock[name] + num\nprint("=== 재고 보고서 ===")\nlow = []\nfor name, count in stock.items():\n    print(f"{name} {count}개")\n    if count < 3:\n        low.append(name)\nif low:\n    print("채워야 할 물건: " + ", ".join(low))\nelse:\n    print("채워야 할 물건 없음")',

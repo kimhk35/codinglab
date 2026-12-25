@@ -692,7 +692,7 @@ export const terms = [
   { id: 't-funcfile', cat: '함수', k: '함수 파일', s: '함수 이름과 같은 .m 파일', alias: [],
     easy: 'function으로 시작하는 .m 파일이에요. 파일 이름이 함수 이름과 같아야 해요(area 함수는 area.m). 그러면 어느 스크립트에서나 불러 쓸 수 있어요.',
     like: '도구 상자에 이름표 붙여 넣어 둔 연장.',
-    ex: "% area.m 에 아래 함수만 두면 어디서나 area(3, 4) 를 써요\na = area(3, 4);\nfprintf('%d\\n', a)\n\nfunction a = area(w, h)\n    a = w * h;\nend", out: '12',
+    ex: "% ① 파일 area.m 에는 아래 세 줄(function … end)만 넣어요\n% ② 다른 스크립트에서는 위쪽 두 줄처럼 area(3, 4) 로 불러요\n% 여기서는 보기 쉽게 한 파일에 함께 두었어요(스크립트 맨 아래 함수와 같은 모양)\na = area(3, 4);\nfprintf('%d\\n', a)\n\nfunction a = area(w, h)\n    a = w * h;\nend", out: '12',
     langs: ['모듈 파일(.py) 을 import', 'source("파일.R")', '.h 와 .c 파일로 나눔', '함수 이름.m'],
     see: ['t-script', 't-funcdef'], unit: 'u6' },
   { id: 't-param', cat: '함수', k: '매개변수', s: '함수가 받는 값의 이름', alias: ['매개변수'],

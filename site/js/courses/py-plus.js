@@ -25,7 +25,7 @@ const course = {
     {
       id: 'pyp-c1-02', unit: 'c1', kind: 'change', title: "카운트다운 재귀 고치기", time: 6,
       lead: "재귀 함수에서 print()를 자기 자신을 부르기 \"전\"에 쓰느냐 \"뒤\"에 쓰느냐에 따라 순서가 달라져요. 부르기 전에 출력하면 큰 수부터, 부른 뒤에 출력하면 가장 깊이 들어갔다가 돌아오면서 출력하므로 작은 수부터 나와요.",
-      task: "수를 입력받아 그 수부터 1까지 거꾸로 센 뒤 \"발사!\"를 보여 주세요. 3을 넣으면\n3\n2\n1\n발사!\n지금 코드는 순서가 뒤죽박죽이에요. 고쳐 보세요.",
+      task: "수를 입력받아 그 수부터 1까지 거꾸로 센 뒤 \"발사!\"를 보여 주세요. 3을 넣으면\n3\n2\n1\n발사!\n지금 코드는 발사!부터 나오고 1, 2, 3 순서로 거꾸로 나와요. 고쳐 보세요.",
       hints: ["지금은 countdown(n - 1)을 먼저 부르고 나서 n을 출력해요.", "출력을 먼저 하고 그다음에 자기 자신을 불러야 해요.", "print(n)\ncountdown(n - 1)  ← 이 순서로 바꿔요."],
       starter: "def countdown(n):\n    if n == 0:\n        print(\"발사!\")\n        return\n    countdown(n - 1)\n    print(n)\n\ncountdown(int(input()))",
       solution: "def countdown(n):\n    if n == 0:\n        print(\"발사!\")\n        return\n    print(n)\n    countdown(n - 1)\n\ncountdown(int(input()))",
@@ -95,11 +95,11 @@ const course = {
     {
       id: 'pyp-c1-09', unit: 'c1', kind: 'write', title: "하노이 탑 옮기는 순서", time: 15, challenge: true,
       lead: "하노이 탑은 A 기둥에 쌓인 원판을 C 기둥으로 모두 옮기는 놀이예요. 한 번에 한 장만 옮기고, 큰 원판을 작은 원판 위에 올리면 안 돼요. 비결은 나누어 생각하기예요. n장을 옮기려면 ① 위의 n-1장을 B로 치우고 ② 가장 큰 원판을 C로 옮기고 ③ B의 n-1장을 C로 옮기면 돼요. ①과 ③은 같은 문제의 작은 판이라 재귀로 풀려요.",
-      task: "원판 수 n을 입력받아 옮기는 순서를 한 줄에 하나씩 \"A → C\"처럼 보여 주고, 마지막 줄에 \"모두 7번\"처럼 옮긴 횟수를 보여 주세요. 2를 넣으면\nA → B\nA → C\nB → C\n모두 3번\n0을 넣으면 옮길 것이 없으니 \"모두 0번\"만 나와요.",
-      hints: ["함수 hanoi(n, 출발, 거쳐 감, 도착)을 만들고, n이 0이면 아무것도 안 하고 멈춰요.", "순서: hanoi(n-1, 출발, 도착, 거쳐 감) → print(출발, \"→\", 도착) → hanoi(n-1, 거쳐 감, 출발, 도착)", "옮긴 횟수는 함수가 돌려주게 하면 편해요.\ndef hanoi(n, a, b, c):\n    if n == 0:\n        return 0\n    x = hanoi(n - 1, a, c, b)\n    print(a, \"→\", c)\n    y = hanoi(n - 1, b, a, c)\n    return x + 1 + y"],
+      task: "원판 수 n을 입력받아 옮기는 순서를 한 줄에 하나씩 \"A -> C\"처럼 보여 주고(화살표는 빼기 - 와 > 를 이어 써요), 마지막 줄에 \"모두 7번\"처럼 옮긴 횟수를 보여 주세요. 2를 넣으면\nA -> B\nA -> C\nB -> C\n모두 3번\n0을 넣으면 옮길 것이 없으니 \"모두 0번\"만 나와요.",
+      hints: ["함수 hanoi(n, 출발, 거쳐 감, 도착)을 만들고, n이 0이면 아무것도 안 하고 멈춰요.", "순서: hanoi(n-1, 출발, 도착, 거쳐 감) → print(출발, \"->\", 도착) → hanoi(n-1, 거쳐 감, 출발, 도착)", "옮긴 횟수는 함수가 돌려주게 하면 편해요.\ndef hanoi(n, a, b, c):\n    if n == 0:\n        return 0\n    x = hanoi(n - 1, a, c, b)\n    print(a, \"->\", c)\n    y = hanoi(n - 1, b, a, c)\n    return x + 1 + y"],
       starter: "# 여기에 코드를 써 보세요",
-      solution: "def hanoi(n, a, b, c):\n    if n == 0:\n        return 0\n    x = hanoi(n - 1, a, c, b)\n    print(a, \"→\", c)\n    y = hanoi(n - 1, b, a, c)\n    return x + 1 + y\n\nn = int(input())\nprint(\"모두\", str(hanoi(n, \"A\", \"B\", \"C\")) + \"번\")",
-      cases: [{ stdin: ["2"], expected: "A → B\nA → C\nB → C\n모두 3번" }, { stdin: ["1"], expected: "A → C\n모두 1번" }, { stdin: ["0"], expected: "모두 0번" }, { stdin: ["3"], expected: "A → C\nA → B\nC → B\nA → C\nB → A\nB → C\nA → C\n모두 7번" }, { stdin: ["4"], expected: "A → B\nA → C\nB → C\nA → B\nC → A\nC → B\nA → B\nA → C\nB → C\nB → A\nC → A\nB → C\nA → B\nA → C\nB → C\n모두 15번" }],
+      solution: "def hanoi(n, a, b, c):\n    if n == 0:\n        return 0\n    x = hanoi(n - 1, a, c, b)\n    print(a, \"->\", c)\n    y = hanoi(n - 1, b, a, c)\n    return x + 1 + y\n\nn = int(input())\nprint(\"모두\", str(hanoi(n, \"A\", \"B\", \"C\")) + \"번\")",
+      cases: [{ stdin: ["2"], expected: "A -> B\nA -> C\nB -> C\n모두 3번" }, { stdin: ["1"], expected: "A -> C\n모두 1번" }, { stdin: ["0"], expected: "모두 0번" }, { stdin: ["3"], expected: "A -> C\nA -> B\nC -> B\nA -> C\nB -> A\nB -> C\nA -> C\n모두 7번" }, { stdin: ["4"], expected: "A -> B\nA -> C\nB -> C\nA -> B\nC -> A\nC -> B\nA -> B\nA -> C\nB -> C\nB -> A\nC -> A\nB -> C\nA -> B\nA -> C\nB -> C\n모두 15번" }],
       note: "n장 옮기기 = n-1장 치우기 + 큰 것 하나 + n-1장 다시 옮기기 → 모두 2의 n제곱 빼기 1번"
     },
     {
@@ -125,7 +125,7 @@ const course = {
     },
     {
       id: 'pyp-c2-02', unit: 'c2', kind: 'change', title: "버블 정렬 한 줄 바꾸기", time: 6,
-      lead: "버블 정렬은 바로 옆 두 수를 비교해 앞이 더 크면 자리를 바꾸는 일을 되풀이해요. 큰 수가 거품처럼 뒤로 떠올라 간다고 버블 정렬이에요. 그런데 두 값을 바꿀 때 nums[j] = nums[j + 1] 을 먼저 하면 원래 nums[j] 값이 지워져 버려요. Python에서는 a, b = b, a 한 줄로 안전하게 맞바꿀 수 있어요. print(*nums)는 리스트 값을 빈칸으로 띄어 한 줄에 보여 줘요.",
+      lead: "버블 정렬은 바로 옆 두 수를 비교해 앞이 더 크면 자리를 바꾸는 일을 되풀이해요. 큰 수가 거품처럼 뒤로 떠올라 간다고 버블 정렬이에요. 그런데 두 값을 바꿀 때 nums[j] = nums[j + 1] 을 먼저 하면 원래 nums[j] 값이 지워져 버려요. Python에서는 a, b = b, a 한 줄로 안전하게 맞바꿀 수 있어요. print(*nums)는 리스트 값을 빈칸으로 띄어 한 줄에 보여 줘요. 첫 줄의 [int(x) for x in input().split()]는 빈칸으로 나눈 조각을 하나씩 int로 바꿔 리스트로 모아요.",
       task: "수들을 한 줄에 빈칸으로 띄어 입력받아 작은 수부터 정렬해 보여 주세요. 5 3 8 1을 넣으면 1 3 5 8이에요. 지금 코드는 바꾸는 부분이 잘못돼 같은 수가 여러 번 나와요. 두 줄을 한 줄로 고쳐 보세요.",
       hints: ["nums[j] = nums[j + 1] 을 하는 순간 원래 nums[j] 값이 사라져요.", "두 값을 동시에 맞바꾸는 문법 a, b = b, a 를 써요.", "nums[j], nums[j + 1] = nums[j + 1], nums[j]"],
       starter: "nums = [int(x) for x in input().split()]\nfor i in range(len(nums) - 1):\n    for j in range(len(nums) - 1 - i):\n        if nums[j] > nums[j + 1]:\n            nums[j] = nums[j + 1]\n            nums[j + 1] = nums[j]\nprint(*nums)",
@@ -181,12 +181,12 @@ const course = {
       starter: "# 여기에 코드를 써 보세요",
       solution: "n = int(input())\nline = []\nfor _ in range(n):\n    cmd = input().split()\n    if cmd[0] == \"+\":\n        line.append(cmd[1])\n    elif len(line) > 0:\n        print(line.pop(0), \"입장\")\n    else:\n        print(\"줄이 비었어요\")\nif len(line) == 0:\n    print(\"남은 줄: 없음\")\nelse:\n    print(\"남은 줄:\", \" \".join(line))",
       cases: [{ stdin: ["4", "+ 민수", "+ 지아", "-", "+ 하준"], expected: "민수 입장\n남은 줄: 지아 하준" }, { stdin: ["5", "-", "+ 서연", "+ 도윤", "-", "-"], expected: "줄이 비었어요\n서연 입장\n도윤 입장\n남은 줄: 없음" }, { stdin: ["3", "+ 가", "+ 나", "+ 다"], expected: "남은 줄: 가 나 다" }],
-      note: "큐: 먼저 들어온 것이 먼저 나가요(append / pop(0))."
+      note: "큐: 먼저 들어온 것이 먼저 나가요(append / pop(0)). for _ in range(n): 의 _ 는 쓰지 않는 반복 변수 이름이에요."
     },
     {
       id: 'pyp-c2-08', unit: 'c2', kind: 'write', title: "빈도 세서 많은 순 짜기", time: 9,
       lead: "사전(dict)에 \"단어: 나온 횟수\"를 모으면 빈도를 셀 수 있어요. count.get(w, 0) + 1 은 처음 나온 단어면 0에서, 아니면 지금까지 센 수에서 1을 더해요. sorted(count, key=lambda w: -count[w])는 \"횟수가 큰 것부터\" 줄 세워요. lambda는 이름 없는 작은 함수예요. sorted는 순위가 같으면 원래 순서(먼저 나온 순)를 지켜 줘요.",
-      task: "과일 이름들을 한 줄에 빈칸으로 띄어 입력받아, 많이 나온 것부터 \"이름 횟수\"를 한 줄씩 보여 주세요. 횟수가 같으면 먼저 나온 것부터예요.\n예) 사과 배 사과 귤 배 사과 → 사과 3 / 배 2 / 귤 1",
+      task: "과일 이름들을 한 줄에 빈칸으로 띄어 입력받아, 많이 나온 것부터 \"이름 횟수\"를 한 줄씩 보여 주세요. 횟수가 같으면 먼저 나온 것부터예요. 사과 배 사과 귤 배 사과 를 넣으면 이렇게 나와요.\n사과 3\n배 2\n귤 1",
       hints: ["count = {} 를 만들고 for w in input().split(): count[w] = count.get(w, 0) + 1", "for w in sorted(count, key=lambda w: -count[w]): 로 큰 횟수부터 돌아요.", "print(w, count[w])"],
       starter: "# 여기에 코드를 써 보세요",
       solution: "count = {}\nfor w in input().split():\n    count[w] = count.get(w, 0) + 1\nfor w in sorted(count, key=lambda w: -count[w]):\n    print(w, count[w])",
@@ -197,15 +197,15 @@ const course = {
       id: 'pyp-c2-09', unit: 'c2', kind: 'write', title: "겹치는 구간 합치기", time: 15, challenge: true,
       lead: "1~3시, 2~6시, 8~10시처럼 시간 구간이 있을 때 겹치는 것을 하나로 합치면 1~6시, 8~10시가 돼요. 비결은 먼저 시작 시각 순으로 정렬하는 것이에요. 그러면 앞에서부터 보면서 \"지금 구간의 시작이 바로 앞 구간의 끝보다 작거나 같으면\" 둘을 합치고(끝을 더 큰 쪽으로), 아니면 새 구간을 시작하면 돼요. 끝과 시작이 딱 맞닿아도(3~5와 5~7) 합쳐요.",
       task: "첫 줄에 구간 수 n, 다음 n줄에 \"시작 끝\"을 입력받아 합친 구간을 시작 순으로 한 줄에 하나씩 \"1 6\"처럼 보여 주세요. 입력 순서는 뒤섞여 있을 수 있어요.\n예) 3, 8 10, 1 3, 2 6 을 넣으면\n1 6\n8 10",
-      hints: ["구간을 [시작, 끝] 리스트로 모은 뒤 sort()하면 시작 순으로 정렬돼요.", "merged = [] 를 두고, merged가 비었거나 지금 시작 > merged[-1][1] 이면 새로 append, 아니면 merged[-1][1] = max(merged[-1][1], 지금 끝)", "마지막에 for a, b in merged: print(a, b)"],
-      starter: "# 여기에 코드를 써 보세요",
+      hints: ["처음 코드가 구간을 [시작, 끝] 리스트로 모아 sort()까지 해 두었어요. 이제 for a, b in parts: 로 시작 순서대로 하나씩 봐요.", "merged가 비었거나 a > merged[-1][1] 이면 merged.append([a, b]) 로 새 구간을 시작해요. 아니면 merged[-1][1] = max(merged[-1][1], b) 로 앞 구간의 끝을 늘려요.", "마지막에 for a, b in merged: print(a, b)"],
+      starter: "n = int(input())\nparts = []\nfor _ in range(n):\n    a, b = map(int, input().split())  # 두 조각을 모두 수로 바꿔 a, b 에 나눠 담아요\n    parts.append([a, b])\nparts.sort()\nmerged = []\n# ① 정렬된 구간을 하나씩 보며 merged 에 새로 붙이거나 앞 구간의 끝을 늘려요\n\n# ② merged 의 구간을 한 줄에 하나씩 \"1 6\"처럼 출력해요\n",
       solution: "n = int(input())\nparts = []\nfor _ in range(n):\n    a, b = map(int, input().split())\n    parts.append([a, b])\nparts.sort()\nmerged = []\nfor a, b in parts:\n    if len(merged) == 0 or a > merged[-1][1]:\n        merged.append([a, b])\n    else:\n        merged[-1][1] = max(merged[-1][1], b)\nfor a, b in merged:\n    print(a, b)",
       cases: [{ stdin: ["3", "8 10", "1 3", "2 6"], expected: "1 6\n8 10" }, { stdin: ["1", "4 9"], expected: "4 9" }, { stdin: ["2", "3 5", "5 7"], expected: "3 7" }, { stdin: ["3", "1 10", "2 3", "4 5"], expected: "1 10" }, { stdin: ["3", "1 2", "4 5", "7 8"], expected: "1 2\n4 5\n7 8" }, { stdin: ["4", "6 8", "1 4", "2 5", "9 12"], expected: "1 5\n6 8\n9 12" }],
       note: "구간 합치기: 시작 순 정렬 → 앞 구간 끝과 비교해 이어 붙이기"
     },
     {
       id: 'pyp-c2-10', unit: 'c2', kind: 'write', title: "두 정렬된 목록 합치기(병합)", time: 15, challenge: true,
-      lead: "이미 정렬된 두 줄을 하나로 합칠 때는 처음부터 다시 정렬할 필요가 없어요. 두 줄의 맨 앞을 손가락 두 개(i, j)로 가리키고, 둘 중 작은 것을 결과에 옮긴 뒤 그 손가락만 한 칸 옮겨요. 한쪽이 다 떨어지면 남은 쪽을 그대로 뒤에 붙여요. 이것이 병합 정렬의 핵심 조각이에요.",
+      lead: "이미 정렬된 두 줄을 하나로 합칠 때는 처음부터 다시 정렬할 필요가 없어요. 두 줄의 맨 앞을 손가락 두 개(i, j)로 가리키고, 둘 중 작은 것을 결과에 옮긴 뒤 그 손가락만 한 칸 옮겨요. 한쪽이 다 떨어지면 남은 쪽을 그대로 뒤에 붙여요. 이것이 병합 정렬의 핵심 조각이에요. 코드의 i += 1 은 i = i + 1 을 줄여 쓴 거예요.",
       task: "작은 수부터 정렬된 두 목록을 한 줄씩 빈칸으로 띄어 입력받아, 하나로 합친 정렬된 목록을 보여 주세요.\n예) 1 4 7 과 2 3 9 → 1 2 3 4 7 9",
       hints: ["a = [int(x) for x in input().split()] 로 두 줄을 받아요.", "i = j = 0 으로 두고 while i < len(a) and j < len(b): 에서 a[i] <= b[j]이면 a[i]를 붙이고 i += 1, 아니면 b[j]를 붙이고 j += 1", "반복이 끝나면 result += a[i:] + b[j:] 로 남은 것을 붙이고 print(*result)"],
       starter: "# 여기에 코드를 써 보세요",
@@ -323,7 +323,7 @@ const course = {
       starter: "secret = \"382\"\nguesses = [\"123\", \"328\", \"382\"]\nfor g in guesses:\n    strike = 0\n    ball = 0\n    for i in range(3):\n        if g[i] == secret[i]:\n            strike += 1\n        elif g[i] in secret:\n            ball += 1\n    print(g, \"→\", strike, \"스트라이크\", ball, \"볼\")",
       solution: "secret = \"382\"\nguesses = [\"123\", \"328\", \"382\"]\nfor g in guesses:\n    strike = 0\n    ball = 0\n    for i in range(3):\n        if g[i] == secret[i]:\n            strike += 1\n        elif g[i] in secret:\n            ball += 1\n    print(g, \"→\", strike, \"스트라이크\", ball, \"볼\")",
       cases: [{ stdin: [], expected: "123 → 0 스트라이크 2 볼\n328 → 1 스트라이크 2 볼\n382 → 3 스트라이크 0 볼" }],
-      note: "스트라이크 = 자리까지 같음, 볼 = 숫자만 있음"
+      note: "스트라이크는 숫자와 자리가 모두 같을 때, 볼은 숫자만 있고 자리가 다를 때예요. strike += 1 은 strike = strike + 1 과 같아요."
     },
     {
       id: 'pyp-c4-02', unit: 'c4', kind: 'change', title: "가위바위보 승패 표 고치기", time: 6,
@@ -357,9 +357,9 @@ const course = {
     },
     {
       id: 'pyp-c4-05', unit: 'c4', kind: 'blank', title: "지뢰 주변 숫자 빈칸", time: 8,
-      lead: "지뢰 찾기 게임의 숫자는 그 칸을 둘러싼 8칸에 지뢰가 몇 개 있는지 알려 줘요. 위아래(dr)와 좌우(dc)를 -1, 0, 1로 바꿔 가며 주변 칸을 모두 살펴요. 판 바깥은 0 <= nr < h 같은 조건으로 걸러야 오류가 안 나요.",
-      task: "빈칸을 채워 첫 줄에 \"높이 너비\", 다음 줄들에 판(* 지뢰, . 빈칸)을 입력받아 빈칸마다 주변 지뢰 수를 적은 판을 보여 주세요.\n예) 2 3, *.., ... 을 넣으면\n*10\n110",
-      hints: ["주변 칸이 지뢰인지 확인해야 해요.", "지뢰는 어떤 글자로 표시했나요?", "grid[nr][nc] == \"*\""],
+      lead: "지뢰 찾기 게임의 숫자는 그 칸을 둘러싼 8칸에 지뢰가 몇 개 있는지 알려 줘요. 위아래(dr)와 좌우(dc)를 -1, 0, 1로 바꿔 가며 주변 칸을 모두 살펴요. 판 바깥은 0 <= nr < h 같은 조건으로 걸러야 오류가 안 나요. 첫 줄의 map(int, input().split())은 두 조각을 모두 수로 바꿔 h, w에 나눠 담아요. 코드가 길지만 빈칸은 하나뿐이에요.",
+      task: "빈칸을 채워 첫 줄에 \"높이 너비\", 다음 줄들에 판(* 지뢰, . 빈칸)을 입력받아 빈칸마다 주변 지뢰 수를 적은 판을 보여 주세요. 예를 들어 아래 세 줄을 넣으면\n2 3\n*..\n...\n이렇게 나와요.\n*10\n110",
+      hints: ["빈칸은 맨 안쪽 if 줄에 있어요. 주변 칸 grid[nr][nc] 가 지뢰인지 확인하는 자리예요.", "지뢰는 어떤 글자로 표시했나요? 위쪽 if grid[r][c] == ... 줄을 보세요.", "grid[nr][nc] == \"*\""],
       starter: "h, w = map(int, input().split())\ngrid = [input() for _ in range(h)]\nfor r in range(h):\n    line = \"\"\n    for c in range(w):\n        if grid[r][c] == \"*\":\n            line += \"*\"\n        else:\n            cnt = 0\n            for dr in [-1, 0, 1]:\n                for dc in [-1, 0, 1]:\n                    nr = r + dr\n                    nc = c + dc\n                    if 0 <= nr < h and 0 <= nc < w and grid[nr][nc] == ___:\n                        cnt += 1\n            line += str(cnt)\n    print(line)",
       solution: "h, w = map(int, input().split())\ngrid = [input() for _ in range(h)]\nfor r in range(h):\n    line = \"\"\n    for c in range(w):\n        if grid[r][c] == \"*\":\n            line += \"*\"\n        else:\n            cnt = 0\n            for dr in [-1, 0, 1]:\n                for dc in [-1, 0, 1]:\n                    nr = r + dr\n                    nc = c + dc\n                    if 0 <= nr < h and 0 <= nc < w and grid[nr][nc] == \"*\":\n                        cnt += 1\n            line += str(cnt)\n    print(line)",
       cases: [{ stdin: ["2 3", "*..", "..."], expected: "*10\n110" }, { stdin: ["3 3", "*.*", "...", ".*."], expected: "*2*\n232\n1*1" }, { stdin: ["1 4", "...."], expected: "0000" }],
@@ -388,7 +388,7 @@ const course = {
     {
       id: 'pyp-c4-08', unit: 'c4', kind: 'write', title: "라이프 게임 한 세대 짜기", time: 10,
       lead: "라이프 게임은 칸마다 살아 있는(#) 세포와 죽은(.) 세포가 있고, 주변 8칸의 산 세포 수로 다음 모습이 정해지는 놀이예요. ① 산 세포는 이웃이 2개나 3개면 살아남고, 아니면 죽어요. ② 죽은 세포는 이웃이 정확히 3개면 태어나요. 모든 칸을 \"지금 판\"을 보고 한꺼번에 정해야 해요. 판 바깥은 죽은 칸으로 봐요.",
-      task: "첫 줄에 \"높이 너비\", 다음 줄들에 판을 입력받아 한 세대 뒤의 판을 보여 주세요.\n예) 3 3, ..., ###, ... → .#. / .#. / .#.",
+      task: "첫 줄에 \"높이 너비\", 다음 줄들에 판을 입력받아 한 세대 뒤의 판을 보여 주세요. 예를 들어 아래 네 줄을 넣으면\n3 3\n...\n###\n...\n이렇게 나와요.\n.#.\n.#.\n.#.",
       hints: ["새 판은 줄마다 새 글자열 line을 만들어 print해요. 원래 grid는 바꾸지 않아요.", "이웃 세기: dr, dc를 -1, 0, 1로 돌되 둘 다 0인 경우(자기 자신)는 빼요.", "산 칸이면 n == 2 or n == 3 일 때 \"#\", 죽은 칸이면 n == 3 일 때 \"#\", 나머지는 \".\""],
       starter: "# 여기에 코드를 써 보세요",
       solution: "h, w = map(int, input().split())\ngrid = [input() for _ in range(h)]\nfor r in range(h):\n    line = \"\"\n    for c in range(w):\n        n = 0\n        for dr in [-1, 0, 1]:\n            for dc in [-1, 0, 1]:\n                if dr == 0 and dc == 0:\n                    continue\n                nr = r + dr\n                nc = c + dc\n                if 0 <= nr < h and 0 <= nc < w and grid[nr][nc] == \"#\":\n                    n += 1\n        if grid[r][c] == \"#\" and (n == 2 or n == 3):\n            line += \"#\"\n        elif grid[r][c] == \".\" and n == 3:\n            line += \"#\"\n        else:\n            line += \".\"\n    print(line)",
@@ -408,7 +408,7 @@ const course = {
     {
       id: 'pyp-c4-10', unit: 'c4', kind: 'write', title: "미로 출구까지 최단 칸 수", time: 15, challenge: true,
       lead: "출구까지 가장 짧은 길은 \"너비 우선 탐색(BFS)\"으로 찾아요. 출발점에서 1칸 만에 갈 수 있는 곳, 그다음 2칸 만에 갈 수 있는 곳…처럼 물결이 퍼지듯 넓혀 가요. 줄(큐)에 갈 곳을 넣고 앞에서부터 꺼내며, 처음 도착한 칸에 거리를 적어 두면 그것이 최단 거리예요. 한 번 적은 칸은 다시 넣지 않아서 끝없이 돌지 않아요.",
-      task: "첫 줄에 \"높이 너비\", 다음 줄들에 미로(# 벽, . 길, S 출발, E 출구)를 입력받아 상하좌우로 움직여 출구까지 가장 적게 움직인 칸 수를 \"최단 거리: 5칸\"처럼 보여 주세요. 갈 수 없으면 \"길이 없어요\"를 보여 주세요.",
+      task: "첫 줄에 \"높이 너비\", 다음 줄들에 미로(# 벽, . 길, S 출발, E 출구)를 입력받아 상하좌우로 움직여 출구까지 가장 적게 움직인 칸 수를 \"최단 거리: 5칸\"처럼 보여 주세요. 갈 수 없으면 \"길이 없어요\"를 보여 주세요. 예를 들어 아래 네 줄을 넣으면 \"최단 거리: 5칸\"이 나와요.\n3 4\nS..#\n.#..\n...E",
       hints: ["dist = [[-1] * w for _ in range(h)] 로 거리표를 만들고 출발 칸만 0으로 적어요.", "queue = [(sr, sc)] 로 시작해 while queue: 에서 r, c = queue.pop(0) 하고 네 방향을 살펴요.", "판 안이고, 벽이 아니고, dist가 -1인 칸이면 dist[nr][nc] = dist[r][c] + 1 로 적고 queue에 넣어요. 끝나고 dist[er][ec]를 보면 돼요."],
       starter: "# 여기에 코드를 써 보세요",
       solution: "h, w = map(int, input().split())\nmaze = [input() for _ in range(h)]\nfor r in range(h):\n    for c in range(w):\n        if maze[r][c] == \"S\":\n            sr = r\n            sc = c\n        if maze[r][c] == \"E\":\n            er = r\n            ec = c\ndist = [[-1] * w for _ in range(h)]\ndist[sr][sc] = 0\nqueue = [(sr, sc)]\nwhile queue:\n    r, c = queue.pop(0)\n    for dr, dc in [(-1, 0), (1, 0), (0, -1), (0, 1)]:\n        nr = r + dr\n        nc = c + dc\n        if 0 <= nr < h and 0 <= nc < w and maze[nr][nc] != \"#\" and dist[nr][nc] == -1:\n            dist[nr][nc] = dist[r][c] + 1\n            queue.append((nr, nc))\nif dist[er][ec] == -1:\n    print(\"길이 없어요\")\nelse:\n    print(\"최단 거리:\", str(dist[er][ec]) + \"칸\")",
@@ -459,7 +459,7 @@ const course = {
     {
       id: 'pyp-c5-05', unit: 'c5', kind: 'blank', title: "엘리베이터 층 이동 빈칸", time: 7,
       lead: "엘리베이터는 한 번에 한 층씩 움직여요. 목표 층보다 아래에 있으면 올라가고(+1), 위에 있으면 내려가요(-1). 목표에 닿을 때까지 while로 반복하고, 움직일 때마다 이동 수를 세요.",
-      task: "빈칸을 채워 가야 할 층들을 한 줄에 빈칸으로 띄어 입력받아(1층에서 출발) 도착할 때마다 \"5층 도착\"을 보여 주고, 마지막에 \"모두 12층 이동\"처럼 움직인 층 수를 보여 주세요.",
+      task: "빈칸을 채워 가야 할 층들을 한 줄에 빈칸으로 띄어 입력받아(1층에서 출발) 도착할 때마다 \"5층 도착\"을 보여 주고, 마지막에 움직인 층 수를 보여 주세요. 5 2 8 을 넣으면 이렇게 나와요.\n5층 도착\n2층 도착\n8층 도착\n모두 13층 이동",
       hints: ["now가 target보다 높으면 내려가야 해요.", "한 층 내려가려면 now에서 1을 빼요.", "now -= 1"],
       starter: "floors = [int(x) for x in input().split()]\nnow = 1\nmoves = 0\nfor target in floors:\n    while now != target:\n        if now < target:\n            now += 1\n        else:\n            now ___ 1\n        moves += 1\n    print(str(now) + \"층 도착\")\nprint(\"모두\", str(moves) + \"층 이동\")",
       solution: "floors = [int(x) for x in input().split()]\nnow = 1\nmoves = 0\nfor target in floors:\n    while now != target:\n        if now < target:\n            now += 1\n        else:\n            now -= 1\n        moves += 1\n    print(str(now) + \"층 도착\")\nprint(\"모두\", str(moves) + \"층 이동\")",
@@ -498,7 +498,7 @@ const course = {
     },
     {
       id: 'pyp-c5-09', unit: 'c5', kind: 'write', title: "전염병 퍼지기(SIR 모형) 단순판", time: 15, challenge: true,
-      lead: "SIR 모형은 사람들을 세 무리로 나눠 병이 퍼지는 모습을 흉내 내요. S는 아직 안 걸린 사람, I는 지금 아픈 사람, R은 나은 사람이에요. 하루마다 ① 새로 걸리는 사람 = S × I × b ÷ (100 × N) (몫) ② 새로 낫는 사람 = I × g ÷ 100 (몫)으로 정하고, S에서 새 환자를 빼고, I에는 새 환자를 더하고 나은 사람을 빼고, R에는 나은 사람을 더해요. b는 옮기는 정도(%), g는 낫는 정도(%), N은 전체 인원이에요. ①과 ②는 모두 그날 아침의 값으로 계산해요.",
+      lead: "SIR 모형은 사람들을 세 무리로 나눠 병이 퍼지는 모습을 흉내 내요. S는 아직 안 걸린 사람, I는 지금 아픈 사람, R은 나은 사람이에요. 하루마다 먼저 두 수를 구해요. ① 새로 걸리는 사람은 S × I × b ÷ (100 × N)의 몫, ② 새로 낫는 사람은 I × g ÷ 100의 몫이에요. 그다음 S에서 새 환자를 빼요. I에는 새 환자를 더하고 나은 사람을 빼요. R에는 나은 사람을 더해요. b는 옮기는 정도(%), g는 낫는 정도(%), N은 전체 인원이에요. ①과 ②는 모두 그날 아침의 값으로 계산해요.",
       task: "전체 N, 처음 환자 수, b, g, 날 수 D를 한 줄에 빈칸으로 띄어 입력받아요. 처음 S는 N - 처음 환자, R은 0이에요. \"0일: S=990 I=10 R=0\"부터 D일까지 하루 한 줄씩 보여 주세요.\n예) 1000 10 50 20 2 →\n0일: S=990 I=10 R=0\n1일: S=986 I=12 R=2\n2일: S=981 I=15 R=4",
       hints: ["N, i0, b, g, D = map(int, input().split()) 로 받고 s = N - i0, i = i0, r = 0 으로 시작해요.", "for day in range(1, D + 1): 안에서 new_i = s * i * b // (100 * N), new_r = i * g // 100 을 먼저 둘 다 계산해요.", "그다음 s -= new_i, i += new_i - new_r, r += new_r 하고 print(str(day) + \"일:\", \"S=\" + str(s), \"I=\" + str(i), \"R=\" + str(r))"],
       starter: "# 여기에 코드를 써 보세요",

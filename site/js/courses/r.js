@@ -116,7 +116,7 @@ const course = {
     },
     {
       id: 'r-u2-04', unit: 'u2', kind: 'blank', title: '사탕을 똑같이 나누기', time: 5,
-      lead: 'R에서 몫은 %/%, 나머지는 %%로 구해요. 17 %/% 5는 3, 17 %% 5는 2예요. 기호가 Python과 달라요.',
+      lead: 'R에서 몫은 %/%, 나머지는 %%로 구해요. 17 %/% 5는 3, 17 %% 5는 2예요. (다른 언어를 배운 적 있다면: 이 기호는 언어마다 달라요.)',
       task: '사탕 17개를 5명에게 똑같이 나눠요. 빈칸을 채워 한 명당 개수와 남는 개수를 출력하세요.',
       hints: ['빈칸에는 몫을 구하는 기호가 들어가요.', '몫은 %/% 예요(퍼센트 두 개 사이에 /).', 'cat("한 명당", candy %/% kids, "개\\n")'],
       starter: 'candy <- 17\nkids <- 5\ncat("한 명당", candy ___ kids, "개\\n")\ncat("남는 사탕", candy %% kids, "개\\n")',
@@ -216,7 +216,7 @@ const course = {
       starter: 'for (i in 1:5) {\n  cat("힘내!\\n")\n}',
       solution: 'for (i in 1:5) {\n  cat("힘내!\\n")\n}',
       cases: [{ stdin: [], expected: '힘내!\n힘내!\n힘내!\n힘내!\n힘내!' }],
-      note: 'R의 1:5 는 5까지 들어가요(Python의 range(1, 5)와 달라요).'
+      note: 'R의 1:5 는 5까지 들어가요. (다른 언어를 배운 적 있다면: Python의 range(1, 5)는 4까지예요.)'
     },
     {
       id: 'r-u4-02', unit: 'u4', kind: 'follow', title: '구구단 한 단 출력', time: 4,
@@ -230,7 +230,7 @@ const course = {
     },
     {
       id: 'r-u4-03', unit: 'u4', kind: 'change', title: '1부터 100까지 더하기', time: 5,
-      lead: '합계 상자 total 을 0으로 만들고, 반복할 때마다 i 를 더해요. 그런데 R은 sum(1:100) 한 줄로도 같은 답을 구해요. 벡터를 한꺼번에 계산하는 것이 R의 장점이에요.',
+      lead: '합계 상자 total 을 0으로 만들고, 반복할 때마다 i 를 더해요. 그런데 R은 sum(1:100) 한 줄로도 같은 답을 구해요. 여러 수를 한꺼번에 계산하는 것이 R의 장점이에요(5단원 벡터에서 자세히 배워요).',
       task: '지금은 1부터 10까지만 더해요. 1부터 100까지 더하도록 고쳐 5050이 나오게 하세요.',
       hints: ['바꿀 곳은 1:10 이에요.', '1:100 으로 바꾸세요.', 'for (i in 1:100) {'],
       starter: 'total <- 0\nfor (i in 1:10) {\n  total <- total + i\n}\ncat(total, "\\n")',
@@ -256,7 +256,7 @@ const course = {
       starter: 'count <- 0\nfor (i in 1:30) {\n  if (i %% 2 == 0) {\n    count <- count + 1\n  }\n}\ncat("3의 배수:", count, "\\n")',
       solution: 'count <- 0\nfor (i in 1:30) {\n  if (i %% 3 == 0) {\n    count <- count + 1\n  }\n}\ncat("3의 배수:", count, "\\n")',
       cases: [{ stdin: [], expected: '3의 배수: 10' }],
-      note: 'sum(1:30 %% 3 == 0) 처럼 반복 없이 셀 수도 있어요.'
+      note: 'sum(1:30 %% 3 == 0) 처럼 반복 없이 셀 수도 있어요(sum 은 TRUE 를 1로 세요 — 5단원에서 자세히 배워요).'
     },
     {
       id: 'r-u4-06', unit: 'u4', kind: 'write', title: '걷기 기록 합계와 최고 기록', time: 8,
@@ -282,7 +282,7 @@ const course = {
     },
     {
       id: 'r-u5-02', unit: 'u5', kind: 'follow', title: '첫째·마지막 할 일 꺼내기', time: 4,
-      lead: '벡터에서 값 하나를 꺼낼 때는 대괄호 [ ]에 자리 번호를 써요. R은 자리 번호를 1부터 세요. 첫째는 todo[1], 마지막은 todo[length(todo)]예요. (Python은 0부터 세요.)',
+      lead: '벡터에서 값 하나를 꺼낼 때는 대괄호 [ ]에 자리 번호를 써요. R은 자리 번호를 1부터 세요. 첫째는 todo[1], 마지막은 todo[length(todo)]예요. (다른 언어를 배운 적 있다면: Python은 0부터 세요.)',
       task: '예제를 실행해 첫째와 마지막 할 일이 나오는지 확인하세요.',
       hints: ['todo[1]은 첫째 값이에요.', 'length(todo)는 3이니 todo[length(todo)]는 todo[3]이에요.', '그대로 실행하면 완료돼요.'],
       starter: 'todo <- c("숙제", "운동", "독서")\ncat("첫째:", todo[1], "\\n")\ncat("마지막:", todo[length(todo)], "\\n")',
@@ -366,9 +366,9 @@ const course = {
       id: 'r-u6-04', unit: 'u6', kind: 'blank', title: '섭씨를 화씨로 바꾸는 함수', time: 6,
       lead: '화씨 = 섭씨 × 9 / 5 + 32 예요. R 함수에는 수 하나뿐 아니라 벡터를 넣어도 칸마다 한꺼번에 계산해 줘요.',
       task: '빈칸을 채워 100도와 0도·30도를 화씨로 바꾸세요.',
-      hints: ['빈칸에는 공식의 마지막에 더하는 수가 들어가요.', '× 9 / 5 다음에 32를 더해요.', 'c * 9 / 5 + 32'],
-      starter: 'to_f <- function(c) {\n  c * 9 / 5 + ___\n}\ncat(to_f(100), "\\n")\ncat(to_f(c(0, 30)), "\\n")',
-      solution: 'to_f <- function(c) {\n  c * 9 / 5 + 32\n}\ncat(to_f(100), "\\n")\ncat(to_f(c(0, 30)), "\\n")',
+      hints: ['빈칸에는 공식의 마지막에 더하는 수가 들어가요.', '× 9 / 5 다음에 32를 더해요.', 'cel * 9 / 5 + 32'],
+      starter: 'to_f <- function(cel) {\n  cel * 9 / 5 + ___\n}\ncat(to_f(100), "\\n")\ncat(to_f(c(0, 30)), "\\n")',
+      solution: 'to_f <- function(cel) {\n  cel * 9 / 5 + 32\n}\ncat(to_f(100), "\\n")\ncat(to_f(c(0, 30)), "\\n")',
       cases: [{ stdin: [], expected: '212\n32 86' }],
       note: 'to_f(c(0, 30)) → c(32, 86). 벡터를 넣으면 벡터가 나와요.'
     },
@@ -417,7 +417,7 @@ const course = {
     {
       id: 'r-p-03', unit: 'p', kind: 'write', title: '성적 처리기 ③ 등급표 보고서 출력', time: 12,
       lead: '마지막 3단계예요. 등급 함수를 더해 보기 좋은 성적표를 출력해요. 90 이상 A, 80 이상 B, 70 이상 C, 나머지는 D예요.',
-      task: '아래 모양 그대로 출력하세요(같은 입력일 때).\n=== 성적표 ===\n지민 90 A\n민수 75 C\n서연 82 B\n---\n평균 82.3\n최고 90\n최저 75',
+      task: '1단계에서 이름과 점수만 찍던 반복은 지우고, 성적표 모양으로 바꿔 출력하세요. 같은 입력이면 아래 모양 그대로 나와야 해요.\n=== 성적표 ===\n지민 90 A\n민수 75 C\n서연 82 B\n---\n평균 82.3\n최고 90\n최저 75',
       hints: ['grade <- function(score) { … } 를 만들어 A·B·C·D를 돌려주세요.', '학생 줄은 cat(students[i], scores[i], grade(scores[i]), "\\n") 처럼 써요. 맨 위와 가운데에 "=== 성적표 ===", "---" 줄을 넣으세요.', 'grade <- function(score) {\n  if (score >= 90) {\n    "A"\n  } else if (score >= 80) {\n    "B"\n  } else if (score >= 70) {\n    "C"\n  } else {\n    "D"\n  }\n}\n…\ncat("=== 성적표 ===\\n")\nfor (i in 1:n) {\n  cat(students[i], scores[i], grade(scores[i]), "\\n")\n}\ncat("---\\n")\n…'],
       starter: 'n <- as.numeric(readline())\nstudents <- c()\nscores <- c()\nfor (i in 1:n) {\n  students <- c(students, readline())\n  scores <- c(scores, as.numeric(readline()))\n}\nfor (i in 1:n) {\n  cat(students[i], scores[i], "\\n")\n}\n\ncat("평균", round(mean(scores), 1), "\\n")\ncat("최고", max(scores), "\\n")\ncat("최저", min(scores), "\\n")\n\n# 3단계: 등급 함수를 만들고 성적표 모양으로 바꿔 보세요\n',
       solution: 'grade <- function(score) {\n  if (score >= 90) {\n    "A"\n  } else if (score >= 80) {\n    "B"\n  } else if (score >= 70) {\n    "C"\n  } else {\n    "D"\n  }\n}\n\nn <- as.numeric(readline())\nstudents <- c()\nscores <- c()\nfor (i in 1:n) {\n  students <- c(students, readline())\n  scores <- c(scores, as.numeric(readline()))\n}\n\ncat("=== 성적표 ===\\n")\nfor (i in 1:n) {\n  cat(students[i], scores[i], grade(scores[i]), "\\n")\n}\ncat("---\\n")\ncat("평균", round(mean(scores), 1), "\\n")\ncat("최고", max(scores), "\\n")\ncat("최저", min(scores), "\\n")',

@@ -1872,6 +1872,20 @@ check('편집기 도움: 한 줄씩 보기 중에도 색칠이 글과 맞고, R�
   await page.context().close();
 });
 
+// ---------- 답 숫자 직접 쓰기 막기(Q-2) ----------
+check('답 숫자 직접 쓰기: 결과만 찍으면 「거의 다 왔어요」로 막고, 계산하면 완료', async () => {
+  const page = await open(); await ready(page);
+  await openLesson(page, 'py-u1-06');
+  await page.fill('#editor', 'print("김밥 3000")\nprint("라면 4000")\nprint("합계 7000")');
+  await page.click('#runBtn'); await page.waitForFunction(() => /거의 다 왔어요/.test(document.getElementById('runState').textContent), null, { timeout: 60000 });
+  assert((await page.textContent('#feedback')).includes('7000'), '안내에 숫자가 없음');
+  assert(!(await page.locator('#passNext').count()), '막아야 하는데 완료됨');
+  await page.fill('#editor', 'print("김밥", 3000)\nprint("라면", 4000)\nprint("합계", 3000 + 4000)');
+  await page.click('#runBtn'); await page.waitForSelector('#passNext', { timeout: 60000 });
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await page.context().close();
+});
+
 // ---------- 글자 크기·읽기 도움(F-3) ----------
 check('글자·읽기: 코드 글자 크기를 바꾸면 색칠 판·줄 번호가 함께 커지고, 화면 글자·줄 간격·읽어 주기 단추가 저장됨', async () => {
   const page = await open(); await ready(page);

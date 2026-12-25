@@ -5,7 +5,7 @@ import { describeStep } from './explain-step.js';
 
 const node = (tag, cls, txt) => { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; };
 const KIND = { out: '결과 맞히기', blank: '빈칸 고르기', line: '오류 나는 줄 찾기' };
-const ASK = { out: '이 코드는 무엇을 찍을까요?', line: '실행하면 오류가 나는 줄은 어디일까요? 그 줄을 누르세요.' };
+const ASK = { out: '이 코드는 무엇을 찍을까요?', line: '이 코드는 실행하면 오류가 나요. 어느 줄을 고쳐야 할까요? 그 줄을 누르세요.' };
 const MARK = ['①', '②', '③', '④'];
 // 별: 다 맞히면 ★3, 4분의 3 이상 ★2, 그 밖 ★1
 export const quizStars = (right, total) => (total && right === total ? 3 : right >= Math.ceil(total * .75) ? 2 : 1);

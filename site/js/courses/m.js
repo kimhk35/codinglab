@@ -69,7 +69,7 @@ const course = {
     },
     {
       id: 'm-u1-05', unit: 'u1', kind: 'change', title: '세미콜론을 빼면 값이 보여요', time: 6,
-      lead: 'MATLAB만의 특징이에요. 줄 끝의 세미콜론(;)은 "결과를 화면에 보이지 마세요"라는 뜻이에요. 세미콜론을 빼면 그 줄의 결과가 total = 처럼 이름과 함께 바로 보여요. 계산 중간값을 슬쩍 확인할 때 편해요.',
+      lead: 'MATLAB만의 특징이에요. 줄 끝의 세미콜론(;)은 "결과를 화면에 보이지 마세요"라는 뜻이에요. 세미콜론을 빼면 그 줄의 결과가 total = 처럼 이름과 함께 바로 보여요. 계산 중간값을 슬쩍 확인할 때 편해요. apples = 2; 처럼 값에 이름을 붙이는 변수는 다음 단원에서 자세히 배워요.',
       task: '마지막 줄의 세미콜론을 지워 total 값이 화면에 보이게 하세요.',
       hints: ['세 줄 모두 끝에 ; 가 있어서 지금은 아무것도 안 보여요.', '마지막 줄 total = apples + pears; 의 ; 만 지우면 돼요.', 'total = apples + pears'],
       starter: L('apples = 2;', 'pears = 3;', 'total = apples + pears;'),
@@ -91,7 +91,7 @@ const course = {
     // ---------- 2단원 변수와 계산 ----------
     {
       id: 'm-u2-01', unit: 'u2', kind: 'read', title: '변수에 용돈 담기', time: 4,
-      lead: 'money = 10000; 은 "money라는 이름표를 붙인 상자에 10000을 넣어요"라는 뜻이에요. 그 뒤로는 money라고 쓰면 10000을 꺼내 써요. 끝에 ;를 붙여 넣는 순간은 조용히 지나가게 했어요.',
+      lead: 'money = 10000; 은 "money라는 이름표를 붙인 상자에 10000을 넣어요"라는 뜻이에요. 그 뒤로는 money라고 쓰면 10000을 꺼내 써요. 줄 끝에 ;를 붙이면 값을 넣기만 하고 화면에는 보여 주지 않아요.',
       task: '코드를 읽고 예상 결과와 맞춰 본 뒤 비교해 완료하세요.',
       hints: ['= 는 "같다"가 아니라 "오른쪽 값을 왼쪽 상자에 넣는다"예요.', 'fprintf가 money 상자의 값을 %d 자리에 넣어요.', '그대로 비교하면 돼요.'],
       starter: L('money = 10000;', "fprintf('내 용돈: %d원\\n', money)"),
@@ -121,7 +121,7 @@ const course = {
     },
     {
       id: 'm-u2-04', unit: 'u2', kind: 'blank', title: '사탕을 똑같이 나누기', time: 5,
-      lead: 'MATLAB에서 17 / 5는 3.4예요(C처럼 잘리지 않아요). 몫만 원하면 floor()로 소수점 아래를 버리고, 나머지는 mod(17, 5)로 구해요.',
+      lead: 'MATLAB에서 17 / 5는 3.4예요. 소수점 아래까지 그대로 계산해 줘요. 몫만 원하면 floor()로 소수점 아래를 버리고, 나머지는 mod(17, 5)로 구해요.',
       task: '사탕 17개를 5명이 똑같이 나눠요. 빈칸을 채워 "한 명에 3개", "남는 사탕 2개"가 나오게 하세요.',
       hints: ['빈칸에는 소수점 아래를 버리는 함수 이름이 들어가요.', '3.4를 3으로 만드는 함수는 floor예요.', 'each = floor(candy / kids);'],
       starter: L('candy = 17;', 'kids = 5;', 'each = ___(candy / kids);', 'left = mod(candy, kids);', "fprintf('한 명에 %d개\\n', each)", "fprintf('남는 사탕 %d개\\n', left)"),
@@ -153,7 +153,7 @@ const course = {
     // ---------- 3단원 조건 ----------
     {
       id: 'm-u3-01', unit: 'u3', kind: 'read', title: '비 오면 우산 챙기기', time: 4,
-      lead: 'if 조건 … end 는 "조건이 참일 때만 안쪽을 실행해요"라는 뜻이에요. MATLAB은 중괄호나 콜론 대신 end로 끝을 닫아요. rain = true는 "비가 와요"예요.',
+      lead: 'if 조건 … end 는 "조건이 참일 때만 안쪽을 실행해요"라는 뜻이에요. MATLAB은 end라는 낱말로 "여기까지"라고 끝을 닫아요. rain = true는 "비가 와요"예요.',
       task: '코드를 읽고, rain이 false라면 결과가 어떻게 달라질지 생각해 본 뒤 비교해 완료하세요.',
       hints: ['if와 end 사이가 조건이 참일 때만 실행돼요.', "end 아래 disp('출발!')는 언제나 실행돼요.", '그대로 비교하면 돼요.'],
       starter: L('rain = true;', 'if rain', "    disp('우산을 챙겨요')", 'end', "disp('출발!')"),
@@ -421,10 +421,10 @@ const course = {
     },
     {
       id: 'm-p-03', unit: 'p', kind: 'write', title: '성적 처리기 ③ 등급표 보고서 출력', time: 12,
-      lead: '성적 처리기의 마지막 단계예요. 6단원에서 만든 grade 함수를 다시 써서 학생마다 번호·점수·등급을 한 줄씩 보여 주고, 끝에 평균을 붙여요.',
+      lead: '성적 처리기의 마지막 단계예요. 6단원에서 만든 grade 함수를 편집기 아래쪽에 옮겨 두었어요. 이 함수를 불러 학생마다 번호·점수·등급을 한 줄씩 보여 주고, 끝에 평균을 붙여요.',
       task: '점수 [90 75 62 85]로 "1번 90점 A"처럼 네 줄을 보여 주고, 마지막 줄에 "평균 78.0점"을 보여 주세요.',
       hints: ['grade 함수는 6단원 마지막 실습과 같아요(90 A, 80 B, 70 C, 그 밖 D).', "for i = 1:length(scores) 안에서 fprintf('%d번 %d점 %s\\n', i, scores(i), grade(scores(i)))", "반복이 끝난 뒤 fprintf('평균 %.1f점\\n', mean(scores))"],
-      starter: L('scores = [90 75 62 85];', '% 학생마다 번호·점수·등급을 보여 주고 평균을 붙이세요', '', '% 아래에 function g = grade(s) … end 를 만드세요', ''),
+      starter: L('scores = [90 75 62 85];', '% 학생마다 번호·점수·등급을 보여 주고 평균을 붙이세요', '', '', '% grade 함수는 6단원에서 만든 것을 그대로 옮겨 두었어요', 'function g = grade(s)', '    if s >= 90', "        g = 'A';", '    elseif s >= 80', "        g = 'B';", '    elseif s >= 70', "        g = 'C';", '    else', "        g = 'D';", '    end', 'end'),
       solution: L('scores = [90 75 62 85];', 'for i = 1:length(scores)', "    fprintf('%d번 %d점 %s\\n', i, scores(i), grade(scores(i)))", 'end', "fprintf('평균 %.1f점\\n', mean(scores))", '', 'function g = grade(s)', '    if s >= 90', "        g = 'A';", '    elseif s >= 80', "        g = 'B';", '    elseif s >= 70', "        g = 'C';", '    else', "        g = 'D';", '    end', 'end'),
       cases: [{ stdin: [], expected: '1번 90점 A\n2번 75점 C\n3번 62점 D\n4번 85점 B\n평균 78.0점' }],
       note: '첫 프로젝트 완성! 다음은 용돈 기록장이에요.'

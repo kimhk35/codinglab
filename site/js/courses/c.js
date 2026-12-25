@@ -68,13 +68,13 @@ const course = {
     },
     {
       id: 'c-u1-05', unit: 'u1', kind: 'change', title: '7 / 2는 3이에요', time: 6,
-      lead: 'C에서 정수끼리 나누면 소수점 아래가 사라져요. 7 / 2는 3.5가 아니라 3이에요. 소수까지 얻으려면 한쪽을 2.0처럼 소수로 쓰고, 자리 표시도 소수용 %.1f(소수 첫째 자리까지)로 바꿔요.',
+      lead: 'C에서 정수끼리 나누면 소수점 아래가 사라져요. 7 / 2는 3.5가 아니라 3이에요. 소수점 아래까지 얻으려면 한쪽을 2.0처럼 소수점 있는 수(실수)로 써요. 자리 표시도 실수용 %.1f(소수 첫째 자리까지)로 바꿔요.',
       task: '지금은 3이 나와요. 3.5가 나오도록 고치세요.',
-      hints: ['7 / 2를 7 / 2.0으로 바꿔요.', '%d는 정수 자리라서 소수 자리 %.1f로 바꿔야 해요.', 'printf("%.1f\\n", 7 / 2.0);'],
+      hints: ['7 / 2를 7 / 2.0으로 바꿔요.', '%d는 정수 자리라서 실수 자리 %.1f로 바꿔야 해요.', 'printf("%.1f\\n", 7 / 2.0);'],
       starter: M('  printf("%d\\n", 7 / 2);'),
       solution: M('  printf("%.1f\\n", 7 / 2.0);'),
       cases: [{ stdin: [], expected: '3.5' }],
-      note: '7 / 2 → 3, 7 / 2.0 → 3.5. 소수는 %f, 소수 첫째 자리까지는 %.1f'
+      note: '7 / 2 → 3, 7 / 2.0 → 3.5. 실수(소수점 있는 수)는 %f, 소수 첫째 자리까지는 %.1f'
     },
     {
       id: 'c-u1-06', unit: 'u1', kind: 'write', title: '분식집 영수증 만들기', time: 7,
@@ -110,13 +110,13 @@ const course = {
     },
     {
       id: 'c-u2-03', unit: 'u2', kind: 'change', title: '할인가 계산하기', time: 5,
-      lead: '소수를 담는 상자는 double이에요. 소수를 보여 줄 때는 %f를 쓰는데, %.0f라고 쓰면 소수점 아래 없이 반올림해서 보여 줘요. 10% 할인은 원래 값 × 0.9예요.',
+      lead: '소수점 있는 수(실수)를 담는 상자는 double이에요. 실수를 보여 줄 때는 %f를 쓰는데, %.0f라고 쓰면 소수점 아래 없이 반올림해서 보여 줘요. 10% 할인은 원래 값 × 0.9예요.',
       task: '할인이 10%에서 20%로 커졌어요. 계산을 고쳐 "할인가: 16000"이 나오게 하세요.',
       hints: ['20% 할인이면 원래 값의 80%만 내요.', '0.9를 0.8로 바꿔요.', 'double sale = price * 0.8;'],
       starter: M('  double price = 20000;\n  double sale = price * 0.9;\n  printf("할인가: %.0f\\n", sale);'),
       solution: M('  double price = 20000;\n  double sale = price * 0.8;\n  printf("할인가: %.0f\\n", sale);'),
       cases: [{ stdin: [], expected: '할인가: 16000' }],
-      note: 'int = 정수 상자(%d), double = 소수 상자(%f, %.1f, %.0f)'
+      note: 'int = 정수 상자(%d), double = 실수 상자(%f, %.1f, %.0f)'
     },
     {
       id: 'c-u2-04', unit: 'u2', kind: 'blank', title: '사탕을 똑같이 나누기', time: 5,
@@ -136,11 +136,11 @@ const course = {
       starter: M('  int age;\n  scanf("%d", &age);\n  printf("내년 나이: %d\\n", age);'),
       solution: M('  int age;\n  scanf("%d", &age);\n  printf("내년 나이: %d\\n", age + 1);'),
       cases: [{ stdin: ['14'], expected: '내년 나이: 15' }, { stdin: ['9'], expected: '내년 나이: 10' }],
-      note: 'scanf("%d", &상자); — & 를 빠뜨리면 값이 들어가지 않아요.'
+      note: 'scanf("%d", &상자); — & 를 빠뜨리면 이 연습장에서는 오류가 나요. 진짜 C 컴파일러에서는 프로그램이 멈추기도 해요.'
     },
     {
       id: 'c-u2-06', unit: 'u2', kind: 'write', title: '두 과목 평균 구하기', time: 7,
-      lead: 'scanf()를 두 번 쓰면 입력칸의 값을 차례로 읽어요. 평균을 소수까지 구하려면 2가 아니라 2.0으로 나눠요.',
+      lead: 'scanf()를 두 번 쓰면 입력칸의 값을 차례로 읽어요. 평균을 소수점 아래까지 구하려면 2가 아니라 2.0으로 나눠요.',
       task: '국어 점수와 수학 점수를 차례로 입력받아 평균을 소수 첫째 자리까지 출력하세요. 입력이 90과 80이면 이렇게 나와야 해요.\n평균: 85.0',
       hints: ['int kor, math;를 만들고 scanf("%d", &kor);처럼 두 번 읽어요.', '평균은 (kor + math) / 2.0 이에요. 괄호를 꼭 쓰세요.', 'int kor, math;\nscanf("%d", &kor);\nscanf("%d", &math);\nprintf("평균: %.1f\\n", (kor + math) / 2.0);'],
       starter: M('  // 국어와 수학 점수를 scanf로 받아 보세요\n'),
@@ -270,7 +270,7 @@ const course = {
       starter: M('  // 날 수와 걸음 수를 입력받아 합계와 최고 기록을 출력하세요\n'),
       solution: M('  int n, i, step, total = 0, best = 0;\n  scanf("%d", &n);\n  for (i = 0; i < n; i++) {\n    scanf("%d", &step);\n    total += step;\n    if (step > best) best = step;\n  }\n  printf("합계 %d\\n", total);\n  printf("최고 %d\\n", best);'),
       cases: [{ stdin: ['3', '5000', '8000', '6500'], expected: '합계 19500\n최고 8000' }, { stdin: ['2', '1000', '900'], expected: '합계 1900\n최고 1000' }, { stdin: ['1', '4200'], expected: '합계 4200\n최고 4200' }],
-      note: '최고값 상자는 반복 전에 아주 작은 값(여기서는 0)으로 시작해요.'
+      note: '최고값 상자는 반복 전에 아주 작은 값(여기서는 0)으로 시작해요. if 다음에 할 일이 한 줄뿐이면 { } 를 빼고 if (step > best) best = step; 처럼 쓸 수 있어요. 두 줄 이상이면 꼭 { } 로 묶어요.'
     },
 
     // ---------- 5단원 묶음 자료(배열) ----------
@@ -292,7 +292,7 @@ const course = {
       starter: M('  int t[7] = {3, 5, 2, 6, 8, 7, 4};\n  printf("첫날: %d도\\n", t[0]);\n  printf("마지막 날: %d도\\n", t[6]);'),
       solution: M('  int t[7] = {3, 5, 2, 6, 8, 7, 4};\n  printf("첫날: %d도\\n", t[0]);\n  printf("마지막 날: %d도\\n", t[6]);'),
       cases: [{ stdin: [], expected: '첫날: 3도\n마지막 날: 4도' }],
-      note: 'Python처럼 0부터, R과 달리 1부터가 아니에요. 마지막 칸 = 칸 수 - 1'
+      note: 'C 는 칸 번호를 0부터 세요. 마지막 칸 번호 = 칸 수 - 1'
     },
     {
       id: 'c-u5-03', unit: 'u5', kind: 'change', title: '틀린 기록 고치기', time: 6,
@@ -326,13 +326,13 @@ const course = {
     },
     {
       id: 'c-u5-06', unit: 'u5', kind: 'write', title: '평균보다 높은 점수 세기', time: 9,
-      lead: '입력받은 값을 배열에 담아 두면 두 번 돌 수 있어요. 한 번 돌며 평균을 구하고, 다시 돌며 평균보다 높은 점수를 세요. 학생 수를 모르니 배열은 넉넉히 int s[100];처럼 만들어요. scanf("%d", &s[i])로 칸에 바로 읽어 넣어요.',
+      lead: '입력받은 값을 배열에 담아 두면 두 번 돌 수 있어요. 한 번 돌며 평균을 구하고, 다시 돌며 평균보다 높은 점수를 세요. 학생 수를 모르니 배열은 넉넉히 int s[100];처럼 만들어요. scanf("%d", &s[i])로 칸에 바로 읽어 넣어요. 평균은 소수점 아래까지 있어야 정확한데, n 은 변수라 2.0처럼 고쳐 쓸 수 없어요. 그때는 (double) n 처럼 앞에 (double)을 붙여 n 을 잠깐 실수로 바꿔 나눠요.',
       task: '첫 줄에 학생 수, 그다음 줄부터 점수를 입력받아요. 평균보다 높은 점수가 몇 개인지 출력하세요. 입력이 4, 70, 80, 90, 60이면(평균 75) 이렇게 나와요.\n평균보다 높은 점수 2개',
-      hints: ['int s[100]; 을 만들고 for로 n번 scanf("%d", &s[i]); 해요.', '평균은 sum / (double) n 처럼 소수로 구하면 정확해요.', 'int s[100];\nint n, i, sum = 0, count = 0;\nscanf("%d", &n);\nfor (i = 0; i < n; i++) {\n  scanf("%d", &s[i]);\n  sum += s[i];\n}\ndouble avg = sum / (double) n;\nfor (i = 0; i < n; i++) {\n  if (s[i] > avg) count++;\n}\nprintf("평균보다 높은 점수 %d개\\n", count);'],
+      hints: ['int s[100]; 을 만들고 for로 n번 scanf("%d", &s[i]); 해요.', '평균은 sum / (double) n 처럼 실수로 나눠 구하면 정확해요.', 'int s[100];\nint n, i, sum = 0, count = 0;\nscanf("%d", &n);\nfor (i = 0; i < n; i++) {\n  scanf("%d", &s[i]);\n  sum += s[i];\n}\ndouble avg = sum / (double) n;\nfor (i = 0; i < n; i++) {\n  if (s[i] > avg) count++;\n}\nprintf("평균보다 높은 점수 %d개\\n", count);'],
       starter: M('  // 점수를 배열에 담고 평균보다 높은 점수를 세어 보세요\n'),
       solution: M('  int s[100];\n  int n, i, sum = 0, count = 0;\n  scanf("%d", &n);\n  for (i = 0; i < n; i++) {\n    scanf("%d", &s[i]);\n    sum += s[i];\n  }\n  double avg = sum / (double) n;\n  for (i = 0; i < n; i++) {\n    if (s[i] > avg) count++;\n  }\n  printf("평균보다 높은 점수 %d개\\n", count);'),
       cases: [{ stdin: ['4', '70', '80', '90', '60'], expected: '평균보다 높은 점수 2개' }, { stdin: ['3', '50', '50', '80'], expected: '평균보다 높은 점수 1개' }, { stdin: ['2', '70', '70'], expected: '평균보다 높은 점수 0개' }],
-      note: '(double) n 은 n을 잠깐 소수로 바꿔 계산하라는 뜻이에요.'
+      note: '(double) n 은 n을 잠깐 실수(소수점 있는 수)로 바꿔 계산하라는 뜻이에요.'
     },
 
     // ---------- 6단원 함수 ----------
@@ -368,7 +368,7 @@ const course = {
     },
     {
       id: 'c-u6-04', unit: 'u6', kind: 'blank', title: '섭씨를 화씨로 바꾸는 함수', time: 6,
-      lead: '소수를 받고 돌려주는 함수는 double을 써요. 화씨 = 섭씨 × 9 / 5 + 32예요.',
+      lead: '실수(소수점 있는 수)를 받고 돌려주는 함수는 double을 써요. 화씨 = 섭씨 × 9 / 5 + 32예요.',
       task: '빈칸을 채워 100도와 0도·30도를 화씨로 바꾸세요.',
       hints: ['공식의 마지막에 더하는 수예요.', '32를 더해요.', 'return c * 9 / 5 + 32;'],
       starter: F('double to_f(double c) {\n  return c * 9 / 5 + ___;\n}', '  printf("%.0f\\n", to_f(100));\n  printf("%.0f %.0f\\n", to_f(0), to_f(30));'),

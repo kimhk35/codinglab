@@ -174,12 +174,13 @@ for s in scores:
     tr: ["['Hana', 80, 77, 95] 같은 줄을 더해 학생을 한 명 늘려 봐요.", '평균이 90 이상인 학생 줄 끝에 * 표시가 붙게 if 를 넣어 봐요.', '{avg:6.1f} 를 {avg:6.2f} 로 바꿔 소수 둘째 자리까지 보여 봐요.']
   },
   {
-    id: 'g-allowance', cat: 'life', t: '용돈 기록장', lv: 1, unit: 'u5',
+    id: 'g-allowance', cat: 'life', t: '용돈 기록장', lv: 2, unit: 'u10',
     d: '들어오고 나간 돈을 차례로 더해 가며 남은 돈을 적어요. 나간 돈은 빼기(-) 숫자로 적어 두면 더하기만으로 계산돼요.',
     code: String.raw`money = 20000   # 처음 용돈
 records = [('snack', -1500), ('book', -8000), ('gift', 5000), ('bus', -1250)]
 for name, amount in records:
-    money += amount  # 들어오면 +, 나가면 -
+    money += amount  # money = money + amount 를 줄여 쓴 것
+    # {name:6} 은 6칸에 맞춰 쓰기, {amount:+6} 은 + 나 - 기호를 붙여 6칸에 맞춰 쓰기
     print(f'{name:6} {amount:+6}  left {money}')
 print('final:', money, 'won')`,
     out: "snack   -1500  left 18500\nbook    -8000  left 10500\ngift    +5000  left 15500\nbus     -1250  left 14250\nfinal: 14250 won\n",
@@ -369,7 +370,7 @@ print('BINGO lines:', lines)`,
     id: 'g-dice', cat: 'game', t: '주사위 60번 통계', lv: 3, unit: 'u11',
     d: '주사위를 60번 던져 눈마다 몇 번 나왔는지 사전으로 세고 막대로 그려요. random.seed 로 결과를 고정해 두었어요.',
     code: String.raw`import random
-random.seed(7)          # 씨앗 수를 고정하면 늘 같은 결과
+random.seed(7)          # 시작값(seed)을 고정하면 늘 같은 결과
 count = {}
 for _ in range(60):
     n = random.randint(1, 6)
@@ -462,14 +463,17 @@ for game in range(1, 4):
 
   // ───────── 🔭 수학·과학 ─────────
   {
-    id: 'g-gugudan', cat: 'sci', t: '구구단 표', lv: 1, unit: 'u4',
+    id: 'g-gugudan', cat: 'sci', t: '구구단 표', lv: 2, unit: 'u8',
     d: '1단부터 9단까지를 한 장의 곱셈표로 만들어요. 줄 번호와 칸 번호를 곱한 값을 3칸씩 맞춰 찍어요.',
-    code: String.raw`print('  x|' + ''.join(f'{j:3}' for j in range(1, 10)))
+    code: String.raw`print('  x|', end='')
+for j in range(1, 10):
+    print(f'{j:3}', end='')   # {j:3} 은 3칸에 맞춰 쓰기
+print()
 print('---+' + '-' * 27)
 for i in range(1, 10):
     line = f'{i:3}|'
     for j in range(1, 10):
-        line += f'{i * j:3}'   # i 곱하기 j
+        line += f'{i * j:3}'   # line = line + … 을 줄여 쓴 것
     print(line)`,
     out: "  x|  1  2  3  4  5  6  7  8  9\n---+---------------------------\n  1|  1  2  3  4  5  6  7  8  9\n  2|  2  4  6  8 10 12 14 16 18\n  3|  3  6  9 12 15 18 21 24 27\n  4|  4  8 12 16 20 24 28 32 36\n  5|  5 10 15 20 25 30 35 40 45\n  6|  6 12 18 24 30 36 42 48 54\n  7|  7 14 21 28 35 42 49 56 63\n  8|  8 16 24 32 40 48 56 64 72\n  9|  9 18 27 36 45 54 63 72 81\n",
     tr: ['i * j 를 i + j 로 바꿔 덧셈표를 만들어 봐요.', 'range(1, 10) 을 모두 range(1, 13) 으로 바꾸고 {:3} 을 {:4} 로 넓혀 12단까지 만들어 봐요.', '짝수인 칸만 찍고 홀수는 . 으로 찍어 무늬를 찾아봐요.']
@@ -564,7 +568,7 @@ for r in range(N):
   },
   {
     id: 'g-sierpinski', cat: 'sci', t: '시에르핀스키 삼각형', lv: 3, unit: 'u8',
-    d: '파스칼 삼각형에서 홀수 자리에만 별을 찍으면 삼각형 안에 삼각형이 끝없이 들어 있는 무늬가 나타나요.',
+    d: '파스칼 삼각형에서 값이 홀수인 칸에만 별을 찍으면 삼각형 안에 삼각형이 끝없이 들어 있는 무늬가 나타나요.',
     code: String.raw`row = [1]
 for y in range(16):
     # 홀수면 '*', 짝수면 빈칸
@@ -605,7 +609,7 @@ for m, t in zip(months, temps):
   },
   {
     id: 'g-planet', cat: 'sci', t: '다른 행성에서 내 몸무게', lv: 1, unit: 'u5',
-    d: '행성마다 끌어당기는 힘(중력)이 달라서 같은 몸도 무게가 달라져요. 지구 중력을 1로 놓고 곱해서 구해요.',
+    d: '행성과 달마다 끌어당기는 힘(중력)이 달라서 같은 몸도 무게가 달라져요. 지구 중력을 1로 놓고 곱해서 구해요.',
     code: String.raw`weight = 50   # 지구에서 내 몸무게(kg)
 planets = ['Mercury', 'Venus', 'Moon', 'Mars', 'Jupiter', 'Saturn']
 gravity = [0.38, 0.91, 0.17, 0.38, 2.53, 1.07]  # 지구를 1로 볼 때 중력

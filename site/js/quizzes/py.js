@@ -67,7 +67,7 @@ export default {
     { k: 'out', code: 'age = 15\nheight = 135\nprint(age >= 12 and height >= 140)\nprint(age >= 12 or height >= 140)', ch: ['False\nTrue', 'True\nTrue', 'False\nFalse', 'True\nFalse'], ok: 0,
       why: '키 조건이 거짓이에요. and는 둘 다 참이어야 해서 False, or는 하나만 참이어도 돼서 True예요.' },
     { k: 'line', code: 'x = 5\nif x == 5\n    print("오!")\nprint("끝")', bad: 2, fix: 'if x == 5:',
-      why: 'if 조건 끝에는 꼭 쌍점(:)을 붙여야 해요. 2번째 줄에 쌍점이 빠져서 오류가 나요.' },
+      why: 'if 조건 끝에는 꼭 콜론(:)을 붙여야 해요. 2번째 줄에 콜론이 빠져서 오류가 나요.' },
     { k: 'out', code: 'n = 3\nif n > 5:\n    print("크다")\n    print("정말")\nprint("끝")', ch: ['끝', '정말\n끝', '크다\n정말\n끝', '아무것도 안 나와요'], ok: 0,
       why: '들여 쓴 두 줄이 모두 if에 묶여 있어요. 조건이 거짓이라 둘 다 건너뛰고 "끝"만 나와요.' },
     { k: 'out', code: 'score = 95\nif score >= 80:\n    print("B")\nif score >= 90:\n    print("A")', ch: ['A', 'B', 'B\nA', 'A\nB'], ok: 2,
