@@ -2173,6 +2173,27 @@ check('로그인: 서버 설정이 없으면 단추를 숨기고, 첫 정답 뒤
   await ctx.close();
 });
 
+check('AI 선생님(L-2): 로그인 전엔 「로그인하면 암호 없이」 안내, 로그인하면 암호 칸 없이 로그인 표로 묻고 계정 횟수 표시', async () => {
+  const { page, ctx } = await openCloud({ seed: seedP({}) });
+  const sent = [];
+  await page.route('**/api/ai-teacher', async route => { const b = JSON.parse(route.request().postData()); sent.push(b); await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, text: '끝값을 확인해 볼까요?', left: 7 }) }); });
+  await page.waitForSelector('#aiLogin:not([hidden])');
+  assert(await page.isVisible('#aiPassRow'), '로그인 전엔 암호 칸이 보여야 함');
+  await page.click('#aiLogin'); await page.waitForSelector('#loginPanel[open]');
+  await Promise.all([page.waitForURL(u => !String(u).includes('access_token') && !String(u).includes('fake-sb')), page.click('#loginGoogle')]);
+  await page.waitForFunction(() => document.getElementById('acctBtn')?.classList.contains('in'));
+  await page.waitForSelector('#aiLogin', { state: 'hidden' });
+  assert(await page.isHidden('#aiPassRow'), '로그인했는데 암호 칸이 보임');
+  assert(await page.isEnabled('.ai-btn[data-mode="hint"]'), '로그인했는데 단추가 잠김');
+  await page.click('.ai-btn[data-mode="hint"]'); await page.waitForSelector('#aiAnswer:not([hidden])');
+  await page.waitForFunction(() => document.getElementById('aiAnswer').textContent.includes('끝값'));
+  const b = sent.at(-1);
+  assert(b.token === FAKE_JWT && !b.pass && !b.who, '보낸 것: ' + JSON.stringify({ token: !!b.token, pass: b.pass, who: b.who }));
+  assert((await page.textContent('#aiLeft')).includes('7번 남음') && (await page.textContent('#aiLeft')).includes('내 계정'), '남은 횟수: ' + await page.textContent('#aiLeft'));
+  assert(page.errors.length === 0, '오류: ' + page.errors.join(' | '));
+  await ctx.close();
+});
+
 // ---------- 학습 보고서·수료증(R-6) ----------
 check('보고서: 확인 화면 → 보고서(이름은 저장 안 함), 다 마친 언어만 수료증, 인쇄 모양은 보고서만', async () => {
   const page = await open(); await ready(page);

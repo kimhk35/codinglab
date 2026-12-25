@@ -62,6 +62,8 @@ const courses = Object.values(tracks).map(t => t.course).filter(Boolean);
 let storage = null; try { storage = window.localStorage; } catch { /* 막힌 저장소 */ }
 const progress = createProgress(storage);
 let account = null; // 어디서나 이어 하기(L-1), 아래에서 켠다
+// AI 선생님을 계정으로(L-2): 로그인했으면 수업 암호 대신 로그인 표
+const aiAuth = { signedIn: () => Boolean(account?.session), token: () => account?.accessToken() ?? null, openLogin: () => account?.open(), available: () => Boolean(account?.available()) };
 let lang = tracks[progress.getLang()]?.course ? progress.getLang() : 'py', course = tracks[lang].course, idx = 0, touring = false;
 let part = 'basic'; // 수학과 함께 코딩(C-3)·도전 실습(C-4): 'basic' | 'math' | 'plus'
 const mathStore = {}, plusStore = {};
@@ -452,7 +454,7 @@ function select(i, opts = {}) {
     const shown = /^코드를 실행하면|^출력된 값이 없습니다/.test(out) ? '' : out;
     return { lang: NAMES[lang] || 'MATLAB', lesson: l, code: editor.value, stdin: $('stdin').value,
       output: shown + (fb ? `\n[채점 안내] ${fb}` : ''), error: lastRaw };
-  }, aiFetch);
+  }, aiFetch, aiAuth);
   $('guide').querySelector('.hints')?.after(ai);
   addGuideRead(l);
   if (reviewing) { const bar = node('div', 'review-bar', '🔁 복습 중 · 처음 코드로 다시 풀어 보세요. 힌트와 AI 선생님도 쓸 수 있어요.'); bar.id = 'reviewBar'; $('guide').prepend(bar); }
@@ -809,7 +811,7 @@ function enterFree(l, id, fromHash) {
     const out = $('out').textContent, fb = $('feedback').textContent;
     const shown = /^코드를 실행하면|^출력된 값이 없습니다/.test(out) ? '' : out;
     return { lang: NAMES[freeLang] || 'Python', lesson: FREE_LESSON, code: editor.value, stdin: $('stdin').value, output: shown + (fb ? `\n[안내] ${fb}` : ''), error: lastRaw };
-  }, aiFetch);
+  }, aiFetch, aiAuth);
   g.append(ai);
   paintRoute();
   if (!fromHash) { if (location.hash !== '#free') history.pushState(null, '', '#free'); setView(); scrollTo(0, 0); }

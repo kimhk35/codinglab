@@ -52,6 +52,7 @@ export function setupAccount({ progress, $ = id => document.getElementById(id), 
 
   // ---------- 화면 ----------
   function paint() {
+    window.dispatchEvent(new CustomEvent('coding-lab-account')); // AI 선생님 칸 등이 로그인 상태를 다시 본다(L-2)
     if (!btn) return;
     btn.hidden = !cfg;
     btn.classList.toggle('in', Boolean(session));
@@ -285,5 +286,7 @@ export function setupAccount({ progress, $ = id => document.getElementById(id), 
     if (meta.uid !== uid()) { await firstLogin(); return; }
     meta.dirty = true; await syncNow();
   });
-  return { nudge, open: openLogin, ready: start, get session() { return session; }, get state() { return state; }, syncNow };
+  // AI 선생님(L-2)이 쓸 로그인 표: 끝났으면 새로 받아 준다. 못 받으면 null
+  const accessToken = async () => { if (!session || !cfg) return null; try { return await token(); } catch { return null; } };
+  return { nudge, open: openLogin, ready: start, get session() { return session; }, get state() { return state; }, syncNow, accessToken, available: () => Boolean(cfg) };
 }

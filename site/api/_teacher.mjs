@@ -1,5 +1,6 @@
 // AI 선생님 서버 핵심(Vercel 함수 ai-teacher.mjs 와 로컬 미리보기 서버가 함께 쓴다). 열쇠는 env 로만 받는다.
-// 흐름: 수업 암호 확인 → 오늘 사용량 자리 잡기(Supabase) → OpenAI 에 묻기 → 정답 코드 가리기 → 실제 비용으로 정산
+// 흐름: 로그인 표(token) 또는 수업 암호 확인 → 오늘 사용량 자리 잡기(Supabase) → OpenAI 에 묻기 → 정답 코드 가리기 → 실제 비용으로 정산
+// 로그인(L-2): token 이 오면 Supabase 에 진짜 계정인지 물어 보고, 하루 횟수는 계정마다 센다(번호 = 계정 id 의 해시, 이름·이메일은 안 남김).
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 // 달러 / 100만 토큰 [보낼 때, 받을 때] (2026-12 가격, 바뀌면 여기만 고친다)
@@ -100,13 +101,34 @@ export async function callModel(env, model, prompt, fetchImpl = fetch, timeoutMs
 
 const json = (status, body) => ({ status, json: body });
 
+/** 로그인 표가 진짜인지 Supabase 에 묻는다 → 계정 id 또는 null */
+export async function userFromToken(env, token, fetchImpl = fetch) {
+  if (!/^[\w-]+\.[\w-]+\.[\w-]+$/.test(String(token || '')) || String(token).length > 4000) return null;
+  try {
+    const r = await fetchImpl(env.SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/user', { headers: { apikey: env.CODINGLAB_SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_SECRET_KEY, Authorization: 'Bearer ' + token } });
+    if (!r.ok) return null;
+    const u = await r.json().catch(() => null);
+    return typeof u?.id === 'string' && u.id ? u.id : null;
+  } catch { return null; }
+}
+// 계정 id → 사용량 칸 번호(16진수 32자리, 익명 번호와 같은 모양)
+export const accountWho = id => createHash('sha256').update('codinglab-account:' + id).digest('hex').slice(0, 32);
+
 /** 요청 하나를 처리한다. body: { pass, who, mode, lang, task, code, output, error, stdin, question, prev, solution, starter } */
 export async function askTeacher(body, env, fetchImpl = fetch) {
-  if (!env.OPENAI_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY || !env.CODINGLAB_CLASS_PASSWORD) return json(503, { ok: false, why: 'off' });
+  if (!env.OPENAI_API_KEY || !env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) return json(503, { ok: false, why: 'off' });
   if (!body || typeof body !== 'object' || !MODES.includes(body.mode)) return json(400, { ok: false, why: 'bad' });
-  if (!samePass(body.pass, env.CODINGLAB_CLASS_PASSWORD)) return json(401, { ok: false, why: 'pass' });
+  let who;
+  if (body.token) {
+    const id = await userFromToken(env, body.token, fetchImpl);
+    if (!id) return json(401, { ok: false, why: 'login' });
+    who = accountWho(id);
+  } else {
+    if (!env.CODINGLAB_CLASS_PASSWORD) return json(503, { ok: false, why: 'off' });
+    if (!samePass(body.pass, env.CODINGLAB_CLASS_PASSWORD)) return json(401, { ok: false, why: 'pass' });
+    who = String(body.who || '');
+  }
   if (body.mode === 'check') return json(200, { ok: true });
-  const who = String(body.who || '');
   if (!/^[a-f0-9]{16,40}$/.test(who)) return json(400, { ok: false, why: 'bad' });
   if (body.mode === 'ask' && !String(body.question || '').trim()) return json(400, { ok: false, why: 'bad' });
   if (body.mode === 'easier' && !String(body.prev || '').trim()) return json(400, { ok: false, why: 'bad' });

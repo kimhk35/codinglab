@@ -132,10 +132,25 @@ export function setupEditorHelp({ editor, lang, store = localStorage }) {
     layer.hidden = false;
     const code = editor.value, s = editor.selectionStart;
     const pair = set.pair && document.activeElement === editor && s === editor.selectionEnd && !editor.readOnly ? findPair(code, s, classify(code, lang()).brackets) : null;
-    const key = code + '|' + lang() + '|' + (pair || '');
-    if (key !== painted) { inner.innerHTML = colorHtml(code, lang(), pair) + '\n'; painted = key; }
+    const ime = editor.classList.contains('composing') ? editor.selectionEnd : -1;
+    const key = code + '|' + lang() + '|' + (pair || '') + '|' + ime;
+    if (key !== painted) { inner.innerHTML = colorHtml(code, lang(), pair) + '\n'; if (ime >= 0) putCaret(inner, ime); painted = key; }
     place();
   }
+  // 한글 조합 중: 브라우저가 조합 글자 뒤에 넓은 네모를 칠한다 → 글 상자를 잠시 투명하게 하고 색칠 판에 얇은 커서 한 칸을 그린다(2026-12-25 사용자 요청)
+  function putCaret(root, at) {
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n, left = at;
+    while ((n = walk.nextNode())) { if (left <= n.length) break; left -= n.length; }
+    const mark = document.createElement('span'); mark.className = 'ime-caret';
+    if (!n) { root.append(mark); return; }
+    const rest = n.splitText(left); rest.parentNode.insertBefore(mark, rest);
+  }
+  const imeOn = () => { if (!set.color) return; editor.classList.add('composing'); paint(); };
+  const imeOff = () => { if (!editor.classList.contains('composing')) return; editor.classList.remove('composing'); paint(); };
+  editor.addEventListener('compositionstart', imeOn);
+  editor.addEventListener('compositionupdate', () => requestAnimationFrame(paint));
+  editor.addEventListener('compositionend', imeOff);
+  editor.addEventListener('blur', imeOff);
   // 글 넣기: execCommand 를 쓰면 Ctrl+Z(되돌리기)가 그대로 된다. 안 되면 setRangeText.
   function put(text, a, b, caret = null) {
     editor.setSelectionRange(a, b);

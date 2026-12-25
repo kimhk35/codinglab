@@ -1,7 +1,7 @@
 // AI 선생님 서버 핵심: 진짜 OpenAI·Supabase 대신 가짜 응답으로 흐름을 확인한다(돈 안 듦).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { askTeacher, buildPrompt, scrubAnswer, costWon } from '../site/api/_teacher.mjs';
+import { askTeacher, buildPrompt, scrubAnswer, costWon, accountWho } from '../site/api/_teacher.mjs';
 
 const ENV = { OPENAI_API_KEY: 'k', SUPABASE_URL: 'https://x.supabase.co', SUPABASE_SECRET_KEY: 'sb_secret_x', CODINGLAB_CLASS_PASSWORD: '사과나무' };
 const WHO = 'a1b2c3d4e5f6a1b2c3d4e5f6';
@@ -10,6 +10,7 @@ const base = { pass: '사과나무', who: WHO, mode: 'why', lang: 'Python', task
 function fake({ reserve = 'ok:9', answer = 'range 의 끝 숫자는 포함되지 않아요. 끝값을 확인해 볼까요?', fail = false } = {}) {
   const calls = [];
   const f = async (url, opt) => {
+    if (url.includes('/auth/v1/user')) { calls.push({ url, auth: opt.headers.Authorization }); return opt.headers.Authorization === 'Bearer a.good.t' ? new Response(JSON.stringify({ id: 'user-1' }), { status: 200 }) : new Response('{}', { status: 401 }); }
     const body = JSON.parse(opt.body);
     calls.push({ url, body });
     if (url.includes('/rpc/codinglab_ai_reserve')) return new Response(JSON.stringify(reserve), { status: 200 });
@@ -22,6 +23,29 @@ function fake({ reserve = 'ok:9', answer = 'range 의 끝 숫자는 포함되지
   };
   return { f, calls };
 }
+
+test('로그인(L-2): 진짜 로그인 표면 수업 암호 없이 통과, 하루 횟수는 계정 번호로 셈', async () => {
+  const { f, calls } = fake();
+  const { pass, who, ...noPass } = base;
+  const r = await askTeacher({ ...noPass, token: 'a.good.t' }, ENV, f);
+  assert.equal(r.status, 200);
+  const res = calls.find(c => c.url.includes('reserve')).body;
+  assert.equal(res.p_who, accountWho('user-1')); assert.match(res.p_who, /^[a-f0-9]{32}$/);
+  assert.equal((await askTeacher({ mode: 'check', token: 'a.good.t' }, ENV, f)).status, 200);
+});
+test('로그인(L-2): 가짜·끝난 로그인 표는 401 login — 돈 드는 호출 없음', async () => {
+  const { f, calls } = fake();
+  for (const token of ['a.bad.t', 'not-a-jwt', 'x'.repeat(5000)]) {
+    const r = await askTeacher({ ...base, token }, ENV, f);
+    assert.equal(r.status, 401); assert.equal(r.json.why, 'login');
+  }
+  assert.ok(!calls.some(c => c.url.includes('reserve') || c.url.includes('openai')));
+});
+test('로그인(L-2): 수업 암호를 안 정해 둔 서버도 로그인한 학생은 쓸 수 있음', async () => {
+  const { f } = fake(); const { CODINGLAB_CLASS_PASSWORD, ...env } = ENV;
+  assert.equal((await askTeacher({ ...base, token: 'a.good.t' }, env, f)).status, 200);
+  assert.equal((await askTeacher(base, env, f)).json.why, 'off');
+});
 
 test('설정이 없으면 꺼짐(off)', async () => {
   const r = await askTeacher(base, {});

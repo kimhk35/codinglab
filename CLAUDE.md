@@ -6,7 +6,7 @@
 - 사이트 원본 `site/`(빌드 없음). 시험: `npm test`, `npm run smoke`(올린 주소는 `node tests/smoke.mjs --url 주소`).
 - Vercel 프로젝트 `codinglab`(팀 범위 `--scope kimhk35-7930`, `site/`에서 `vercel deploy`). 첫 배포가 기본 주소
   https://codinglab-omega.vercel.app 로 감(2026-12-05). 이후 `vercel deploy`=미리보기, `--prod`=기본 주소 갱신.
-  codinglab.mathmckay.kr 연결(가비아 CNAME)은 아직 안 함.
+  codinglab.mathmckay.kr 도 운영 주소로 열림(2026-12-25 확인). 로그인을 공개할 때 이 주소도 Supabase Redirect URLs 에 넣을 것.
   `--prod`가 가끔 "Not authorized"로 실패함 — 로그인은 멀쩡하니 같은 명령을 한 번 더 하면 됨(2026-12-05).
 - 첫 화면(`#home`)과 실습 화면(`#work`)은 따로 된 화면. 사용법 연습은 `js/tour.js`(6단계, 본 적 있음 = localStorage `coding-lab-tour`).
   smoke는 기본으로 연습을 본 상태에서 `#work`를 엶(`open({home, tour})`로 바꿈).
@@ -136,6 +136,10 @@
   올리기 = 고친 뒤 4초(최대 20초) 모아 PATCH rev=eq.N(다른 컴퓨터가 먼저 올렸으면 받아서 합치고 다시). 설정(글자·밝기·3D)은 안 올림. 받은 진도를 넣으면 'coding-lab-synced' 이벤트로 app.js 가 다시 그림.
   메뉴 줄이 꽉 차서 1500 이하는 이름·NEW·연결 표시 글자(.nb-t)를 숨기고, 900 이하 로고 글자, 560 이하 로고·연결 표시를 숨긴다 — 폭 재기 `tools/probe-acct-width.mjs`. 시험은 가짜 Supabase(fakeCloud), 사진 `tools/shot-login.mjs 폴더 [dark]`.
   공개 때 할 일: Vercel 환경 변수 CODINGLAB_SUPABASE_PUBLISHABLE_KEY·SUPABASE_URL, Supabase 「Redirect URLs」에 공개 주소/** 추가(안 하면 다른 사이트로 돌아감).
+- AI 선생님을 계정으로(L-2): 로그인했으면 수업 암호 대신 로그인 표(token)를 보내고(ai-teacher.js auth = app.js aiAuth), 서버 _teacher.mjs userFromToken 이 /auth/v1/user 로 확인,
+  하루 횟수 칸 번호 = accountWho(계정 id 해시 32자리 — 이메일·이름 안 남김). 수업 암호를 안 정한 서버도 로그인한 학생은 씀. 로그인 상태가 바뀌면 account.js 가 'coding-lab-account' 이벤트.
+- 한글 조합 커서: 브라우저가 조합 중 글자 뒤에 넓은 네모를 칠함 → 조합하는 동안 글 상자를 투명하게(.composing) 하고 색칠 판에 얇은 커서(.ime-caret)를 그림(editor-help.js putCaret). 사진 `tools/shot-ime.mjs 폴더 이름`.
+- 메뉴 「사용법」 단추는 글자로(「?」 아님, 2026-12-25 사용자 요청). 좁은 폭은 간격을 줄여 맞춤 — 메뉴를 바꾸면 `tools/probe-acct-width.mjs`·`tools/shot-nav.mjs`.
 - picoc 함정 더: 구조체 안 `int x, y;` 한 줄 선언 못 함, `struct P p = {3, 4};` 처음 채우기 못 함, int main 에 return 없으면 오류, main( 이 있으면 겉봉투가 없으니 #include 를 직접.
 - 스타일 함정: theme-css.mjs 는 style.css 의 「테마 색(자동…)」 표시부터 끝까지를 매번 새로 쓴다 → 새 규칙은 파일 끝에 덧붙이지 말고 「어두운 화면 손질(G-1)」 묶음 위에 넣는다(Q-3 ① 규칙이 한 번 지워졌음).
 - 시험 고치는 node 스크립트 함정: `s.replace(a, b)` 의 b 안 `$$`·`$&` 는 특수 문자로 바뀐다(`$$eval`→`$eval`) → `s.replace(a, () => b)` 로 쓴다.

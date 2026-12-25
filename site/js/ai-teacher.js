@@ -1,5 +1,6 @@
 // AI 선생님 칸: 안내 칸(힌트 아래)에 붙는다. 서버(/api/ai-teacher)가 수업 암호·횟수·금액 한도를 지킨다.
 // 보내는 것: 과제, 지금 코드, 실행 결과·오류, 입력칸, 질문. 이름·진도는 보내지 않는다.
+// 로그인(L-2): 로그인했으면 수업 암호 대신 로그인 표(token)를 보내고 하루 횟수는 계정마다 센다. auth = { signedIn, token, openLogin, available }
 const PASS_KEY = 'coding-lab-ai-pass', ID_KEY = 'coding-lab-ai-id', API = './api/ai-teacher';
 function node(tag, cls, txt) { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; return el; }
 const store = (() => { try { return window.localStorage; } catch { return null; } })();
@@ -19,11 +20,13 @@ export const AI_SAY = {
   off: 'AI 선생님은 아직 준비 중이에요. 「힌트 보기」를 써 보세요.',
   busy: '잠깐 연결이 안 됐어요. 조금 뒤에 다시 눌러 주세요.',
   bad: '질문을 보내지 못했어요. 질문 칸을 채웠는지 확인해 주세요.',
-  offline: '인터넷이 연결되지 않아 AI 선생님은 쉬고 있어요. 「힌트 보기」로 차근차근 풀어 보세요.'
+  offline: '인터넷이 연결되지 않아 AI 선생님은 쉬고 있어요. 「힌트 보기」로 차근차근 풀어 보세요.',
+  login: '로그인이 끝났어요. 위쪽 🔑 단추로 다시 로그인해 주세요.'
 };
 
 /** host 에 AI 선생님 칸을 만든다. ctx() → { lang, lesson, code, output, error, stdin } */
-export function mountAiTeacher(host, ctx, fetchImpl = (...a) => fetch(...a)) {
+export function mountAiTeacher(host, ctx, fetchImpl = (...a) => fetch(...a), auth = {}) {
+  const signedIn = () => Boolean(auth.signedIn?.());
   const box = node('section', 'ai-box'); box.id = 'aiBox';
   const head = node('div', 'ai-head');
   const left = node('span', 'ai-left'); left.id = 'aiLeft';
@@ -32,6 +35,8 @@ export function mountAiTeacher(host, ctx, fetchImpl = (...a) => fetch(...a)) {
   const passIn = node('input'); passIn.id = 'aiPass'; passIn.type = 'password'; passIn.placeholder = '수업 암호'; passIn.autocomplete = 'off'; passIn.maxLength = 40;
   const passBtn = node('button', '', '확인'); passBtn.type = 'submit';
   passRow.append(passIn, passBtn);
+  const loginTip = node('button', 'ai-login', '🔑 로그인하면 수업 암호 없이 쓸 수 있어요'); loginTip.type = 'button'; loginTip.id = 'aiLogin'; loginTip.hidden = true;
+  loginTip.onclick = () => auth.openLogin?.();
   const btns = node('div', 'ai-btns');
   const mk = (mode, label) => { const b = node('button', 'ai-btn', label); b.type = 'button'; b.dataset.mode = mode; btns.append(b); return b; };
   const why = mk('why', '왜 틀렸어요?'), hint = mk('hint', '힌트 하나만'), easier = mk('easier', '더 쉽게 말해 주세요');
@@ -41,14 +46,16 @@ export function mountAiTeacher(host, ctx, fetchImpl = (...a) => fetch(...a)) {
   const qBtn = node('button', '', '묻기'); qBtn.type = 'submit';
   ask.append(q, qBtn);
   const out = node('div', 'ai-answer'); out.id = 'aiAnswer'; out.setAttribute('aria-live', 'polite'); out.hidden = true;
-  box.append(head, passRow, btns, ask, out);
+  box.append(head, passRow, loginTip, btns, ask, out);
   host.append(box);
 
   let prev = '', busy = false;
   const all = [why, hint, easier, qBtn, q];
   function paint() {
-    const online = navigator.onLine !== false, has = Boolean(get(PASS_KEY));
+    const online = navigator.onLine !== false, inAcct = signedIn(), has = inAcct || Boolean(get(PASS_KEY));
     passRow.hidden = has || !online;
+    loginTip.hidden = inAcct || !online || !auth.available?.();
+    if (inAcct && !left.textContent) left.textContent = '내 계정';
     for (const el of all) el.disabled = busy || !online || !has || (el === easier && !prev);
     if (!online) { say(AI_SAY.offline, 'note'); }
     else if (out.dataset.kind === 'note' && out.textContent === AI_SAY.offline) { out.hidden = true; }
@@ -59,13 +66,16 @@ export function mountAiTeacher(host, ctx, fetchImpl = (...a) => fetch(...a)) {
     if (busy) return;
     const c = ctx(), l = c.lesson;
     const body = {
-      pass: get(PASS_KEY), who: myId(), mode, lang: c.lang, task: `${l.title}\n${l.task}`,
+      mode, lang: c.lang, task: `${l.title}\n${l.task}`,
       code: c.code, output: c.output, error: c.error, stdin: c.stdin,
       question: mode === 'ask' ? q.value.trim() : '', prev: mode === 'easier' ? prev : '',
       solution: l.solution, starter: l.starter
     };
     if (mode === 'ask' && !body.question) { q.focus(); return; }
     busy = true; paint(); say('생각하는 중…', 'wait');
+    const tok = signedIn() ? await auth.token?.() : null;
+    if (tok) body.token = tok; else if (get(PASS_KEY)) { body.pass = get(PASS_KEY); body.who = myId(); }
+    else { busy = false; say(signedIn() ? AI_SAY.busy : AI_SAY.pass, 'note'); paint(); return; }
     let r;
     try {
       const res = await fetchImpl(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -74,7 +84,7 @@ export function mountAiTeacher(host, ctx, fetchImpl = (...a) => fetch(...a)) {
     busy = false;
     if (r.ok) {
       prev = r.text; say(r.text);
-      left.textContent = `오늘 ${r.left}번 남음`;
+      left.textContent = `오늘 ${r.left}번 남음` + (body.token ? ' · 내 계정' : '');
       if (mode === 'ask') q.value = '';
     } else {
       if (r.why === 'pass') { set(PASS_KEY, ''); }
@@ -101,6 +111,8 @@ export function mountAiTeacher(host, ctx, fetchImpl = (...a) => fetch(...a)) {
   // 실습을 바꾸면 칸이 새로 만들어진다 → 떨어져 나간 칸의 듣기는 스스로 걷는다.
   const onNet = () => { if (!box.isConnected) { removeEventListener('online', onNet); removeEventListener('offline', onNet); return; } paint(); };
   addEventListener('online', onNet); addEventListener('offline', onNet);
+  const onAcct = () => { if (!box.isConnected) { removeEventListener('coding-lab-account', onAcct); return; } paint(); };
+  addEventListener('coding-lab-account', onAcct);
   paint();
   return box;
 }
