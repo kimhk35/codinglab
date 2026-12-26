@@ -28,7 +28,7 @@ main{max-width:880px;margin:0 auto;padding:0 16px 90px}
 h2{font-size:23px;line-height:1.45;color:var(--dark);margin:46px 0 12px;padding-bottom:6px;border-bottom:2px solid var(--line)}
 h3{font-size:19px;color:var(--main);margin:30px 0 8px}
 .goal{display:flex;flex-direction:column;gap:2px;border-left:5px solid var(--or);background:#fff6ec;border-radius:0 8px 8px 0;padding:12px 18px;margin:0 0 26px}.goal b{color:var(--or2);font-size:.92em}
-p{margin:12px 0}li{margin:4px 0}code{font-family:Consolas,"D2Coding",monospace;font-size:.93em;background:var(--soft);color:var(--dark);border-radius:4px;padding:1px 6px;word-break:normal}
+p{margin:12px 0;text-align:justify}li{margin:4px 0;text-align:justify}figure p,figcaption,th,td p,.qr p{text-align:inherit}code{font-family:Consolas,"D2Coding",monospace;font-size:.93em;background:var(--soft);color:var(--dark);border-radius:4px;padding:1px 6px;word-break:normal}
 /* 코드 */
 .run{margin:18px 0;border-radius:9px;overflow:hidden;border:1px solid #23344d;box-shadow:0 6px 16px #14305a1f}
 .cap{display:flex;justify-content:space-between;align-items:center;background:#0e1a2b;color:#9db5cc;padding:5px 14px;font-size:13px}.cap b{font-weight:700;letter-spacing:.04em}
