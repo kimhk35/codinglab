@@ -39,7 +39,7 @@ export function classSummary(data, course, now = Date.now()) {
     const tries = raw.map(s => s.miss?.[l.id] || 0).filter(Boolean);
     return { id: l.id, no: i + 1, title: l.title, pct: n ? Math.round(solved.length / n * 100) : 0, solved, missed, open: raw.filter(s => !s.done?.[l.id]).map(s => s.name), avgMiss: tries.length ? tries.reduce((a, b) => a + b, 0) / tries.length : 0 };
   }) }));
-  // 많이 틀리는 실습: 3번 넘게 틀린 학생이 2명 이상이면서 반의 20% 이상
+  // 많이 틀리는 실습: 3번 이상 틀린 학생이 2명 이상이면서 반의 20% 이상
   const all = heat.flatMap(u => u.cells.map(c => ({ ...c, unit: u.id, unitTitle: u.title })));
   const hot = all.filter(c => c.missed.length >= Math.max(2, Math.ceil(n * 0.2))).sort((a, b) => b.missed.length - a.missed.length || a.pct - b.pct);
   return { students, cards, heat, hot };
@@ -101,7 +101,7 @@ export function openTeacherView({ dlg, body, cls, course, load, langName, onCode
       el('td', {}, s.streak ? `🔥${s.streak}일` : '-'), el('td', {}, ago(s.seen, now())),
       el('td', {}, el('span', { cls: 'tv-tag ' + STATE[s.state][1] }, STATE[s.state][0] + (s.state === 'stuck' ? ` ${s.stuck.length}` : '')))));
     return el('div', { cls: 'tv-panel' }, el('div', { cls: 'tv-scroll' }, el('table', { id: 'tvTable', cls: 'tv-table' }, el('thead', {}, el('tr', {}, ...th)), el('tbody', {}, ...rows))),
-      el('p', { cls: 'tv-hint' }, '제목을 누르면 줄 세우기 · 학생 이름을 누르면 자세히 · 「막힘」 = 한 실습에서 3번 넘게 틀리고 아직 못 푼 것'));
+      el('p', { cls: 'tv-hint' }, '제목을 누르면 줄 세우기 · 학생 이름을 누르면 자세히 · 「막힘」 = 한 실습에서 3번 이상 틀리고 아직 못 푼 것'));
   }
   function heatTab() {
     const max = Math.max(...sum.heat.map(u => u.cells.length));
@@ -120,10 +120,10 @@ export function openTeacherView({ dlg, body, cls, course, load, langName, onCode
     const pick = cell && sum.heat.flatMap((u, ui) => u.cells.map(c => ({ ...c, u: ui + 1 }))).find(c => c.id === cell);
     if (pick) parts.push(el('div', { id: 'tvCellInfo', cls: 'tv-info' }, el('b', {}, `${pick.u}단원 ${pick.no}번 「${pick.title}」 — 푼 학생 ${pick.solved.length}명 / ${sum.cards.n}명`),
       el('div', {}, '✅ 풂: ' + (pick.solved.join(', ') || '없음')), el('div', {}, '⏳ 아직: ' + (pick.open.join(', ') || '없음')),
-      pick.missed.length ? el('div', {}, '🔴 3번 넘게 틀림: ' + pick.missed.join(', ')) : null,
+      pick.missed.length ? el('div', {}, '🔴 3번 이상 틀림: ' + pick.missed.join(', ')) : null,
       el('button', { type: 'button', id: 'tvOpenLesson', cls: 'tv-tab', textContent: '이 실습 열어 보기', onclick: () => { dlg.close(); onLesson(pick.id); } })));
     else if (sum.hot.length) { const h = sum.hot[0], ui = course.units.findIndex(u => u.id === h.unit) + 1;
-      parts.push(el('div', { id: 'tvHot', cls: 'tv-info' }, `🔴 ${ui}단원 ${h.no}번 「${h.title}」 — 푼 학생 ${h.pct}%, 3번 넘게 틀린 학생 ${h.missed.length}명`, ' ',
+      parts.push(el('div', { id: 'tvHot', cls: 'tv-info' }, `🔴 ${ui}단원 ${h.no}번 「${h.title}」 — 푼 학생 ${h.pct}%, 3번 이상 틀린 학생 ${h.missed.length}명`, ' ',
         el('button', { type: 'button', cls: 'tv-tab', textContent: '자세히', onclick: () => { cell = h.id; paint(); } }))); }
     return el('div', { cls: 'tv-panel' }, ...parts);
   }

@@ -5,3 +5,10 @@ tests/out/
 
 # 책 삽화 원본(PNG, 약 180MB)은 이 PC에만 둔다 — 사이트용 JPEG 는 site/book/art
 book/art/*.png
+
+# 설명서 영상 만들 때 생기는 것(음성 캐시는 돈 아끼려 이 PC에만)
+guide/video/work-*/
+guide/video/tts-cache/
+site/guide/_print-*.html
+site/guide/img/_try-*
+확인-목소리/

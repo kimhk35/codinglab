@@ -145,7 +145,7 @@
 - 반·선생님 화면(L-3, 2026-12-25 승인, 시안 `확인-반화면-시안.html`): 표 `codinglab_classes`(반 코드 6자, 선생님 반 5개)·`codinglab_members`(학생 반 10개, 반 100명)·`codinglab_assignments`,
   함수 codinglab_class_create·peek·join·newcode·my_classes·class_progress(반 선생님만, 진도·별·퀴즈·틀린 횟수·퍼즐·버그만 — 코드는 안 줌)·my_assignments. 규칙 시험은 가짜 auth.users 를 넣고 rollback 하는 SQL 로 했다.
   L-3a 화면 `js/classes.js`(내 계정 메뉴 「🏫 반」, 창 #classPanel, 반 주소 #join=코드 는 sessionStorage 에 두고 로그인 뒤 연다, QR 은 `js/lib/qrcode.js` — vendor 에 두면 오프라인이 깨짐).
-  L-3b `js/class-view.js`(classSummary 등 순수 함수 + openTeacherView, 창 #teachPanel, 30초마다 새로, 막힘 = 한 실습 3번 넘게 틀리고 못 풂). 지도 칸 색·글자는 밝기와 상관없이 고정(rgb 로 적어 theme-css 가 안 바꾸게).
+  L-3b `js/class-view.js`(classSummary 등 순수 함수 + openTeacherView, 창 #teachPanel, 30초마다 새로, 막힘 = 한 실습 3번 이상 틀리고 못 풂). 지도 칸 색·글자는 밝기와 상관없이 고정(rgb 로 적어 theme-css 가 안 바꾸게).
   L-3c `js/assign.js`(과제 칸 = 실습 하나 · 단원 조각 맞추기 묶음 · 단원 버그 잡기 묶음, 반 화면 「📌 과제」 탭, 학생 첫 화면 띠 #assignHome, 칸 열기 = app.js openAssignItem).
   account.js 는 call(method, path, body, prefer)·addMenu 를 내준다. 시험은 fakeCloud 의 fakeClassApi, 사진 `tools/shot-classes.mjs 폴더 [dark|phone]`.
 - picoc 함정 더(책 C 원고에서 확인 2026-12-26): 함수가 `int a[]` 로 받은 배열은 복사라 안에서 바꿔도 밖이 안 바뀜(`int *a`·전역은 바뀜, 큰 배열은 CopySize 오류로 멈춤), `long long` 못 씀, strcmp 는 글자 차이를 돌려줌, 반복 밖 break 가 오류 없이 돎, `&&`·`||` 단락 평가 안 함(n != 0 && 100/n 이 0 나누기로 멈춤), main 안 구조체 틀 정의는 already defined 오류, 포인터 뺄셈은 바이트 수, 배열 이름에 수 더하기(`t + 3`)는 invalid operation(포인터 변수는 됨). 구조체 안 `int x, y;` 한 줄 선언 못 함, `struct P p = {3, 4};` 처음 채우기 못 함, int main 에 return 없으면 오류, main( 이 있으면 겉봉투가 없으니 #include 를 직접.

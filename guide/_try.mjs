@@ -1,0 +1,10 @@
+import { start, stop, newPage, mark, shot, signIn, seedProgress } from './env.mjs';
+const base = await start(5188);
+const p = await newPage(base, { seed: seedProgress({ py: 24 }) });
+await p.goto(base, { waitUntil: 'load' }); await p.waitForTimeout(1200);
+await mark(p, [['#langSel', '1'], ['#startBtn', '2'], ['#bookHome', '3']]);
+await shot(p, '_try-home');
+await signIn(p); await p.waitForTimeout(800);
+await shot(p, '_try-login', { clip: 'header' });
+console.log('오류', p.errs);
+await stop();
