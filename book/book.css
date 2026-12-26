@@ -52,6 +52,10 @@ figcaption{font-size:.86em;color:var(--muted);margin-top:8px}figcaption b{color:
 .box.miss{background:#fff1f0;border-color:#f3c6c0}.box.miss h4{color:#b23b2c}
 .box.cmp{background:#f1f5fb;border-color:#cfdcef}.box.cmp h4{color:#2b4f88}
 .box.math{background:#eef8f2;border-color:#c6e6d4}.box.math h4{color:#1f6b4b}
+.box.think{background:#fff6e8;border-color:#f2cf9c;border-left:5px solid #e8862e}.box.think h4{color:#b8620f}
+.box.read{background:#f4f6fa;border-color:#d8deea}.box.read h4{color:#33415c}.box.read ol{margin:4px 0;padding-left:24px}
+.box.why{background:#eef5ff;border-color:#c9dbf3;border-left:5px solid #1e4a86}.box.why h4{color:#1e4a86}
+.box.try{background:#eefaf3;border-color:#c3e6d0;border-left:5px solid #2e8b57}.box.try h4{color:#237a4b}
 .box.key{background:var(--soft);border-color:var(--main);border-width:1.5px}.box.key h4{color:var(--main)}
 .box.lab{background:#fdf6ea;border:1.5px dashed #e8b779;display:grid;grid-template-columns:1fr auto;gap:0 18px}.box.lab h4{color:#a85a14;grid-column:1/-1}
 .qr{grid-column:2;grid-row:2;text-align:center;width:128px}.qr svg{width:112px;height:112px;background:#fff;border-radius:6px;padding:4px}.qr small{display:block;font-size:10.5px;color:var(--muted);line-height:1.3;word-break:break-all}

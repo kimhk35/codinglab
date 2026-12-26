@@ -37,7 +37,7 @@ function code(b) {
     + (b.out ? `<div class="res"><b>결과</b><pre>${esc(b.out)}</pre></div>` : '')
     + (b.err ? `<div class="res bad"><b>오류</b><pre>${b.line ? b.line + '번째 줄\n' : ''}${esc(b.err)}</pre></div>` : '') + '</div>';
 }
-const BOX = { tip: ['💡', '알아 두면 좋아요'], warn: ['⚠', '잠깐!'], miss: ['✖', '자주 하는 실수'], cmp: ['↔', '다른 언어에서는'], math: ['∑', '수학과 함께'], lab: ['▶', '코딩랩에서 이어 하기'], key: ['★', '핵심 정리'] };
+const BOX = { tip: ['💡', '알아 두면 좋아요'], warn: ['⚠', '잠깐!'], miss: ['✖', '자주 하는 실수'], cmp: ['↔', '다른 언어에서는'], math: ['∑', '수학과 함께'], lab: ['▶', '코딩랩에서 이어 하기'], key: ['★', '핵심 정리'], think: ['?', '먼저 생각해 보기'], read: ['☰', '한 줄씩 읽기'], why: ['◎', '왜 그럴까?'], try: ['✎', '바꿔 보기'] };
 let q = 0;
 const stars = n => n ? `<span class="lv" title="어려움 ${n}">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>` : '';
 const html = (b, c) => ({

@@ -13,7 +13,7 @@ const gap = (n = 120) => new Paragraph({ spacing: { before: 0, after: 0, line: n
 const cell = (children, width, o = {}) => new TableCell({ width: { size: width, type: WidthType.DXA }, margins: { top: 90, bottom: 90, left: 160, right: 160 }, children, ...o });
 const band = (parts, width) => new Table({ width: { size: width, type: WidthType.DXA }, columnWidths: [width], borders: { ...noBorders, insideHorizontal: none, insideVertical: none }, rows: parts.map(([color, children]) => new TableRow({ cantSplit: true, children: [cell(children, width, { shading: fill(color), borders: noBorders })] })) });
 const mono1 = (kids, last) => new Paragraph({ spacing: { before: 0, after: 0, line: 250 }, keepNext: !last, keepLines: true, children: kids });
-const BOX = { tip: ['EEF8F2', '1F6B4B', '💡 알아 두면 좋아요'], warn: ['FFF6EC', 'A85A14', '⚠ 잠깐!'], miss: ['FFF1F0', 'B23B2C', '✖ 자주 하는 실수'], cmp: ['F1F5FB', '2B4F88', '↔ 다른 언어에서는'], math: ['EEF8F2', '1F6B4B', '∑ 수학과 함께'], lab: ['FDF6EA', 'A85A14', '▶ 코딩랩에서 이어 하기'], key: null };
+const BOX = { tip: ['EEF8F2', '1F6B4B', '💡 알아 두면 좋아요'], warn: ['FFF6EC', 'A85A14', '⚠ 잠깐!'], miss: ['FFF1F0', 'B23B2C', '✖ 자주 하는 실수'], cmp: ['F1F5FB', '2B4F88', '↔ 다른 언어에서는'], math: ['EEF8F2', '1F6B4B', '∑ 수학과 함께'], lab: ['FDF6EA', 'A85A14', '▶ 코딩랩에서 이어 하기'], key: null, think: ['FFF6E8', 'B8620F', '? 먼저 생각해 보기'], read: ['F4F6FA', '33415C', '☰ 한 줄씩 읽기'], why: ['EEF5FF', '1E4A86', '◎ 왜 그럴까?'], try: ['EEFAF3', '237A4B', '✎ 바꿔 보기'] };
 
 export async function writeDocx(file, { book, B, png, qrs, arts, cover, label, lang }) {
   const MAIN = hex(B.color.main), DARK = hex(B.color.dark), SOFT = hex(B.color.soft);

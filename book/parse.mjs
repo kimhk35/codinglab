@@ -6,7 +6,7 @@
 //   ## 5.1 제목                                          절 제목
 //   ```c  /  ```c in=3;5  /  ```err  /  ```show  /  ```ans  코드(show = 돌리지 않음, err = 오류가 나야 함, ans = 풀이 코드)
 //     코드 첫머리의 「~ 」 줄은 돌리기만 하고 책에는 안 보임(앞에서 만든 변수 준비)
-//   :::tip|warn|miss|cmp|math|lab|key 제목  …  :::      상자
+//   :::tip|warn|miss|cmp|math|lab|key|think|read|why|try 제목  …  :::      상자
 //   ?? ★★ 물음  (아래 줄들 = 답)                           연습문제(★ 개수 = 어려움)
 //   !array 90 75 *88 :: 캡션  (그림 종류는 figures.mjs)       그림
 //   | 표 |, - 목록, 1. 번호 목록, 나머지는 문단
