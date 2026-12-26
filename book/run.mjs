@@ -48,7 +48,9 @@ function runM(code, stdin) {
   writeFileSync(f, src, 'utf8');
   const r = spawnSync(octave, ['--no-gui', '--quiet', '--norc', '--no-history', '--eval', `cd('${owork.replace(/\\/g, '/')}'); try; run('${name}.m'); catch e; fprintf(2, 'ERROR: %s\\n', e.message); end`], { input: stdin.join('\n') + '\n', encoding: 'utf8', timeout: 40000 });
   const err = String(r.stderr || '').split(/\r?\n/).find(l => l.startsWith('ERROR: ') || /^error:/.test(l)) || '';
-  return { ok: !err, out: clean(r.stdout), err: err.replace(/^ERROR: /, ''), line: 0 };
+  // 오류 문장 속 임시 파일 경로(사용자 이름이 든)를 지운다
+  const hide = t => t.replace(/(?:[A-Za-z]:)?[\\/][^\s'"]*?bk[a-z0-9]{6}\.m/g, '스크립트.m').replace(/(?:[A-Za-z]:)?[\\/][^\s'"]*?oct-[A-Za-z0-9]+[\\/]?/g, '');
+  return { ok: !err, out: hide(clean(r.stdout)), err: hide(err.replace(/^ERROR: /, '')), line: 0 };
 }
 
 // 브라우저 안 코딩랩 실행기(R·C)
