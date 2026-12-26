@@ -87,6 +87,17 @@ const videoHtml = VIDS.map(v => {
   ${has ? `<p class="dl"><a href="${v.file}" download>영상 내려받기 (${mb(v.file)})</a></p>` : ''}</article>`;
 }).join('');
 
+// 설명서 장마다 「영상으로 보기」: 영상 장 이름이 설명서 장 이름에 들어 있으면 그 시각으로
+for (const p of PARTS) {
+  const info = videoInfo(p.key); if (!info) continue;
+  p.chapters = p.chapters.map(c => {
+    const g = c.title.replace(/\s+/g, ' ');
+    const v = info.chapters.find(v => v.title !== '시작' && (g.includes(v.title) || g.includes(v.title.replace(/과 마무리$/, ''))));
+    if (!v) return c;
+    const btn = `<div class="box video"><button type="button" class="vjump" data-v="${p.key === 'teacher' ? '교사' : '학생'}" data-t="${fmt(v.at)}">🎬 이 장을 영상으로 보기 <span>${p.key === 'teacher' ? '교사용' : '학생용'} 영상 ${fmt(v.at)}부터</span></button></div>`;
+    return { ...c, html: c.html.replace('</h2>', '</h2>' + btn) };
+  });
+}
 const toc = p => `<nav class="toc"><b>${p.name} 차례</b><ol>${p.chapters.map(c => `<li><a href="#${c.id}">${inline(c.title)}</a>${c.secs.length ? `<ol>${c.secs.map(s => `<li><a href="#${s.id}">${inline(s.title)}</a></li>`).join('')}</ol>` : ''}</li>`).join('')}</ol></nav>`;
 const CSS = readFileSync(join(ROOT, 'guide', 'guide.css'), 'utf8');
 const page = (opts = {}) => `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
