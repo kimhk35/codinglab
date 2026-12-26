@@ -70,11 +70,11 @@ function blocks(lines, jobs, lang, where) {
 // 장 번호 → 코딩랩 단원(장 끝 QR) : 1~11 = u1~u11, 12 = p(프로젝트)
 export const unitOf = no => /^\d+$/.test(no) && +no >= 1 && +no <= 11 ? 'u' + no : no === '12' ? 'p' : null;
 
-export async function loadBook(lang, { run = true } = {}) {
+export async function loadBook(lang, { run = true, files = null } = {}) {
   const dir = join(here, 'src', lang);
-  const text = readdirSync(dir).filter(f => f.endsWith('.md')).sort().map(f => readFileSync(join(dir, f), 'utf8')).join('\n').replace(/\r/g, '');
+  const text = (files || readdirSync(dir).filter(f => f.endsWith('.md')).sort().map(f => join(dir, f))).map(f => readFileSync(f, 'utf8')).join('\n').replace(/\r/g, '');
   const jobs = [];
-  const chapters = text.split(/^(?=# )/m).filter(s => s.trim()).map(part => {
+  const chapters = text.split(/^(?=# \S+ .*? \| )/m).filter(s => s.trim()).map(part => {
     const [first, ...rest] = part.split('\n'), m = first.match(/^# (\S+) (.*?) \| (.*)$/);
     if (!m) throw new Error('장 머리를 못 읽음: ' + first);
     const [, no, title, sub] = m;

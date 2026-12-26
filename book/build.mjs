@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync, copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { loadBook, inline, paint } from './parse.mjs';
 import { python, tmp } from './run.mjs';
@@ -63,11 +63,23 @@ const ANS = { id: 'chAns', no: 'D', title: '연습문제 풀이', sub: '답은 �
 const answers = () => `<section class="ch only-print" id="chAns" data-label="부록 D 연습문제 풀이"><header class="open"><div class="ot"><span class="big">D</span><small>부록 D</small><h1>${ANS.title}</h1><p>${ANS.sub}</p></div></header>${book.map(c => {
   const qs = c.body.filter(b => b.t === 'q'); return qs.length ? `<h2>${label(c)} ${esc(c.title)}</h2>${qs.map((b, i) => `<div class="a"><p><b>${i + 1}</b><span>${stars(b.level)}${inl(b.text)}</span></p>${[...(b.ask || []), ...b.answer].map(x => html(x, c)).join('')}</div>`).join('')}` : '';
 }).join('')}</section>`;
-// 찾아보기: 본문 문단의 **굵은 낱말**(장마다 처음 나온 것). 쪽 번호는 PDF 에서 찾아 넣는다(인쇄판), 웹은 장 이름.
+// 찾아보기: 본문 문단의 **굵은 낱말** 가운데 「용어」만(장마다 처음 나온 것). 용어 = 코딩랩 사전에 있는 낱말이거나,
+// 바로 뒤에 (영어)·이라고·라는·이란 이 붙어 뜻을 풀이한 낱말. 강조로만 굵게 쓴 말(「앞에」「이름표만」)은 뺀다. 쪽 번호는 PDF 에서 찾아 넣는다.
+const dictWords = new Set((await import(pathToFileURL(join(root, 'site/js/dict', lang + '-terms.js')).href)).terms.flatMap(t => [t.k, ...(t.alias || [])]).map(w => String(w).replace(/\(.*?\)$/, '').trim()));
+const DEF = /^\s*(\([^)]*\))?\s*(이?라고|이?라는|이?란\b|이란|란 )|^\s*\([A-Za-z][^)]*\)/;
 const terms = new Map();
 for (const c of book) {
   if (!/^\d+$|^\+$/.test(c.no)) continue;
-  const seen = new Set(), texts = b => b.t === 'p' ? [b.text] : b.t === 'ul' || b.t === 'ol' ? b.items : [], walk = list => list.forEach(b => { texts(b).flatMap(inline).forEach(x => { const t = x.b?.replace(/\(.*?\)$/, '').trim(); if (t && t.length <= 14 && !/^\d/.test(t) && !(/\s/.test(t) && t.length > 6) && !/[.!?]/.test(t) && !seen.has(t)) { seen.add(t); if (!terms.has(t)) terms.set(t, []); terms.get(t).push(c); } }); if (b.t === 'box') walk(b.body); });
+  const seen = new Set(), texts = b => b.t === 'p' ? [b.text] : b.t === 'ul' || b.t === 'ol' ? b.items : [];
+  const walk = list => list.forEach(b => {
+    texts(b).forEach(line => { const xs = inline(line); xs.forEach((x, i) => {
+      const t = x.b?.replace(/\(.*?\)$/, '').trim(), next = xs[i + 1]?.s || '';
+      if (!t || t.length < 2 || t.length > 14 || /^\d/.test(t) || /[.!?,]/.test(t) || seen.has(t)) return;
+      if (!dictWords.has(t) && !DEF.test(next)) return;
+      seen.add(t); if (!terms.has(t)) terms.set(t, []); terms.get(t).push(c);
+    }); });
+    if (b.t === 'box') walk(b.body);
+  });
   walk(c.body);
 }
 const sortedTerms = [...terms.keys()].sort((a, b) => a.localeCompare(b, 'ko'));
@@ -90,17 +102,20 @@ const sheets = buf => (buf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) |
 const base = { home: 'https://codinglab.mathmckay.kr/#work', file: B.file };
 // 인쇄판은 그림을 파일 경로로 읽는다
 artBase = 'file:///' + join(site, 'art').replace(/\\/g, '/') + '/';
-const load = async html => { writeFileSync(join(tmp, 'print.html'), html); await view.goto('file:///' + join(tmp, 'print.html').replace(/\\/g, '/'), { waitUntil: 'load' }); };
+const mark = html => html.replace(/(<section class="ch[^"]*" id="(\w+)"[^>]*>)/g, '$1<span class="pmark">@@$2@@</span>');
+const load = async html => { writeFileSync(join(tmp, 'print.html'), mark(html)); await view.goto('file:///' + join(tmp, 'print.html').replace(/\\/g, '/'), { waitUntil: 'load' }); };
 await load(page(base));
-// 차례 쪽 번호: 부분마다 따로 찍어 몇 쪽인지 센다
-const only = async sel => { const s = await view.addStyleTag({ content: `.cover,.toc,.ch{display:none!important}${sel}{display:block!important}` }); const n = sheets(await pdf()); await s.evaluate(e => e.remove()); return n; };
-const pages = {}; let at = 1 + 1 + await only('.toc');
-for (const c of parts()) { pages[c.id] = at; at += await only('#' + c.id); }
-await load(page({ ...base, pages }));
+// 차례 쪽 번호: 책을 한 번에 찍고, 장 머리의 숨은 표시(@@장id@@)를 PDF 에서 찾아 시작 쪽을 읽는다(차례 숫자가 바뀌면 다시)
 const front = await view.addStyleTag({ content: '@page{margin:0!important}main{display:none!important}' }); writeFileSync(join(tmp, 'cover.pdf'), await pdf()); await front.evaluate(e => e.remove());
-await view.addStyleTag({ content: '@media print{.cover{display:none}}' });
-let body = await pdf();
-if (sheets(body) !== at - 2) throw new Error(`쪽 수가 안 맞음: ${sheets(body)} ≠ ${at - 2}`);
+let pages = {}, body, at = 0;
+for (let k = 0; k < 4; k++) {
+  await load(page({ ...base, pages })); await view.addStyleTag({ content: '@media print{.cover{display:none}}' });
+  body = await pdf(); writeFileSync(join(tmp, 'body.pdf'), body); at = sheets(body) + 2;
+  const got = JSON.parse(execFileSync(python, [join(root, 'book/find-marks.py'), join(tmp, 'body.pdf')], { encoding: 'utf8' }));
+  const miss = parts().filter(c => !got[c.id]).map(c => c.id); if (miss.length) throw new Error('장 표시를 못 찾음: ' + miss.join(' '));
+  if (parts().every(c => got[c.id] === pages[c.id])) break;
+  pages = got; if (k === 3) throw new Error('차례 쪽 번호가 자리 잡지 않음');
+}
 writeFileSync(join(tmp, 'body.pdf'), body);
 // 찾아보기 쪽 번호: 낱말이 처음 소개된 장 안에서 찾는다(표지 1쪽 더함)
 const ranges = Object.fromEntries(book.map((c, i) => [c.id, [pages[c.id], (pages[parts()[i + 1].id] || at) - 1]]));
@@ -126,7 +141,7 @@ if (!noDocx) {
   await shot.setViewportSize({ width: 794, height: 1123 }); artBase = 'file:///' + join(site, 'art').replace(/\\/g, '/') + '/';
   writeFileSync(join(tmp, 'cover.html'), page(base)); await shot.goto('file:///' + join(tmp, 'cover.html').replace(/\\/g, '/'), { waitUntil: 'load' });
   await shot.addStyleTag({ content: '.bar,main{display:none}.cover{height:1123px!important}' });
-  const coverPng = await shot.locator('.cover').screenshot(); artBase = 'art/';
+  const coverPng = await shot.locator('.cover').screenshot({ type: 'jpeg', quality: 85 }); artBase = 'art/';
   const arts = new Map(book.map(c => [c, chArt(c)]).filter(([, a]) => a).map(([c, a]) => [c, readFileSync(join(site, 'art', a))]));
   await writeDocx(join(site, B.file + '.docx'), { book, B, png, qrs, arts, cover: coverPng, label, pages, lang });
   docxNote = execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', join(root, 'book/finish-docx.ps1'), join(site, B.file + '.docx'), ...(process.env.WORD_PDF ? [process.env.WORD_PDF] : [])], { encoding: 'utf8' }).trim();

@@ -74,3 +74,4 @@ h2{font-size:15pt;margin:22pt 0 7pt;break-after:avoid}h3{font-size:12.5pt;break-
 .run,figure,tr,.q,.box,.goal,.a{break-inside:avoid}thead{display:table-header-group}.run{box-shadow:none}.q{margin:7pt 0;padding:7pt 12pt}
 .box h4{break-after:avoid}.a>p{break-after:avoid}p{orphans:3;widows:3}figure svg{max-height:85mm}.cap{padding:2.5pt 11pt;font-size:8.6pt}.res b{font-size:8.6pt}
 .ix .web{display:none}.ix .pr{display:inline}.ix{font-size:9.6pt}.qr svg{width:26mm;height:26mm}}
+.pmark{display:block;height:0;overflow:visible;font-size:1px;line-height:0;color:#fff;margin:0;padding:0}

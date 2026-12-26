@@ -27,4 +27,18 @@ for i, p in enumerate(d):
     p.insert_text((lx, 36), left, fontname='mg', fontsize=8, color=grey)
     p.draw_line((54, 42), (W - 54, 42), color=(.85, .82, .76), width=.5)
 d.set_metadata({'title': H['title'], 'author': 'Coding Lab'})
-d.save(out, garbage=3, deflate=True)
+# 크기 줄이기: 삽화(크롬이 PNG 로 바꿔 넣음)는 JPEG 로, 머리글 글꼴은 쓴 글자만 남김
+done = set()
+for p in d:
+    for im in p.get_images(full=True):
+        x = im[0]
+        if x in done: continue
+        done.add(x)
+        info = d.extract_image(x)
+        if info['ext'] == 'png' and len(info['image']) > 300000:
+            pix = fitz.Pixmap(d, x)
+            if pix.alpha: pix = fitz.Pixmap(pix, 0)
+            p.replace_image(x, stream=pix.tobytes('jpg', jpg_quality=82))
+try: d.subset_fonts()
+except Exception as e: print('글꼴 줄이기 건너뜀:', e)
+d.save(out, garbage=4, deflate=True, deflate_images=True, deflate_fonts=True, clean=True, use_objstms=1)
