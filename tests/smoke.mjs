@@ -39,13 +39,29 @@ async function open(opts = {}) {
   return page;
 }
 
+// 책 QR(B-5): #go=언어-단원 으로 열면 그 언어·그 단원의 안 푼 첫 실습
+check('책 QR: #go=r-u3 이 R 3단원 첫 실습을 연다', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await seenTour(ctx); await ctx.addInitScript(() => { try { localStorage.setItem('coding-lab-3d', 'off'); } catch { /* 무시 */ } });
+  const page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(String(e)));
+  await page.goto(base.replace(/#.*$/, '') + '#go=r-u3', { waitUntil: 'load' });
+  await page.waitForFunction(() => location.hash === '#work' && document.querySelector('#guide')?.textContent.includes('비 오면 우산 챙기기'), null, { timeout: 15000 });
+  assert(await page.$eval('#langSel', e => e.value) === 'r', '언어가 R 이 아님');
+  assert(await page.isVisible('#editor'), '실습 화면이 아님');
+  assert(errs.length === 0, errs.join(' | ')); await ctx.close();
+});
+
 // ---------- Task 1 ----------
 check('책: 첫 화면과 메뉴에서 열리고, 세 파일을 받고, 오프라인 첫 화면을 바꾸지 않음', async () => {
   const page = await open({ home: true });
   assert(await page.isVisible('#bookLink') && await page.isVisible('#bookHome'), '책 단추 없음');
   await page.evaluate(() => navigator.serviceWorker?.ready); await page.waitForTimeout(800);
-  await page.click('#bookHome'); await page.waitForSelector('.cover h1');
-  assert(await page.locator('section.ch').count() === 16 && await page.locator('.q').count() === 48, '장·문제 수');
+  await page.click('#bookHome'); await page.waitForSelector('main .bk');
+  // 서가 = 네 권, 권마다 NEW·웹·PDF 링크
+  assert(await page.locator('main .bk').count() === 4 && await page.locator('main .bk .nw').count() === 4, '서가 네 권·NEW');
+  for (const f of ['first-python', 'first-r', 'first-c', 'first-matlab']) assert(await page.locator(`main a[href="${f}.html"]`).count() > 0 && await page.locator(`main a[href="${f}.pdf"]`).count() > 0, f + ' 링크');
+  await page.click('main .bk .info h2 a[href="first-python.html"]'); await page.waitForSelector('.cover h1'); await page.waitForLoadState('load');
+  { const nch = await page.locator('section.ch').count(), nq = await page.locator('.q').count(); assert(nch === 18 && nq === 120, `장·문제 수 ${nch}·${nq} ${page.url()}`); }
   for (const [f, head] of [['first-python.pdf', '%PDF'], ['first-python.docx', 'PK']]) { const r = await page.request.get(new URL('/book/' + f, base).href); assert(r.ok() && (await r.body()).toString('latin1').startsWith(head), f); }
   await page.waitForTimeout(500);
   const t = await page.evaluate(async () => { const r = await caches.match(new URL('/', location).href); return r ? r.text() : ''; });
