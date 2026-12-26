@@ -148,7 +148,7 @@
   L-3b `js/class-view.js`(classSummary 등 순수 함수 + openTeacherView, 창 #teachPanel, 30초마다 새로, 막힘 = 한 실습 3번 넘게 틀리고 못 풂). 지도 칸 색·글자는 밝기와 상관없이 고정(rgb 로 적어 theme-css 가 안 바꾸게).
   L-3c `js/assign.js`(과제 칸 = 실습 하나 · 단원 조각 맞추기 묶음 · 단원 버그 잡기 묶음, 반 화면 「📌 과제」 탭, 학생 첫 화면 띠 #assignHome, 칸 열기 = app.js openAssignItem).
   account.js 는 call(method, path, body, prefer)·addMenu 를 내준다. 시험은 fakeCloud 의 fakeClassApi, 사진 `tools/shot-classes.mjs 폴더 [dark|phone]`.
-- picoc 함정 더(책 C 원고에서 확인 2026-12-26): 함수가 `int a[]` 로 받은 배열은 복사라 안에서 바꿔도 밖이 안 바뀜(`int *a`·전역은 바뀜, 큰 배열은 CopySize 오류로 멈춤), `long long` 못 씀, strcmp 는 글자 차이를 돌려줌, 반복 밖 break 가 오류 없이 돎. 구조체 안 `int x, y;` 한 줄 선언 못 함, `struct P p = {3, 4};` 처음 채우기 못 함, int main 에 return 없으면 오류, main( 이 있으면 겉봉투가 없으니 #include 를 직접.
+- picoc 함정 더(책 C 원고에서 확인 2026-12-26): 함수가 `int a[]` 로 받은 배열은 복사라 안에서 바꿔도 밖이 안 바뀜(`int *a`·전역은 바뀜, 큰 배열은 CopySize 오류로 멈춤), `long long` 못 씀, strcmp 는 글자 차이를 돌려줌, 반복 밖 break 가 오류 없이 돎, `&&`·`||` 단락 평가 안 함(n != 0 && 100/n 이 0 나누기로 멈춤), main 안 구조체 틀 정의는 already defined 오류, 포인터 뺄셈은 바이트 수, 배열 이름에 수 더하기(`t + 3`)는 invalid operation(포인터 변수는 됨). 구조체 안 `int x, y;` 한 줄 선언 못 함, `struct P p = {3, 4};` 처음 채우기 못 함, int main 에 return 없으면 오류, main( 이 있으면 겉봉투가 없으니 #include 를 직접.
 - 스타일 함정: theme-css.mjs 는 style.css 의 「테마 색(자동…)」 표시부터 끝까지를 매번 새로 쓴다 → 새 규칙은 파일 끝에 덧붙이지 말고 「어두운 화면 손질(G-1)」 묶음 위에 넣는다(Q-3 ① 규칙이 한 번 지워졌음).
 - 시험 고치는 node 스크립트 함정: `s.replace(a, b)` 의 b 안 `$$`·`$&` 는 특수 문자로 바뀐다(`$$eval`→`$eval`) → `s.replace(a, () => b)` 로 쓴다.
 - 글꼴 함정: 맑은 고딕은 역슬래시를 ₩ 로 그린다 → style.css 맨 위 @font-face 'BackslashFix'(U+005C 한 글자만 Segoe UI)를 본문 글꼴 맨 앞에 둠. 지우지 말 것.

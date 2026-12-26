@@ -9,7 +9,7 @@ import { BOOKS } from './books.mjs';
 const [lang, ...files] = process.argv.slice(2);
 const B = BOOKS[lang];
 // 「자세하게」(2026-12-26): 먼저 생각해 보기·한 줄씩 읽기·왜 그럴까·바꿔 보기 상자를 요구하는 책
-const DETAIL = ['py', 'r'];
+const DETAIL = ['py', 'r', 'c'];
 if (!B || !files.length) { console.error('사용: node book/check-chapter.mjs <py|r|c|m> <원고.md> ...'); process.exit(2); }
 
 let chapters;
