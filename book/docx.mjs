@@ -54,7 +54,7 @@ export async function writeDocx(file, { book, B, png, qrs, arts, cover, label, l
     }
     if (b.t === 'box') {
       const [bg, color, head] = BOX[b.kind] || ['F5F5F5', '333333', b.kind];
-      const name = new Paragraph({ keepNext: true, spacing: { before: 0, after: 60 }, children: [new TextRun({ text: head, bold: true, color }), ...(b.title ? [new TextRun({ text: '  ' }), ...runs(b.title, { bold: true })] : [])] });
+      const name = new Paragraph({ keepNext: true, spacing: { before: 0, after: 60 }, children: [new TextRun({ text: head, bold: true, color }), ...(b.title && !head.endsWith(b.title.trim()) ? [new TextRun({ text: '  ' }), ...runs(b.title, { bold: true })] : [])] });
       const qr = b.kind === 'lab' && c?.unit && qrs.get(c.unit) ? [new Paragraph({ spacing: { before: 80, after: 0 }, children: [new ImageRun({ type: 'png', data: qrs.get(c.unit), transformation: { width: 92, height: 92 }, altText: { title: 'QR', description: labLink(lang, c.unit), name: 'QR' } }), new TextRun({ text: '   ' + labLink(lang, c.unit).replace('https://', ''), size: 17, color: '6B7688' })] })] : [];
       // 코드가 든 상자는 표 안의 표가 되지 않게, 제목만 색 띠로 두고 내용은 밖에 쓴다
       if (b.body.some(x => x.t === 'code')) return [gap(80), band([[bg, [name]]], width), gap(80), ...b.body.flatMap(x => make(x, c, width)), ...qr];

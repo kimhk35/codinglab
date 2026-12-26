@@ -47,7 +47,7 @@ const html = (b, c) => ({
   table: () => `<div class="tw"><table><thead><tr>${b.head.map(x => `<th>${inl(x)}</th>`).join('')}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map(x => `<td>${inl(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,
   code: () => code(b), fig: () => `<figure>${figure(b, B).svg}<figcaption><b>그림 ${chNo}-${++figNo}</b> ${esc(b.cap)}</figcaption></figure>`,
   box: () => {
-    const [ic, name] = BOX[b.kind] || ['•', b.kind], title = b.title ? `<span>${inl(b.title)}</span>` : '';
+    const [ic, name] = BOX[b.kind] || ['•', b.kind], title = b.title && b.title.trim() !== name ? `<span>${inl(b.title)}</span>` : ''; // 상자 이름과 같은 제목은 한 번만
     const lab = b.kind === 'lab' && c?.unit ? `<div class="qr">${qr(labLink(lang, c.unit))}<small>${esc(labLink(lang, c.unit).replace('https://', ''))}</small></div>` : '';
     return `<aside class="box ${b.kind}"><h4><i>${ic}</i><em>${name}</em>${title}</h4><div class="bx">${b.body.map(x => html(x, c)).join('')}</div>${lab}</aside>`;
   },
