@@ -54,7 +54,7 @@ function runM(code, stdin) {
 // 브라우저 안 코딩랩 실행기(R·C)
 async function browserRunner(lang) {
   const { chromium } = await import('playwright-core'), { startServer } = await import(join(root, 'tools/serve.mjs').replace(/\\/g, '/').replace(/^([A-Za-z]):/, 'file:///$1:'));
-  const port = 5600 + Math.floor(Math.random() * 300), server = await startServer(port), browser = await chromium.launch({ channel: 'msedge' });
+  const port = 5600 + Math.floor(Math.random() * 300), server = await startServer(port), browser = await chromium.launch({ executablePath: process.env.LOCALAPPDATA + '/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-win64/chrome-headless-shell.exe' });
   const page = await browser.newPage();
   await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'load' });
   const RT = { r: ['r', 'createRRunner'], c: ['c', 'createCRunner'] }[lang];
