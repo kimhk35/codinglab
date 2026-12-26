@@ -152,3 +152,8 @@
 - 스타일 함정: theme-css.mjs 는 style.css 의 「테마 색(자동…)」 표시부터 끝까지를 매번 새로 쓴다 → 새 규칙은 파일 끝에 덧붙이지 말고 「어두운 화면 손질(G-1)」 묶음 위에 넣는다(Q-3 ① 규칙이 한 번 지워졌음).
 - 시험 고치는 node 스크립트 함정: `s.replace(a, b)` 의 b 안 `$$`·`$&` 는 특수 문자로 바뀐다(`$$eval`→`$eval`) → `s.replace(a, () => b)` 로 쓴다.
 - 글꼴 함정: 맑은 고딕은 역슬래시를 ₩ 로 그린다 → style.css 맨 위 @font-face 'BackslashFix'(U+005C 한 글자만 Segoe UI)를 본문 글꼴 맨 앞에 둠. 지우지 말 것.
+- 「코딩랩 교과서」 네 권(C-7, 2026-12-26 승인, 시안 `확인-책-시안.html`): 설정 `book/books.mjs`, 원고 `book/src/<언어>/00~12.md`(+ 덤 장, 부록 A~C 는 `node book/appendix.mjs <언어>` 가 사전 자료로 만듦 — 손으로 고치지 말 것),
+  만들기 `node book/build.mjs <py|r|c|m> [바탕화면 폴더] [--no-docx]`, 장 하나 검사 `node book/check-chapter.mjs <언어> 원고.md`(코드 진짜 실행·예제 8+·그림 4+·연습 4/4/2·상자 수).
+  차례 쪽 = 한 번에 찍고 장 머리 숨은 표시 @@장id@@ 를 find-marks.py 로 찾음(장마다 따로 찍으면 장마다 한 쪽씩 어긋남). 찾아보기 = 굵은 낱말 중 사전 용어이거나 뒤에 (영어)·라고·라는 이 붙은 것만.
+  장은 `# 번호 제목 | 부제` 줄에서만 나뉨. GPT 삽화 원본 `book/art/*.png`(59장 $2.48, 저장소에 안 넣음 — 이 PC에만). 책 QR = `#go=언어-단원`(app.js openGoLink, 운영엔 아직 안 올림).
+  build.mjs 는 끝에 서가 site/book/index.html 을 다시 쓰므로 B-5 전에는 `git checkout site/book/index.html` 로 되돌릴 것. 옛 파이썬 원고는 `book/src-old/py`. B-1 파이썬 277쪽 완성(36b7acb, 책 파일은 B-5 에 저장).
